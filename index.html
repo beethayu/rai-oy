@@ -5175,7 +5175,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const done = {}; mine.filter(b => b.iso >= start).forEach(b => b.pids.filter(inLoc).forEach(id => { if (!done[id] || b.iso > done[id]) done[id] = b.iso; }));
       (extra.done || []).filter(inLoc).forEach(id => { done[id] = t0; });
       const open = (gData.reminders || []).filter(r => r.status !== 'done').concat((extra.rems || []).map(text => ({ text, date: '' }))); // นัด/รอทำในการ์ดที่ยังไม่บันทึก
-      const skip = id => open.some(r => String(r.text || '').includes(pn(id)) && /สับ|ยังไม่ปลูก|ไม่ต้องฉีด|ไม่ฉีด/.test(r.text));
+      const unplanted = id => { const p = P.find(q => q.plot_id === id) || {}; return !beToISO(p.plant_date || ''); }; // ยังไม่มีวันปลูก = ไม่ฉีดรอบไร่ ใช้รถไถสับ (29 พ.ย. 69 ผู้ใช้)
+      const skip = id => unplanted(id) || open.some(r => String(r.text || '').includes(pn(id)) && /สับ|ยังไม่ปลูก|ไม่ต้องฉีด|ไม่ฉีด/.test(r.text));
       const plan = id => (open.find(r => String(r.text || '').includes(pn(id)) && /ฉีด/.test(r.text) && beToISO(r.date)) || {}).date;
       const all = P.filter(p => plotLoc(p.plot_name) === loc);
       const left = all.filter(p => !done[p.plot_id] && !skip(p.plot_id)).map(p => ({ p, ...edgeTanksFor(p.plot_id, B.filter(b => b.iso < start), avg), when: beToISO(plan(p.plot_id) || '') }));
@@ -5203,7 +5204,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       td5Open('ฉีดรอบไร่ · ' + R.loc, `เริ่มรอบ ${thDate(R.start)}`,
         td5Box('ยังเหลือ', R.left.map(x => row(edgeSub(x.p.plot_name, R.loc), `~${r1(x.t)} ถัง${x.when ? ' · ' + calLbl(x.when) : ''}<br><small style="color:#6B736E">${x.own ? 'จากครั้งก่อนของแปลงนี้' : `รอบแปลง ${x.m} ม. ÷ ${R.avg} ม./ถัง`}</small>`)).join(''))
         + td5Box('ยา', (R.st ? row('ผสมได้อีก', `${r1(Math.floor(R.st.t * 2) / 2)} ถัง`) + R.st.mix.map(i => row(i.name, qtyPk(num(i.stock), i.name))).join('') : '') + row('ต้องใช้', `~${r1(R.need)} ถัง`, R.short > 0 ? '#B45309' : '') + (R.buy.length ? row('ควรซื้อเพิ่ม', esc(R.buy.join(' · ')), '#B45309') : ''))
-        + td5Box('ฉีดแล้วรอบนี้', R.done.map(x => row(edgeSub(x.p.plot_name, R.loc), calLbl(x.iso))).join('') + R.skipped.map(p => row(edgeSub(p.plot_name, R.loc), 'ข้าม (มีนัดสับ/ยังไม่ปลูก)')).join(''))
+        + td5Box('ฉีดแล้วรอบนี้', R.done.map(x => row(edgeSub(x.p.plot_name, R.loc), calLbl(x.iso))).join('') + R.skipped.map(p => row(edgeSub(p.plot_name, R.loc), beToISO(p.plant_date || '') ? 'ข้าม (มีนัดสับ)' : 'ข้าม · ยังไม่ปลูก ใช้รถไถสับ')).join(''))
         + `<div class="an-l4" style="margin:8px 4px">ค่าประมาณ · แปลงที่เคยฉีดใช้ถังของครั้งก่อน (ฉีดเฉพาะด้านที่มีหญ้า) · เฉลี่ยทั้งไร่ ${R.avg} ม./ถัง</div>`);
     }
     // รอทำ ยังไม่มีวัน (25 พ.ย. 69)

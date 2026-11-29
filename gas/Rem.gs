@@ -19,7 +19,9 @@ function remAdd_(ss, p, id) {
   // เรื่องเดียวกันที่ยังเปิดอยู่ (ข้อความเหมือนกันหลังตัดช่องว่าง) = ไม่ลงซ้ำ — หน้าเว็บกรองก่อนแล้ว นี่กันอีกชั้น
   const kz = t => String(t || '').toLowerCase().replace(/แบตเตอร[ี่ิ]*/g, 'แบต').replace(/[\s·\-.,()'"]/g, '');
   const ti = REM_H_.indexOf('text'), st = REM_H_.indexOf('status');
-  if (kz(p.text) && f0.d.some((r, i) => i > 0 && r[st] === 'open' && kz(r[ti]) === kz(p.text))) return false;
+  // รีวิวก้อน 13: เรื่องเดียวกันแต่คนละวัน = นัดใหม่ (เดิมทิ้งเงียบ) · ไม่มีวันฝั่งใดฝั่งหนึ่ง = ถือว่าซ้ำเหมือนเดิม
+  const di = REM_H_.indexOf('date'), dt = x => { const v = remDate_(x); return v ? v.getTime() : 0; }, nd = p.date ? dt(remBE_(p.date)) : 0;
+  if (kz(p.text) && f0.d.some((r, i) => i > 0 && r[st] === 'open' && kz(r[ti]) === kz(p.text) && (!nd || !dt(r[di]) || dt(r[di]) === nd))) return false;
   const rep = remRepOk_(String(p.repeat || '').trim()) ? String(p.repeat).trim() : '';
   const ev = /^(รับรถ|อยู่ร้าน):.+/.test(String(p.on_event || '')) ? String(p.on_event).slice(0, 80) : '', pk = /^รับรถ:/.test(ev);
   appendRows_(sh, [[String(id), getTodayStr(), (pk || p.todo) && !p.date ? '' : remBE_(p.date), /* todo = งานรอทำ ยังไม่มีวัน (25 พ.ย. 69) */ String(p.time || '').slice(0, 5), String(p.text || '').slice(0, /^⚠️ แชตเข้าใจผิด/.test(String(p.text || '')) ? 1500 : 200), pk ? '' : rep, Math.max(0, Math.round(Number(p.lead_days) || 0)), 'open', '', ev]]);

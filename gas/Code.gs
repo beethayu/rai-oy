@@ -663,6 +663,7 @@ function splitUsage_(ss, logIds) {
     if (ms.length < 2) return;
     const own = ms.filter(m => has.has(m.id));
     if (own.length !== 1) return; // ไม่มีการตัดยา หรือแตกไปแล้ว (ทุกแปลงมี ref ของตัวเอง)
+    if (!/_0$/.test(own[0].id)) return; // ก้อนรวมอยู่ที่ _0 เสมอ · เหลือ ref เดียวที่ไม่ใช่ _0 = แตกแล้ว แปลงอื่นถูกแก้เป็นไม่ใช้ยา (รีวิวก้อน 13: เดิมแบ่งซ้ำ คืนยาขาด)
     const pool = own[0].id, cover = ms.filter(m => m.id === pool || !has.has(m.id));
     if (cover.length < 2) return;
     const tot = cover.reduce((t, m) => t + (area[m.plot] || 0), 0);
@@ -726,7 +727,8 @@ function saveStockItem_(ss, p) {
     if (r < 1) {
       const pre = { Chemical: 'CH_', Fertilizer: 'FT_', Fuel: 'FU_' }[p.category] || 'OT_';
       r = sh.getLastRow();
-      const vals = { item_id: pre + Date.now().toString().slice(-6), stock: 0 };
+      const used = new Set(d.map(row => row[h.indexOf('item_id')])); let t = Date.now(); while (used.has(pre + t)) t++; // รีวิวก้อน 13: เดิมใช้ 6 หลักท้าย มีโอกาสชน
+      const vals = { item_id: pre + t, stock: 0 };
       h.forEach((k, i) => { if (textCols.includes(k)) sh.getRange(r + 1, i + 1).setNumberFormat('@'); });
       sh.getRange(r + 1, 1, 1, h.length).setValues([h.map(k => k in vals ? vals[k] : (k === 'updated_at' ? getTodayStr() : (p[k] !== undefined ? p[k] : '')))]);
     } else {
@@ -1522,6 +1524,11 @@ function mergeBills(targetId, sourceId) {
     for (let i = 1; i < ad.length; i++) if (String(ad[i][0]).indexOf(sourceId + '_A') === 0) {
       al.getRange(i + 1, 1, 1, 2).setNumberFormat('@').setValues([[targetId + '_A' + (n++), date]]);
     }
+    // อะไหล่ที่ติ๊กซื้อจากบิลต้นทาง ("ซื้อแล้ว … · บิล <sourceId> ร้าน") → ชี้บิลที่รวมแล้ว ลบบิลรวมทีหลังจะกลับเป็นรอซื้อได้ (รีวิวก้อน 13)
+    const sTag = '· บิล ' + sourceId + ' ';
+    for (let i = 1; i < ad.length; i++) if (ad[i][4] === '🛒 อะไหล่' && String(ad[i][6]).indexOf(sTag) > 0) {
+      al.getRange(i + 1, 7).setNumberFormat('@').setValue(String(ad[i][6]).replace(sTag, '· บิล ' + targetId + ' '));
+    }
     return readAll_(ss);
   });
 }
@@ -1728,7 +1735,8 @@ function renameAsset(oldN, newN) {
     const sub = (sh, col, re) => {
       if (!sh || sh.getLastRow() < 2) return; const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0], c = head.indexOf(col); if (c < 0) return;
       const rg = sh.getRange(2, c + 1, sh.getLastRow() - 1, 1), v = rg.getDisplayValues(); let ch = false;
-      const out = v.map(([x]) => { const m = re.exec(x); if (!m || m[2] !== oldN) return [x]; ch = true; return [m[1] + newN + (m[3] || '')]; });
+      // ทีมน้ำมัน "หำ + ผัน": แทนเฉพาะชื่อที่ตรงในทีม (รีวิวก้อน 13 · เดิมเทียบทั้งก้อน ทีมไม่เปลี่ยนตาม)
+      const out = v.map(([x]) => { const m = re.exec(x); if (!m) return [x]; const ps = m[2].split(/\s*\+\s*/).map(s => s.trim()); if (ps.indexOf(oldN) < 0) return [x]; ch = true; return [m[1] + ps.map(s => s === oldN ? newN : s).join(' + ') + (m[3] || '')]; });
       if (ch) rg.setNumberFormat('@').setValues(out);
     };
     sub(ss.getSheetByName('Reminders'), 'on_event', /^(รับรถ:|อยู่ร้าน:)(.+)()$/);

@@ -510,14 +510,17 @@ function chatApply(ops, rid) {
     // คีย์ = rid + ลายนิ้วมือของรายการ (ไม่ใช่ลำดับ) — ผู้ใช้แก้/ลบการ์ดก่อนกดใหม่ ลำดับเลื่อน ก็ไม่ข้ามผิดตัว
     const sig = op => { const t = JSON.stringify(op) || ''; let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + t.length; };
     const seen = {};
-    (ops || []).forEach(op => {
-      const g = sig(op); seen[g] = (seen[g] || 0) + 1; // รายการเหมือนกันเป๊ะ 2 อันในชุดเดียว = นับแยก
-      const key = rid ? 'chatrid_' + rid + '_' + g + '_' + seen[g] : '';
-      if (key) { let hit = null; try { hit = cache.get(key); } catch (e) {} if (hit) return; }
-      runOp(op);
-      if (key) { try { cache.put(key, '1', 21600); } catch (e) {} }
-    });
-    if (touched.size) syncPlots_(ss, [...touched]);
+    try {
+      (ops || []).forEach(op => {
+        const g = sig(op); seen[g] = (seen[g] || 0) + 1; // รายการเหมือนกันเป๊ะ 2 อันในชุดเดียว = นับแยก
+        const key = rid ? 'chatrid_' + rid + '_' + g + '_' + seen[g] : '';
+        if (key) { let hit = null; try { hit = cache.get(key); } catch (e) {} if (hit) return; }
+        runOp(op);
+        if (key) { try { cache.put(key, '1', 21600); } catch (e) {} }
+      });
+    } finally {
+      if (touched.size) syncPlots_(ss, [...touched]); // รีวิวก้อน 13: รายการหลังพัง ก็ยังอัปเดตสถานะแปลงของรายการที่ลงไปแล้ว (กดซ้ำจะข้ามรายการพวกนั้น)
+    }
     if (rid) { try { cache.put('chatrid_' + rid, '1', 21600); } catch (e) {} }
     const all = readAll_(ss);
     all.chatDone = done;
@@ -572,6 +575,7 @@ function deleteAssetLog(logId) {
 
 // 📷 จดเรื่องรถพร้อมรูปจากหน้ารถ (22 พ.ย. 69) — เก็บรูปก่อน (นอก lock) แล้วลงประวัติด้วย op asset เดิม (ตั้งชื่อ/ย้ายเข้าโฟลเดอร์รถ)
 function vehSave(op, pics, rid) {
+  if (rid && CacheService.getScriptCache().get('chatrid_' + rid)) return chatApply([op], rid); // กดซ้ำหลังบันทึกแล้ว = ไม่อัปรูปซ้ำ (รีวิวก้อน 13: เดิมเหลือไฟล์ tmp_ ค้างใน Drive)
   const folder = chatFolder_(), st = Date.now(), ids = [];
   (pics || []).slice(0, 4).forEach((p, i) => ids.push(folder.createFile(Utilities.newBlob(Utilities.base64Decode(p), 'image/jpeg', 'tmp_' + st + '_v' + (i + 1) + '.jpg')).getId()));
   op.photo_ids = ids;
@@ -663,7 +667,8 @@ function editActivities(logIds, f) {
     if (f.quantity !== undefined && f.quantity !== null) {
       const r0 = d.find((r, i) => i > 0 && ids.has(r[0]));
       const q0 = r0 ? num(r0[c('quantity')]) : 0, q1 = num(f.quantity);
-      if (q0 > 0 && q1 > 0 && q0 !== q1) scaleUsage_(ss, ids, q1 / q0);
+      // รีวิวก้อน 13: งานหลายแปลงตัดยาก้อนเดียวที่ _0 → แตกให้แต่ละแปลงก่อน (เดิมแก้แปลง 2+ สต็อกไม่ขยับ · แก้เฉพาะ _0 = คูณยาทั้งชุด)
+      if (q0 > 0 && q1 > 0 && q0 !== q1) { splitUsage_(ss, [...ids]); scaleUsage_(ss, ids, q1 / q0); }
     }
     for (let i = 1; i < d.length; i++) {
       if (!ids.has(d[i][0])) continue;

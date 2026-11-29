@@ -4259,7 +4259,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       if (btn) { btn.disabled = true; btn.dataset.lbl = btn.innerHTML; btn.innerHTML = '⏳ กำลังบันทึก...'; }
       const done = () => { t.style.display = 'none'; if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.lbl; } };
       google.script.run
-        .withSuccessHandler(d => { done(); if (ok) ok(d); })
+        .withSuccessHandler(d => { done(); if (d && d.saDup) { t.innerText = 'ℹ️ งานนี้บันทึกไปแล้วเมื่อสักครู่ ไม่ลงซ้ำ'; t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, 3000); } if (ok) ok(d); })
         .withFailureHandler(e => { done(); alert('❌ เกิดข้อผิดพลาด: ' + (e && e.message ? e.message : e)); if (fail) fail(e); })[fn](...args);
     }
 

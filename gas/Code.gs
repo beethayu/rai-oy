@@ -510,11 +510,17 @@ function saveActivities(payload) {
       return readAll_(ss);
     }
 
+    // กันกดบันทึกซ้ำ (29 พ.ย. 69 · ต่อจากรีวิวก้อน 13): เน็ตหลุดตอนรอผล แต่ฝั่งนี้ลงไปแล้ว → กดใหม่ด้วยข้อมูลเดิมเป๊ะภายใน 10 นาที = ไม่ลงซ้ำ ไม่ตัดยาซ้ำ
+    // ทำในล็อก (สองคำขอพร้อมกันก็ลงครั้งเดียว) · หลายวัน: แต่ละวันข้อมูลต่างกัน กดซ้ำหลังพังกลางทาง = ลงต่อเฉพาะวันที่ยังไม่ลง
+    const dk = 'sa_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(payload), Utilities.Charset.UTF_8));
+    const cache = CacheService.getScriptCache();
+    if (cache.get(dk)) { const dup = readAll_(ss); dup.saDup = true; return dup; }
     const base = Date.now();
     const rows = withHire_(sh, payload.plotIds.map((pid, i) => ['L' + base + '_' + i, date, pid, g,
       payload.activity_detail || '-', payload.equipment || '-', payload.quantity || '-', payload.operator || '-', rmk]), payload.hire);
     appendRows_(sh, rows);
     applyUsage_(ss, payload.usage, rows[0][0], pid0, date, g);
+    try { cache.put(dk, '1', 600); } catch (e) {}
     syncPlots_(ss, payload.plotIds);
     try { closeWatchesFor_(ss, payload.plotIds, g, payload.activity_detail || '', rows[0][0]); } catch (e) {}
     return readAll_(ss);

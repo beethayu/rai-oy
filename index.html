@@ -8687,9 +8687,11 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         return { note: 'วันที่นับจากวันปลูก (อ้อยใหม่) หรือวันตัด (อ้อยตอ) ติดลบ = ก่อนปลูก · ask = คำถามรายแปลงที่รอผู้ใช้ตอบในหน้าแรก', steps, plots };
       } catch (e) { return null; }
     }
+    // การ์ดที่ยังไม่บันทึกของวันก่อน ไม่ใช่ "ฉบับที่กำลังแก้" (29 พ.ย. 69: 27 พ.ย. พิมพ์ "เมื่อวาน…ขวาใน เสร็จ" แชตเอาไปแก้การ์ดค้างของ 26 → ได้นัด/รอทำเก่าติดมา)
+    const chLive = m => (m.day || '') === todayISO();
     function chatCtx() {
       const O = gData.options || {};
-      const last = chat.msgs.slice().reverse().find(m => m.ai && m.state === 'draft');
+      const last = chat.msgs.slice().reverse().find(m => m.ai && m.state === 'draft' && chLive(m));
       return {
         today: todayISO(),
         plots: (gData.plots || []).map(p => { const og = chOg(p.plot_id); return { id: p.plot_id, name: p.plot_name, loc: plotLoc(p.plot_name), type: p.cane_type, rai: p.area_rai, plant: p.plant_date, water: p.last_water_date || '', tags: p.tags || '', ongoing: og ? og.activity_group + ' · ' + og.activity_detail : '', watch: (gData.watches || []).filter(w => w.plot_id === p.plot_id).map(w => w.reason + (w.note ? ' (' + w.note + ')' : '')).join(', '), last: (l => l ? l.activity_group + ' · ' + l.activity_detail + ' · ' + l.timestamp : '')(chCancelLogs(p.plot_id, 'last')[0]) }; }),
@@ -8912,18 +8914,18 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         .then(r => r.need_history && !withStats
           ? callApi('chatParse', [txt, { ...ctx, stats: chatStats() }, [], pics.length ? r.photos : (reuse ? reuse.ids : null)]) : r)
         .then(r => {
-          const prevDraft = (chat.msgs.slice().reverse().find(m => m.ai && m.state === 'draft') || {}).items || [];
-          chat.msgs.forEach(m => { if (m.ai && m.state === 'draft') m.state = 'old'; });
+          const prevDraft = (chat.msgs.slice().reverse().find(m => m.ai && m.state === 'draft' && chLive(m)) || {}).items || [];
+          chat.msgs.forEach(m => { if (m.ai && m.state === 'draft' && chLive(m)) m.state = 'old'; }); // การ์ดวันก่อนที่ยังไม่บันทึก คงไว้ให้กดบันทึกได้ ไม่เอามารวมกับเรื่องใหม่
           const ph = r.photos || [], th = pics.length ? pics.map(p => p.th) : (reuse ? reuse.th : []);
           const items = (r.items || []).map(it => chatNorm(it, ph)).filter(Boolean);
-          chatDateFix(items, txt); chAssetGuard(items, txt, r, pics.length || (reuse ? 1 : 0)); chAddGuard(items, txt); chFixPlots(items, txt); chRemPlot(items, txt, r); chFinMerge(items); chPlotGuard(items, prevDraft.length ? chat.msgs.filter(m => m.me).slice(-4).map(m => String(m.t || '').split('→').pop()).join(' ') : txt, r); /* แก้การ์ดต่อ/ตอบชิป: ชื่อแปลงอยู่ในข้อความก่อน ๆ (เดิมถาม "ฉีดแปลงไหน" ซ้ำ) */ chJobGuard(items, txt, r); chArea(items, txt); items.forEach(chSpray); chSprayMerge(items); chChemTanks(items, chat.msgs.filter(m => m.me).slice(-3).map(m => m.t || '').reverse()); chKeepDraft(items, prevDraft, txt); chOngoing(items, txt); chFutAct(items); chTodoAsk(items, txt, r);
+          chatDateFix(items, txt); chAssetGuard(items, txt, r, pics.length || (reuse ? 1 : 0)); chAddGuard(items, txt); chFixPlots(items, txt); chRemPlot(items, txt, r); chFinMerge(items); chPlotGuard(items, prevDraft.length ? chat.msgs.filter(m => m.me).slice(-4).map(m => String(m.t || '').split('→').pop()).join(' ') : txt, r); /* แก้การ์ดต่อ/ตอบชิป: ชื่อแปลงอยู่ในข้อความก่อน ๆ (เดิมถาม "ฉีดแปลงไหน" ซ้ำ) */ chJobGuard(items, txt, r); chArea(items, txt); items.forEach(chSpray); chSprayMerge(items); chChemTanks(items, chat.msgs.filter(m => m.me).slice(-3).map(m => m.t || '').reverse()); chKeepDraft(items, prevDraft, txt); chOngoing(items, txt); chFutAct(items); chRemClose(items); chTodoAsk(items, txt, r);
           items.sort((a, b) => chGrp(a) - chGrp(b)); // งานที่ทำ → นัด → รอทำ
           const ask = (r.ask || []).filter(q => !(/ถัง/.test(q.q || '') && items.some(it => it.group === 'ฉีดยา') && items.every(it => it.group !== 'ฉีดยา' || chTanks(it.quantity)))); // รู้ถังแล้ว (เช่น คิดจากลิตร) ไม่ถามซ้ำ
           if (items.some(it => it.type === 'activity' && it.group === 'ฉีดยา' && !chTanks(it.quantity)) && !ask.some(q => /ถัง/.test(q.q || '')))
             ask.push({ q: 'ฉีดกี่ถัง?', options: ['2 ถัง', '3 ถัง', '4 ถัง', '6 ถัง', '8 ถัง'] }); // ไม่เดาถัง
           if (!chForxa() && items.some(it => it.chemSrc === 'user' && (it.chemList || []).includes(EDGE_MIX[0]) && !(it.chemList || []).includes(EDGE_MIX[1])) && !ask.some(q => /ฟอร์ซาซิน/.test(q.q || '')))
             ask.push({ q: 'ผสมฟอร์ซาซินด้วยไหม?', options: ['ผสมฟอร์ซาซินด้วย', 'กลูโฟอย่างเดียว'] }); // ไม่เติมเอง
-          const m = { ai: true, t: r.reply || '', items, ask, state: items.length ? 'draft' : 'info' };
+          const m = { ai: true, t: r.reply || '', items, ask, state: items.length ? 'draft' : 'info', day: todayISO() };
           // เก็บรูปชุดนี้ไว้ใช้ต่อเมื่อยังรอตอบ/แก้ (มีรายการที่แนบรูป หรือมีคำถามค้าง) ไม่งั้นปล่อย
           if (ph.length && (items.some(it => (it.photo_ids || []).length) || (m.ask.length && !items.length))) { chat.pics = { ids: ph, th }; m.th = th; } else chat.pics = null;
           chat.msgs.push(m);
@@ -8949,7 +8951,15 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       if (!acts.length) return [];
       return (gData.reminders || []).filter(r => r.status !== 'done' && !r.repeat && !r.on_event && beToISO(r.date) && beToISO(r.date) <= t0
         && acts.some(a => { const t = String(r.text || ''), st = String(a.group || '').replace(/ยา$|ปุ๋ย$/, '').slice(0, 6);
+          const named = (gData.plots || []).filter(p => t.includes(p.plot_name)).map(p => p.plot_id); // นัดระบุแปลง = ต้องเป็นแปลงเดียวกัน (29 พ.ย. 69)
+          if (named.length && !(a.plots || []).some(id => named.includes(id))) return false;
           return (st.length >= 2 && t.includes(st)) || (a.detail && a.detail.length >= 4 && t.includes(a.detail)); })).map(r => r.rem_id);
+    }
+    // งานที่จดตรงกับนัดที่ถึงวันแล้ว → การ์ดขึ้น "ปิดนัด (ทำแล้ว)" ให้เห็น แทนนัดซ้ำ "มีเตือนนี้อยู่แล้ว" (29 พ.ย. 69: "เมื่อวาน…ขวาใน เสร็จ" แต่การ์ดขึ้นนัดซ้ำ ปฏิทินยังค้าง)
+    function chRemClose(items) {
+      chRemMatch(items).forEach(id => { const r = (gData.reminders || []).find(x => x.rem_id === id); if (!r) return;
+        for (let i = items.length - 1; i >= 0; i--) if (items[i].type === 'reminder' && String(items[i].text || '').trim() === String(r.text).trim()) items.splice(i, 1);
+        if (!items.some(it => it.type === 'rem_done' && it.id === id)) items.push({ type: 'rem_done', id, text: r.text, unsure: [] }); });
     }
     const chAsset = n => (gData.assets || []).find(a => a.category !== 'Worker' && a.name === String(n || '').trim());
     // กันแชตจับแปลงผิด (14 พ.ย. 69: ตอบ "หนองบวบหอม 1" แต่การ์ดเป็น หนองบวบหอม 3 (แรก)): ข้อความ/คำตอบชิปมีชื่อแปลงเต็มชื่อเดียว
@@ -9131,7 +9141,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       if (!last || last.state !== 'draft' || !(last.items || []).length) return false;
       const T = String(txt || '').trim(), pn = id => (gData.plots.find(p => p.plot_id === id) || {}).plot_name || id;
       const inDraft = [...new Set(last.items.flatMap(it => it.plots || []))];
-      const done = (items, say) => { last.state = 'old'; chat.msgs.push({ ai: true, t: say + ' · ตรวจอีกรอบนะครับ', items, ask: (last.ask || []).filter(q => !(/ถัง/.test(q.q || '') && items.every(it => it.group !== 'ฉีดยา' || chTanks(it.quantity)))), state: 'draft', local: true }); return true; };
+      const done = (items, say) => { last.state = 'old'; chat.msgs.push({ ai: true, day: todayISO(), t: say + ' · ตรวจอีกรอบนะครับ', items, ask: (last.ask || []).filter(q => !(/ถัง/.test(q.q || '') && items.every(it => it.group !== 'ฉีดยา' || chTanks(it.quantity)))), state: 'draft', local: true }); return true; };
       const copy = () => JSON.parse(JSON.stringify(last.items));
       if (T.length <= 60 && /ออก|ยังไม่ได้|ไม่ได้\s*(ฉีด|ทำ|ใส่|ไป|ลง)|ไม่รวม|ไม่ใช่แปลง/.test(T) && !/เพิ่ม|ด้วย/.test(T)) {
         const s = chSaidPlots(T), ex = s.exact.filter(id => inDraft.includes(id)), ids = ex.length ? ex : s.fuzzy.filter(id => inDraft.includes(id)); // ชื่อตรงก่อน (สะกดใกล้ "ขวาใน"≈"ขวาถนน" เคยลบทั้งคู่)
@@ -9434,7 +9444,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       for (const it of m.items) { if (it.type === 'reminder') continue; if (it.date && !checkDate(it.date)) return; if (it.date_to && !checkDate(it.date_to)) return; }
       const ops = chatOps(m.items);
       if (!ops.length) return alert('ยังไม่มีรายการที่บันทึกได้');
-      chRemMatch(m.items).filter(id => id !== chatRemId).forEach(id => ops.push({ fn: 'remdone', id }));
+      chRemMatch(m.items).filter(id => id !== chatRemId && !m.items.some(it => it.type === 'rem_done' && it.id === id)).forEach(id => ops.push({ fn: 'remdone', id }));
       m.rid = m.rid || 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); // รหัสครั้งนี้ — กดซ้ำตอนเน็ตหลุด เซิร์ฟเวอร์ไม่ลงซ้ำ
       chatBusy = true; m.saving = true; chatSave(); chatRender();
       const pkB = ops.filter(o => (o.fn === 'astatus' || o.fn === 'asset') && o.state === 'done').flatMap(o => remPick(o.asset));
@@ -9649,7 +9659,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           if (m.state === 'old') h += `<div class="ch-old">ฉบับก่อนแก้ · ${m.items.length} รายการ</div>`;
           else if (m.state === 'cancel') h += `<div class="ch-old">ยกเลิกแล้ว · ไม่ได้บันทึก</div>`;
           else {
-            h += `<div class="ch-card${m.state === 'saved' ? ' ch-saved' : ''}"><div class="ch-hd"><span>${m.state === 'saved' ? `✅ บันทึกแล้ว · ${m.savedAt}` : 'ตรวจก่อนบันทึก'}</span><span>${m.items.length} รายการ</span></div>`
+            h += `<div class="ch-card${m.state === 'saved' ? ' ch-saved' : ''}"><div class="ch-hd"><span>${m.state === 'saved' ? `✅ บันทึกแล้ว · ${m.savedAt}` : m.state === 'draft' && !chLive(m) ? `ยังไม่ได้บันทึก${m.day ? ' · การ์ดวันที่ ' + esc(thDate(m.day)) : ' · การ์ดวันก่อน'}` : 'ตรวจก่อนบันทึก'}</span><span>${m.items.length} รายการ</span></div>`
               + chGroupHtml(m, mi, live) + (m.state === 'draft' ? chEdgeHtml(m.items) : '');
             if (m.state === 'draft' && !m.items.some(it => it.type !== 'bill')) {
               h += `<div class="ch-acts"><button type="button" class="btn btn-light flex-fill" onclick="chatCancel(${mi})">ปิดรายการนี้</button></div>`;

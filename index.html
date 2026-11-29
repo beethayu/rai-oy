@@ -4320,7 +4320,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       b.onclick = fn;
     }
     document.addEventListener('show.bs.modal', e => {
-      const id = e.target.id; if (!id || !/Modal$/.test(id)) return;
+      const id = e.target.id; if (!id || !e.target.classList.contains('modal')) return; // 29 พ.ย. 69: หน้าบิล (id billView ไม่ลงท้าย Modal) เคยไม่มีปุ่มย้อนเลย
       if (backFn) { if (Date.now() - backT < 1500) bfOwn[id] = backFn; backFn = null; }
       const open = [...document.querySelectorAll('.modal.show')].map(m => m.id).filter(x => x && x !== id);
       const par = open[open.length - 1] || (Date.now() - mProg.t < 1200 && mProg.id !== id ? mProg.id : '');

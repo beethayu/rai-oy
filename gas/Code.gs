@@ -268,6 +268,17 @@ function getInitialData() {
   return data;
 }
 
+// รีวิว Gemini รอบ 2: งานแก้/ลบ/ย้ายในปฏิทินคืนเฉพาะส่วนที่เปลี่ยน (เดิมอ่านทุกชีต ~30 ชีต) · หน้าเว็บ init() รวมกับข้อมูลเดิมเมื่อ partial
+const ACT_KEYS_ = ['plots', 'activities', 'inventory', 'stockLogs'];
+function readSome_(ss, keys) {
+  const f = {
+    plots: () => readSheet_(ss, SH.PLOTS), activities: () => sortDesc_(readSheet_(ss, SH.ACT)),
+    inventory: () => readSheet_(ss, SH.INV, true), stockLogs: () => sortDesc_(readSheet_(ss, SH.SLOG, true))
+  };
+  const o = { partial: true, version: APP_VERSION, today: getTodayStr() };
+  keys.forEach(k => { if (!f[k]) throw new Error('readSome_: ' + k); o[k] = f[k](); });
+  return o;
+}
 function readAll_(ss) {
   const s = getSettings_(ss);
   const pub = {};

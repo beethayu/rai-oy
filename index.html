@@ -2859,6 +2859,9 @@
 .fm5 .task-inline-btn.is-water{border-color:#BAE6FD;background:#E0F2FE;color:#0369A1}
 .fm5 .task-inline-btn:disabled{opacity:.45}
 .fm5 .plot-action-row.is-wrap{flex-wrap:wrap}
+.ch-cfm{flex-wrap:wrap}.ch-cfm-t{flex:1 0 100%;font-weight:600;color:#B42318;font-size:15px;margin-bottom:2px}
+.pin44{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.fm5 .plot-action-row.is-2r{flex-wrap:wrap}.fm5 .plot-action-row.is-2r .task-inline-btn{flex:1 0 calc(50% - 3px)}
 .fm5 .sat-score-row{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .fm5 .sat-score-right{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0}
 .fm5 .sat-big-num{font-size:26px;font-weight:700;line-height:1.05}
@@ -4358,6 +4361,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       } catch (e) {}
     }
     function init(d, fromCache) {
+      if (d && d.partial && gData) { d = Object.assign({}, gData, d); delete d.partial; } // หลังบ้านคืนเฉพาะส่วน (readSome_) → รวมกับของเดิม
       gData = d; if (!gData.lands) gData.lands = []; if (!gData.damages) gData.damages = []; if (!gData.guards) gData.guards = []; if (!gData.rainLog) gData.rainLog = []; if (!gData.watches) gData.watches = []; if (!gData.yields) gData.yields = []; if (!gData.rockPoints) gData.rockPoints = []; if (!gData.rockLogs) gData.rockLogs = [];
       if (!uiRestored) { uiRestored = true; uiRestore(); }
       if (!fromCache) saveCache(d); popOpts(); switchTab(curTab, true); renderFleet(); renderStock(); setDateMax(); uiSave();
@@ -5467,7 +5471,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         ${row('รายละเอียด', inp('ce_det', dash(l.activity_detail), 'เช่น ฉีดหญ้ารอบไร่'))}
         ${row('คน', `<div class="ce-chips" id="ce_who">${W.map(n => `<button type="button" class="ce-chip${who.includes(n) ? ' on' : ''}" onclick="this.classList.toggle('on')">${esc(n)}</button>`).join('')}</div>`)}
         ${row('รถ/เครื่อง', inp('ce_eq', dash(l.equipment), 'ไม่มีเว้นว่าง'))}
-        ${row('จำนวน', inp('ce_q', dash(l.quantity), 'เช่น 4 ถัง', spray) + (spray ? '<div class="ce-s">ฉีดยา: เปลี่ยนจำนวนถัง = ลบแล้วจดใหม่ในแชต (ยาจะคิดใหม่)</div>' : ''))}
+        ${row('จำนวน', inp('ce_q', dash(l.quantity), 'เช่น 4 ถัง') + (spray ? '<div class="ce-s">เปลี่ยนจำนวนถัง = ยาที่ตัดสต็อกปรับตามให้เอง</div>' : ''))}
         ${row('หมายเหตุ', inp('ce_rm', rmk, ''))}
         ${row('สถานะ', `<div class="ce-seg"><button type="button" id="ce_done" class="${on ? '' : 'on'}" onclick="this.classList.add('on');$('ce_on').classList.remove('on')">เสร็จแล้ว</button><button type="button" id="ce_on" class="${on ? 'on' : ''}" onclick="this.classList.add('on');$('ce_done').classList.remove('on')">กำลังทำ</button></div>`)}
         ${row('แปลง', `<div class="ce-chips">${g.logs.map(x => `<span class="ce-chip on">${esc(pname(x.plot_id))}${g.logs.length > 1 ? `<button type="button" aria-label="เอาแปลงนี้ออก" onclick="calDel='${qa(x.log_id)}';ceRe()">✕</button>` : ''}</span>`).join('')}</div>`)}
@@ -5478,7 +5482,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     function calEditGo(btn, ids, spray) {
       const box = btn.closest('.cal-ed'), f = { detail: $('ce_det').value, equipment: $('ce_eq').value, remark: $('ce_rm').value, ongoing: $('ce_on').classList.contains('on'),
         operator: [...$('ce_who').querySelectorAll('.ce-chip.on')].map(b => b.textContent.trim()).join(' + ') };
-      if (!spray) f.quantity = $('ce_q').value;
+      f.quantity = $('ce_q').value; // ฉีดยา: หลังบ้านปรับยาที่ตัดตามสัดส่วนถัง (29 พ.ย. 69)
       const L = ids.split(','), l0 = (gData.activities || []).find(a => a.log_id === L[0]) || {}, d0 = beToISO(String(l0.timestamp || '').split(' ')[0]), d1 = $('ce_dt').value;
       if (d1 && d1 > todayISO()) return alert('วันที่เลยวันนี้ไม่ได้ (งานยังไม่เกิด) — ถ้าเป็นแผน ใช้นัด/เตือน');
       btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
@@ -8706,12 +8710,12 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         plots: (gData.plots || []).map(p => { const og = chOg(p.plot_id); return { id: p.plot_id, name: p.plot_name, loc: plotLoc(p.plot_name), type: p.cane_type, rai: p.area_rai, plant: p.plant_date, water: p.last_water_date || '', tags: p.tags || '', ongoing: og ? og.activity_group + ' · ' + og.activity_detail : '', watch: (gData.watches || []).filter(w => w.plot_id === p.plot_id).map(w => w.reason + (w.note ? ' (' + w.note + ')' : '')).join(', '), last: (l => l ? l.activity_group + ' · ' + l.activity_detail + ' · ' + l.timestamp : '')(chCancelLogs(p.plot_id, 'last')[0]) }; }),
         workers: O.Worker || [], tractors: O.Tractor || [], trucks: O.Truck || [], pumps: O.Pump || [],
         chems: (gData.inventory || []).filter(i => i.category === 'Chemical').map(i => ({ name: i.name, unit: i.unit, pack: (num(i.pack_size) > 1 ? i.pack_size + ' ' + i.unit + '/' + (i.pack_name || '') : ''), stock_packs: Math.round(num(i.stock) / (num(i.pack_size) || 1) * 10) / 10, per_tank: num(i.per_tank) || 0, note: String(i.note || '').slice(0, 80) })),
-        vehicles: (gData.assets || []).filter(a => a.category && a.category !== 'Worker').map(a => ({ name: a.name, cat: a.category, plate: a.plate || '', trailer: a.trailer_plate || '', reg: beToISO(a.reg_expire), regTrailer: beToISO(a.trailer_reg_expire) })),
+        vehicles: (gData.assets || []).filter(a => a.category && a.category !== 'Worker').map(a => ({ name: a.name, cat: a.category, status: a.status && !/ปกติ|พร้อมใช้/.test(a.status) ? a.status : undefined, plate: a.plate || '', trailer: a.trailer_plate || '', reg: beToISO(a.reg_expire), regTrailer: beToISO(a.trailer_reg_expire) })),
         flow: chatFlow(),
         fuel: fuelTeams().map(t => fuelBal(t)).filter(Boolean).map(b => ({ team: b.team.join(' + '), text: fuelLine(b), per_day_l: r1(b.perDay), warn: b.st })),
         soil_checks: (gData.soilChecks || []).slice(-10).map(c => ({ date: beToISO(c.date), area: c.area, state: c.state, model_pct: c.model_pct, note: c.note || undefined })),
         areas: (() => { const A = {}; (gData.plots || []).forEach(p => { const l = plotLoc(p.plot_name); (A[l] = A[l] || []).push(p.plot_name); }); Object.keys(A).forEach(l => { A[l] = `${A[l].length} แปลง: ${A[l].join(', ')}`; }); return A; })(),
-        recent: (() => { const d5 = isoAdd(todayISO(), -5), pn = id => ((gData.plots || []).find(p => p.plot_id === id) || {}).plot_name || id; return (gData.activities || []).filter(a => a.activity_group !== 'ฝนตก' && beToISO(a.timestamp) >= d5).slice(0, 25).map(a => ({ date: beToISO(a.timestamp), plot: pn(a.plot_id), job: a.activity_group + ' · ' + a.activity_detail, qty: a.quantity !== '-' ? a.quantity : undefined, workers: a.operator || undefined })); })(), // งาน 5 วันหลัง: ไล่ฉีด/ทำต่อเนื่องในพื้นที่เดียวกัน (25 พ.ย. 69)
+        recent: (() => { const d5 = isoAdd(todayISO(), -5), pn = id => ((gData.plots || []).find(p => p.plot_id === id) || {}).plot_name || id; return (gData.activities || []).filter(a => a.activity_group !== 'ฝนตก' && beToISO(a.timestamp) >= d5).slice(0, 25).map(a => ({ date: beToISO(a.timestamp), plot: pn(a.plot_id), job: a.activity_group + ' · ' + a.activity_detail, qty: a.quantity !== '-' ? a.quantity : undefined, workers: a.operator || undefined, equipment: a.equipment && a.equipment !== '-' ? a.equipment : undefined })); })(), // งาน 5 วันหลัง: ไล่ฉีด/ทำต่อเนื่องในพื้นที่เดียวกัน (25 พ.ย. 69)
         reminders: (gData.reminders || []).map(r => ({ id: r.rem_id, text: r.text, date: beToISO(r.date), repeat: r.repeat || undefined, on_pickup: r.on_event ? r.on_event.replace(/^รับรถ:/, '') : undefined })),
         guards: (gData.guards || []).slice(-12).map(g => { const st = guardStat(g); return { area: g.area, plots: guardPlots(g), workers: g.workers, start: st.s, part: g.start_part, end: st.open ? '' : st.e, nights: st.nights, days: st.days, open: st.open }; }),
         draft: last ? last.items.map(it => { const c = { ...it }; delete c.areas; delete c.sel; delete c.photo_ids; delete c.known; delete c.exists; return c; }) : null,
@@ -9375,7 +9379,9 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         <div class="ch-acts" style="padding-top:0"><button type="button" class="btn btn-light flex-fill" onclick="chatPlainAsk(${mi},false)" ${live ? '' : 'disabled'}>ไม่ใช่</button>
         <button type="button" class="btn btn-warning fw-bold" style="flex:2" onclick="chatPlain(${mi})" ${live ? '' : 'disabled'}>${m.saving ? '⏳ กำลังจด…' : '📝 จดธรรมดาเลย'}</button></div>`;
     }
-    function chatCancel(mi) { chat.msgs[mi].state = 'cancel'; chat.pics = null; chatSave(); chatRender(); }
+    function chatCancel(mi) { delete chat.msgs[mi].cfm; chat.msgs[mi].state = 'cancel'; chat.pics = null; chatSave(); chatRender(); }
+    function chatCancelAsk(mi) { chat.msgs[mi].cfm = 1; chatRender(); }
+    function chatCancelNo(mi) { delete chat.msgs[mi].cfm; chatRender(); }
     function chatClear() { if (!confirm('ล้างข้อความในแชต? (งานที่บันทึกแล้วไม่หาย)')) return; chat = { msgs: [] }; chatSave(); chatRender(); }
     function chatDays(d1, d2) {
       const days = [];
@@ -9757,8 +9763,11 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
               + chGroupHtml(m, mi, live) + (m.state === 'draft' ? chEdgeHtml(m.items) : '');
             if (m.state === 'draft' && !m.items.some(it => it.type !== 'bill')) {
               h += `<div class="ch-acts"><button type="button" class="btn btn-light flex-fill" onclick="chatCancel(${mi})">ปิดรายการนี้</button></div>`;
+            } else if (m.state === 'draft' && m.cfm) { // ยืนยันทิ้งในการ์ด (รีวิว Gemini รอบ 2 · กดยกเลิกพลาดแล้วการ์ดหาย)
+              h += `<div class="ch-acts ch-cfm"><div class="ch-cfm-t">ทิ้งการ์ดนี้ ${m.items.length} รายการ? (ยังไม่ได้บันทึก)</div><button type="button" class="btn btn-light flex-fill" onclick="chatCancelNo(${mi})">ไม่ทิ้ง</button>
+                <button type="button" class="btn btn-danger flex-fill" onclick="chatCancel(${mi})">ทิ้งการ์ด</button></div>`;
             } else if (m.state === 'draft') {
-              h += `<div class="ch-acts"><button type="button" class="btn btn-light flex-fill" onclick="chatCancel(${mi})" ${live ? '' : 'disabled'}>ยกเลิก</button>
+              h += `<div class="ch-acts"><button type="button" class="btn btn-light flex-fill" onclick="chatCancelAsk(${mi})" ${live ? '' : 'disabled'}>ยกเลิก</button>
                 <button type="button" class="btn btn-success" style="flex:2" onclick="chatCommit(${mi})" ${live ? '' : 'disabled'}>${m.saving ? '⏳ กำลังบันทึก…' : 'บันทึก ' + m.items.filter(it => it.type !== 'rem_done').length + ' รายการ'}</button></div>
                 <div class="srow-s px-3 pb-2">ผิดตรงไหน พิมพ์แก้ต่อได้เลย เช่น "ขวาถนนยังไม่ได้ฉีด" "ใช้ไป 3 ลิตร" "พรทำทั้งวัน" · ช่องสีส้ม = เดา ไม่แน่ใจ</div>`
                 + chPlainHtml(mi, live);
@@ -10048,8 +10057,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       rkLine = rkPts.length > 1 ? L.polyline(rkPts, { color: '#FFB020', weight: 6, opacity: .95, interactive: false }).addTo(rkDraw) : null;
       rkPts.forEach((p, i) => {
         const sz = i === 0 ? 26 : 18, col = i === 0 ? '#1F5E3B' : '#FFB020';
-        const icon = L.divIcon({ className: '', iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2],
-          html: `<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:${col};border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>` });
+        const icon = L.divIcon({ className: '', iconSize: [44, 44], iconAnchor: [22, 22],
+          html: `<div class="pin44"><div style="width:${sz}px;height:${sz}px;border-radius:50%;background:${col};border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div></div>` });
         const m = L.marker(p, { icon, draggable: true, autoPan: true }).addTo(rkDraw);
         m.on('drag', e => { const ll = e.target.getLatLng(); rkPts[i] = [ll.lat, ll.lng]; if (rkLine) rkLine.setLatLngs(rkPts); });
         m.on('dragend', () => rkRender());
@@ -13870,8 +13879,8 @@ Export.table.toDrive({
       let poly = null;
       if (pts.length >= 2) poly = L.polygon(pts, { color: '#FFD23F', weight: 3, fillColor: '#FFD23F', fillOpacity: .25, interactive: false }).addTo(fmEditLayer);
       pts.forEach((p, i) => {
-        const icon = L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11],
-          html: `<div style="width:22px;height:22px;border-radius:50%;background:${i === 0 ? '#1F5E3B' : '#FFD23F'};border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)"></div>` });
+        const icon = L.divIcon({ className: '', iconSize: [44, 44], iconAnchor: [22, 22], // พื้นที่แตะ 44px จุดที่เห็นยัง 22px (รีวิว Gemini รอบ 2)
+          html: `<div class="pin44"><div style="width:22px;height:22px;border-radius:50%;background:${i === 0 ? '#1F5E3B' : '#FFD23F'};border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)"></div></div>` });
         L.marker(p, { icon, draggable: true }).addTo(fmEditLayer)
           .on('drag', e => { const ll = e.target.getLatLng(); pts[i] = [ll.lat, ll.lng]; if (poly) poly.setLatLngs(pts); fmEditPanel(true); })
           .on('dragend', e => { pts[i] = fmSnap(e.target.getLatLng(), i); fmDrawEdit(); });
@@ -13930,7 +13939,8 @@ Export.table.toDrive({
       const e = fmEdit, path = e.pts.map(p => p[0].toFixed(6) + ',' + p[1].toFixed(6)).join(';');
       if (e.kind === 'dmg') {
         if (e.pts.length < 3) return alert('ปักอย่างน้อย 3 หมุด');
-        return call('saveDamage', [Object.assign({ dmg_id: e.id || undefined, boundary: path }, e.dmg, { date: isoToBE(e.dmg.date) })], d => {
+        if (!e.id && !e.nid) e.nid = 'X' + Date.now(); // id สร้างฝั่งเว็บ: กดซ้ำ/เน็ตหลุดแล้วส่งใหม่ ไม่เกิดรายการซ้อน
+        return call('saveDamage', [Object.assign({ dmg_id: e.id || e.nid, isNew: !e.id, boundary: path }, e.dmg, { date: isoToBE(e.dmg.date) })], d => {
           gData.damages = d.damages; saveCache(gData); render();
           fmEdit = null; fmEditLayer.clearLayers(); fmSel = { kind: 'dmg', id: d.savedDmg }; fmRender();
         }, $('btnFmSave'));
@@ -13944,7 +13954,8 @@ Export.table.toDrive({
         }, $('btnFmSave'));
       } else {
         if (e.pts.length < 3) return alert('แตะมุมที่ดินอย่างน้อย 3 มุม');
-        call('saveLand', [Object.assign({ land_id: e.id || undefined, boundary: path }, e.land)], d => {
+        if (!e.id && !e.nid) e.nid = 'D' + Date.now();
+        call('saveLand', [Object.assign({ land_id: e.id || e.nid, isNew: !e.id, boundary: path }, e.land)], d => {
           gData.lands = d.lands; saveCache(gData); render(); fmShowLands = true; lsSet('raioy_lands', '1');
           fmEdit = null; fmEditLayer.clearLayers(); fmSel = { kind: 'land', id: d.savedLand }; fmRender();
         }, $('btnFmSave'));
@@ -14531,7 +14542,7 @@ Export.table.toDrive({
     // จุดขาวลากได้ทุกมุมของเส้น + จุดเล็กกลางแต่ละช่วง (ลาก = เพิ่มมุมใหม่) · ลากระหว่างทางเส้นขยับตาม
     function wpHandles(pts, line, done, drawing) {
       const T = WP_T[wp.tool] || (wp.feats[wp.sel] && WP_T[wp.feats[wp.sel].t]) || { c: '#FFD23F' };
-      const icon = big => L.divIcon({ className: '', iconSize: big ? [26, 26] : [18, 18], iconAnchor: big ? [13, 13] : [9, 9], html: `<div class="wp-hd${big ? '' : ' mid'}" style="border-color:${T.c}"></div>` });
+      const icon = big => L.divIcon({ className: '', iconSize: [44, 44], iconAnchor: [22, 22], html: `<div class="pin44"><div class="wp-hd${big ? '' : ' mid'}" style="border-color:${T.c}"></div></div>` });
       const fix = ll => [+ll.lat.toFixed(6), +ll.lng.toFixed(6)];
       pts.forEach((p, k) => {
         L.marker(p, { draggable: true, icon: icon(true), zIndexOffset: 1000 }).addTo(wpG)

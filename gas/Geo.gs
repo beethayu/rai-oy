@@ -69,10 +69,10 @@ function saveLand(o) {
     o = o || {};
     const d = sh.getDataRange().getDisplayValues();
     let r = o.land_id ? d.findIndex((row, i) => i > 0 && row[0] === o.land_id) : -1;
-    if (o.land_id && r < 1) throw new Error('ไม่พบที่ดินนี้');
+    if (o.land_id && r < 1 && !o.isNew) throw new Error('ไม่พบที่ดินนี้');
     const cur = {};
     LAND_H_.forEach((k, i) => { cur[k] = r > 0 ? d[r][i] : ''; });
-    if (r < 1) { cur.land_id = 'D' + Date.now(); cur.created = getTodayStr(); }
+    if (r < 1) { cur.land_id = o.land_id || 'D' + Date.now(); cur.created = getTodayStr(); } // id จากหน้าเว็บ (isNew) = ส่งซ้ำแล้วไม่เกิดซ้อน (รีวิว Gemini รอบ 2)
     ['name', 'owner', 'phone', 'note'].forEach(k => { if (o[k] !== undefined) cur[k] = String(o[k]).trim(); });
     if (o.boundary !== undefined) {
       const pts = parsePath_(o.boundary), info = polyInfo_(pts);

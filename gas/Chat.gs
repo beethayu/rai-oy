@@ -123,14 +123,13 @@ asset_note / asset_status / asset_reg: ใช้เมื่อผู้ใช�
 - "อุ้มร่อง" กับ "ล้มหลังร่อง" (= พูนโคน มักทำพร้อมฝังปุ๋ย) เป็นคนละงาน ห้ามรวม · "ล้มหลังร่อง ฝังปุ๋ย" = 2 รายการ: "ล้มหลังร่อง + พูนโคน" และ "ฝังปุ๋ย"
 - "ขึ้นน้ำ" / "ราดร่อง" / "เอาน้ำ" / "สูบน้ำใส่" = ขึ้นน้ำ "ราดร่อง/ขึ้นน้ำ" · "รดน้ำอ้อยซ่อม" = ขึ้นน้ำ detail "รดน้ำอ้อยซ่อม" · "พญานาค" = เครื่องสูบน้ำ (ctx.pumps)
 - "ซ่อมอ้อย" "ตัดพันธุ์" "ปลูกอ้อย" (คนงาน) = หมวด "ใส่ปุ๋ย" detail "ซ่อมอ้อย" / "ตัดพันธุ์อ้อย" / "ปลูกอ้อยใหม่" · ตัดพันธุ์ให้ลงที่แปลงที่ตัด และบอกใน remark ว่าเอาไปปลูกแปลงไหน · "เอาไปปลูก X" = แผน/ปลายทาง ห้ามสร้างงานทอยอ้อย/ปลูกที่ X เอง เว้นแต่บอกว่าปลูกแล้ว/ทอยแล้ว · "คนงาน" ไม่บอกชื่อ = workers [] ห้ามใส่ชื่อคนงานทั้งหมดเอง
-- คู่คนงาน: "หำผัน" / "หำ-ผัน" = หำ + ผัน · "โน๊ตตู่" = โน๊ต + ตู่ (แยกเป็นชื่อใน workers ตาม ctx.workers)
 - ฉีดยา: "N ถัง" = ถัง 200 ลิตร ใส่ quantity "N ถัง" · "ยาคุม" = "ฉีดยาคุมหญ้า" · "รอบ 2" / "คุมฆ่า" = "ฉีดยาคุม + ฆ่าหญ้า" · ไม่บอกชื่อยา ไม่ต้องถาม (หน้าเว็บมีสูตรของไร่ให้เลือก)
 - "ฉีดรอบไร่" / "ฉีดหญ้ารอบไร่" / "ฉีดขอบแปลง" / "ฉีดคันนา" = ฉีดยา detail "ฉีดหญ้ารอบไร่" (ไล่ฉีดขอบแปลง คันนา ทางรถ เฉพาะจุดหญ้าเยอะ สูตร กลูโฟสิเนต + ฟอร์ซาซิน) ไม่ใช่ยาคุม ห้ามใส่ detail เป็น "ฉีดยาคุม…" · quantity "N ถัง" · ไม่บอกแปลง ให้ถามใน ask ว่าฉีดแถวแปลงไหน (ตอบได้หลายแปลง ถังรวมไม่ต้องแยก)
 - ตัดอ้อย: detail = "คนตัด - อ้อยสด" / "คนตัด - อ้อยไฟไหม้" / "รถตัดอ้อย - อ้อยสด" · "กล่อง" = หน่วยนับอ้อยส่งโรงงาน (รถพ่วงแม่ลูก 1 เที่ยว = 2 กล่อง, สิบล้อ = 1 กล่อง) ใส่ quantity "N กล่อง" · "ส่งไทยเพิ่ม/อู่ทอง โควต้า N" ใส่ใน remark
-- ชื่อแปลงพูดย่อ: "บวบหอม 3 แรก/หลัง" "ล็อก 1/2/3" (ถ้าเพิ่งพูดถึงหนองบวบหอม) "90 วา" "แม่ยา" "สะเดา" "ยายดำ" "ข้างสระ" = หนองทิ้งสุ่ม · "ข้างคลอง" "ข้าง รร." = หนองเฝ้า · "ซ้ายใน/ขวาใน/ซ้ายถนน/ขวาถนน" = สำนักแจง (ถ้าเพิ่งพูดถึงสำนักแจง) หรือ หนองกระทู้ (ขวาใน/ขวาถนน มีทั้งสองที่ → ไม่มีคำว่าแจง/กระทู้ในข้อความหรือบทสนทนาก่อนหน้า → ดู ctx.recent 3 วันหลัง: ทำงานอยู่พื้นที่เดียวในสองที่นี้ = ใช้พื้นที่นั้น + unsure ["plots"] · ไม่ได้ทำทั้งสองที่หรือทำทั้งสองที่ = ห้ามเดา items ว่าง แล้วถามใน ask) · "8 ไร่" = แปดไร่
+- ชื่อแปลงพูดย่อ: ดูตาราง "คำย่อ/ชื่อเล่น" ท้ายกติกา · "ซ้ายใน/ขวาใน/ซ้ายถนน/ขวาถนน" = สำนักแจง (ถ้าเพิ่งพูดถึงสำนักแจง) หรือ หนองกระทู้ (ขวาใน/ขวาถนน มีทั้งสองที่ → ไม่มีคำว่าแจง/กระทู้ในข้อความหรือบทสนทนาก่อนหน้า → ดู ctx.recent 3 วันหลัง: ทำงานอยู่พื้นที่เดียวในสองที่นี้ = ใช้พื้นที่นั้น + unsure ["plots"] · ไม่ได้ทำทั้งสองที่หรือทำทั้งสองที่ = ห้ามเดา items ว่าง แล้วถามใน ask) · "8 ไร่" = แปดไร่
   · "ฝั่ง…" นำหน้า (ฝั่งขวาใน ฝั่งซ้ายถนน) = ชื่อแปลงย่อยเหมือนกัน · ข้อความเดียวกันเอ่ยพื้นที่ไว้แล้ว (เช่น "…หนองกระทู้ กล้วยตอ เสร็จแล้ว … พรุ่งนี้ฉีดฝั่งขวาใน") = แปลงย่อยที่ตามมาอยู่พื้นที่เดียวกัน (= หนองกระทู้ (ขวาใน)) ไม่ต้องถาม
   · ไล่ทำต่อเนื่อง: ctx.recent (งาน 5 วันหลัง) มีงานเดียวกันในพื้นที่หนึ่ง (เช่น ฉีดหญ้ารอบไร่ หนองกระทู้ (ขวาถนน) เมื่อวาน) แล้ววันนี้/พรุ่งนี้พูดแปลงย่อยที่ชื่อซ้ำหลายพื้นที่ = พื้นที่เดียวกับที่กำลังไล่ทำ
-  · พิมพ์ผิดเล็กน้อยให้เทียบชื่อใกล้สุด: "กล่วย"=กล้วย "ฉัด"=ฉีด "กระทุ้"=กระทู้ · ชื่อพื้นที่ + แปลงย่อยตรงกับชื่อเดียวใน ctx.plots = ใช้เลย ห้ามใส่ unsure/ถาม
+  · พิมพ์ผิดเล็กน้อยให้เทียบชื่อใกล้สุด (ตัวอย่างในตาราง "คำย่อ/ชื่อเล่น") · ชื่อพื้นที่ + แปลงย่อยตรงกับชื่อเดียวใน ctx.plots = ใช้เลย ห้ามใส่ unsure/ถาม
 - เล่าหลายงานในข้อความเดียว (เช่น "วันนี้หำผันขึ้นน้ำ 90 วา โน๊ตฉีดยาแม่ยา 4 ถัง ตาจงชักร่องกระถินแดง") = แยกเป็นหลาย item ตามคน/งาน/แปลง · "เสร็จ" ท้ายงาน = ongoing false · "ไม่เสร็จ" / "ค้าง" = ongoing true
 - ข้อความจดงาน = เล่าทีละเรื่องต่อกัน (25 พ.ย. 69) แต่ละเรื่องมีช่อง: เมื่อไร · ทำอะไร · ที่ไหน · ใคร/เท่าไร · แยกทุกเรื่อง ห้ามทิ้งเรื่องไหน
   · เมื่อไร: "วันนี้/เสร็จแล้ว/ทำแล้ว" = activity ongoing false · "ยังไม่เสร็จ/ค้าง/ทำต่อ" = activity ongoing true · "พรุ่งนี้/มะรืน/วันเสาร์/วันที่ 3" = reminder มี date · "ค่อย/ไว้/เดี๋ยว/รอ…ก่อน/ถ้า…ค่อย" ไม่บอกวัน = reminder "todo":true "date":"" (งานรอทำ) — ยกเว้นงานในแปลงที่ตรงเหตุผลของ watch (ขึ้นน้ำ/หว่านปุ๋ย/ฉีดยา/สูบน้ำ/ไปดูอาการ) ใช้ watch เหมือนเดิม · งานอื่น (สับ ไถ ปลูก ซ่อม ซื้อ) = todo
@@ -211,6 +210,29 @@ function chatSub_(kind, item) {
 
 // images = array ของ base64 JPEG (หน้าเว็บย่อ 1600px แล้ว) สูงสุด 4 รูป
 // reuse = id รูปที่ส่งไว้แล้วในข้อความก่อนหน้า (ผู้ใช้ตอบคำถามต่อ / พิมพ์แก้) ไม่ต้องอัปโหลดซ้ำ
+// ===== กฎกลาง (29 พ.ย. 69 ผู้ใช้เสนอ): คำย่อ/ชื่อเล่นรวมที่เดียว + รถ/ยา/คนงานใช้ต่อเนื่อง =====
+// เพิ่มคำย่อใหม่: เพิ่มแถวใน CHAT_ALIAS_ หรือในชีต "Alias" (คอลัมน์ คำ | หมายถึง) — แชตรู้ทันทีไม่ต้อง deploy
+const CHAT_ALIAS_ = [
+  ['คน', '"หำผัน" / "หำ-ผัน" = หำ + ผัน · "โน๊ตตู่" = โน๊ต + ตู่ (แยกเป็นชื่อใน workers ตาม ctx.workers)'],
+  ['แปลง', '"บวบหอม 3 แรก/หลัง" "ล็อก 1/2/3" (ถ้าเพิ่งพูดถึงหนองบวบหอม) "90 วา" "แม่ยา" "สะเดา" "ยายดำ" "ข้างสระ" = หนองทิ้งสุ่ม · "ข้างคลอง" "ข้าง รร." = หนองเฝ้า · "กระทู้" = หนองกระทู้ · "แจง" = สำนักแจง · "บวบหอม" = หนองบวบหอม · "8 ไร่" = แปดไร่'],
+  ['งาน', '"ยาคุม" = ฉีดยาคุมหญ้า · "รอบ 2" / "คุมฆ่า" = ฉีดยาคุม + ฆ่าหญ้า · "ฉีดรอบไร่/ฉีดขอบแปลง/ฉีดคันนา" = ฉีดหญ้ารอบไร่ · "ขึ้นน้ำ" = ให้น้ำ'],
+  ['หน่วย', '"ถัง" (ฉีดยา) = ถัง 200 ลิตร · "กล่อง" (ตัดอ้อย) = หน่วยส่งโรงงาน (พ่วงแม่ลูก 1 เที่ยว = 2 กล่อง, สิบล้อ = 1)'],
+  ['ของ', '2ที/2T/ทูที/ไฮสปีด 2ที = น้ำมันเครื่อง 2 จังหวะ (ออโต้ลูป) · โซล่า = ดีเซล'],
+  ['สะกดผิด', '"กล่วย"=กล้วย "ฉัด"=ฉีด "กระทุ้"=กระทู้ "ครัช"=คลัทช์']
+];
+function chatAliasTxt_() {
+  let extra = [];
+  try {
+    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Alias');
+    if (sh && sh.getLastRow() > 1) extra = sh.getRange(2, 1, sh.getLastRow() - 1, 2).getDisplayValues().filter(r => r[0] && r[1]).slice(-80);
+  } catch (e) {}
+  return '\n\nคำย่อ/ชื่อเล่น (ตารางกลาง · ใช้ทุกเรื่อง ทั้งจดงาน นัด รถ ยา คำถาม):\n' + CHAT_ALIAS_.map(a => '- ' + a[0] + ': ' + a[1]).join('\n') +
+    (extra.length ? '\n- ที่ผู้ใช้เพิ่มเอง: ' + extra.map(r => '"' + r[0] + '" = ' + r[1]).join(' · ') : '') +
+    '\n\nใช้ต่อเนื่อง (รถ/ยา/คนงาน/พื้นที่ — กฎเดียวกันทุกเรื่อง):' +
+    '\n- งานเดียวกัน (กลุ่ม+รายละเอียดเดียวกัน) ที่ ctx.recent มีใน 3 วันหลัง แล้วข้อความนี้ไม่บอกคน/รถ/ยา/พื้นที่ = ใช้ของงานล่าสุดนั้น (workers, equipment, chems ตามที่จดใน recent) และใส่ชื่อช่องนั้นใน unsure ให้ผู้ใช้ตรวจ (สีส้ม) ไม่ต้องถาม' +
+    '\n- ผู้ใช้บอกเองในข้อความ = ใช้ที่บอกเสมอ ห้ามเอาของเดิมมาทับ · งานคนละอย่างห้ามยืมคน/รถกัน · คนเฝ้าไร่ (guard) ไม่ใช่คนทำงานแปลง' +
+    '\n- รถที่ ctx.vehicles มี status (เสีย/ซ่อม/อยู่ร้าน) ห้ามเติมให้เอง';
+}
 function chatParse(text, ctx, images, reuse) {
   ctx = ctx || {};
   let pics = (Array.isArray(images) ? images : []).filter(Boolean).slice(0, 4);
@@ -222,7 +244,7 @@ function chatParse(text, ctx, images, reuse) {
   }
   const fresh = pics.length > 0 && !photoIds.length;
   const hist = (ctx.history || []).slice(-8).map(h => (h.me ? 'ผู้ใช้: ' : 'ผู้ช่วย: ') + h.t).join('\n');
-  const prompt = CHAT_RULES_ +
+  const prompt = CHAT_RULES_ + chatAliasTxt_() +
     (ctx.date_default ? '\n\nผู้ใช้เลือกวันในปฏิทิน: ctx.date_default = ' + ctx.date_default + ' → ข้อความที่ไม่บอกวัน ให้ทุกรายการใช้ date = ctx.date_default แทน today · ถ้า date_default หลัง today = เรื่องที่วางแผน/นัดไว้ ใช้ type reminder เท่านั้น (ห้าม activity)' : '') +
     '\n\nctx = ' + JSON.stringify({ today: ctx.today, plots: ctx.plots, workers: ctx.workers, tractors: ctx.tractors,
       trucks: ctx.trucks, pumps: ctx.pumps, vehicles: ctx.vehicles || [], reminders: ctx.reminders || undefined, areas: ctx.areas || undefined, soil: ctx.soil || undefined, soil_checks: ctx.soil_checks || undefined, chems: ctx.chems || [], fuel: ctx.fuel || undefined, flow: ctx.flow || undefined, stats: ctx.stats || undefined, date_default: ctx.date_default || undefined, draft: ctx.draft || null }) +
@@ -624,11 +646,12 @@ function moveActivities(logIds, iso) {
     });
     sRows.forEach(i => sl.getRange(i + 1, sti + 1).setNumberFormat('@').setValue(be));
     if (plots.length) syncPlots_(ss, plots);
-    return readAll_(ss);
+    return readSome_(ss, ACT_KEYS_);
   });
 }
 
-// ✏️ แก้งานจากปฏิทิน (การ์ดกางในที่ 16 พ.ย. 69) — แก้ทั้งชุด (หลายแปลง) ทีเดียว · ไม่แตะกลุ่มงาน/แปลง/สต็อก (เปลี่ยนถังยา = ลบแล้วจดใหม่)
+// ✏️ แก้งานจากปฏิทิน (การ์ดกางในที่ 16 พ.ย. 69) — แก้ทั้งชุด (หลายแปลง) ทีเดียว · ไม่แตะกลุ่มงาน/แปลง
+// 29 พ.ย. 69: แก้จำนวน (เช่น 2 ถัง → 3 ถัง) ของงานที่ตัดยาไว้ = ปรับยาที่ตัดตามสัดส่วน (StockLog + ยอดสต็อก) · เดิมแก้แล้วสต็อกไม่ขยับ
 // f = {detail, equipment, quantity, operator, remark, ongoing} · ช่องที่ไม่ส่ง (undefined) = คงเดิม
 function editActivities(logIds, f) {
   const ids = new Set((logIds || []).map(String)); f = f || {};
@@ -636,6 +659,12 @@ function editActivities(logIds, f) {
   return withLock_(() => {
     const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(SH.ACT);
     const d = sh.getDataRange().getDisplayValues(), h = d[0], c = n => h.indexOf(n), plots = [];
+    const num = v => { const m = /\d+(?:\.\d+)?/.exec(String(v || '').replace(/,/g, '')); return m ? Number(m[0]) : 0; };
+    if (f.quantity !== undefined && f.quantity !== null) {
+      const r0 = d.find((r, i) => i > 0 && ids.has(r[0]));
+      const q0 = r0 ? num(r0[c('quantity')]) : 0, q1 = num(f.quantity);
+      if (q0 > 0 && q1 > 0 && q0 !== q1) scaleUsage_(ss, ids, q1 / q0);
+    }
     for (let i = 1; i < d.length; i++) {
       if (!ids.has(d[i][0])) continue;
       const set = (n, v) => { if (v !== undefined && v !== null) sh.getRange(i + 1, c(n) + 1).setNumberFormat('@').setValue(String(v).trim() || '-'); };
@@ -650,7 +679,31 @@ function editActivities(logIds, f) {
     }
     if (!plots.length) throw new Error('ไม่พบงานนี้ในชีต (อาจถูกลบไปแล้ว)');
     syncPlots_(ss, plots);
-    return readAll_(ss);
+    return readSome_(ss, ACT_KEYS_);
+  });
+}
+// ปรับยาที่ตัดของงานชุดนี้ × k (ทุกแถว StockLog ที่ ref อยู่ในชุด) แล้วแก้ยอดสต็อกด้วยส่วนต่าง
+function scaleUsage_(ss, ids, k) {
+  const slog = ss.getSheetByName(SH.SLOG);
+  if (!slog || slog.getLastRow() < 2 || !(k > 0)) return;
+  const s = slog.getDataRange().getDisplayValues(), diff = {};
+  for (let i = 1; i < s.length; i++) {
+    if (!ids.has(String(s[i][5]))) continue;
+    const q = parseFloat(String(s[i][3]).replace(/,/g, '')) || 0;
+    if (q >= 0) continue; // เฉพาะแถวตัดออก
+    const nq = round_(q * k);
+    slog.getRange(i + 1, 4).setValue(nq);
+    diff[s[i][2]] = (diff[s[i][2]] || 0) + (nq - q);
+  }
+  const names = Object.keys(diff);
+  if (!names.length) return;
+  const sh = ss.getSheetByName(SH.INV), v = sh.getDataRange().getValues(), c = invCols_(v[0]);
+  names.forEach(n => {
+    const r = v.findIndex((row, i) => i > 0 && String(row[c.name]) === n);
+    if (r > 0) {
+      sh.getRange(r + 1, c.stock + 1).setValue(round_((Number(v[r][c.stock]) || 0) + diff[n]));
+      sh.getRange(r + 1, c.upd + 1).setNumberFormat('@').setValue(getTodayStr());
+    }
   });
 }
 // 🗑️ ลบงานทั้งชุด หรือทีละแปลง (ส่ง id เดียว) + คืนสต็อก + คำนวณสถานะแปลงใหม่ · ส่งซ้ำได้ (ไม่เจอ = ข้าม)
@@ -667,6 +720,6 @@ function deleteActivities(logIds) {
       if (plots.indexOf(d[i][2]) === -1) plots.push(d[i][2]);
     }
     if (plots.length) syncPlots_(ss, plots);
-    return readAll_(ss);
+    return readSome_(ss, ACT_KEYS_);
   });
 }

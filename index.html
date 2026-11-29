@@ -3009,6 +3009,14 @@ body.tabS .sec-hd:has(#sec-sub:empty){display:none}
 #log-view.v6 .ch-me{border-radius:16px 16px 4px 16px;font-size:15px;line-height:1.45;box-shadow:var(--shadow)}
 #log-view.v6 .ch-card{border:1.5px solid #A8CBB5;border-radius:var(--radius);box-shadow:var(--shadow)}
 #log-view.v6 .ch-card.ch-saved{border-color:#A8CBB5}
+#log-view .chh .chh-t{font-weight:700}#log-view .chh-miss{color:#92400E}#log-view .chh-ok{color:#0F6E56}#log-view .chh-d{font-size:14px;color:#33413A;padding:1px 0}#log-view .chh-g{font-size:13px;color:#085041;background:#E6F3EC;border-radius:8px;padding:5px 9px;margin-top:6px}#log-view .chh-n{font-size:13px;color:var(--ink-3);margin-top:4px}
+#log-view .ch-miss{color:#92400E;background:#FAEEDA;border-radius:6px;padding:0 7px;font-weight:700}
+#log-view .ch-q{background:#fff;border:1.5px solid #D89B3A;border-radius:16px;padding:11px 12px 12px;margin:10px 0 12px}#log-view .chq-t{font-size:16px;font-weight:700;line-height:1.4}#log-view .chq-h{font-size:13px;color:var(--ink-3);margin-top:2px}
+#log-view .chq-o{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#log-view .chq-o .ch-chip{min-height:44px;border-radius:12px;font-size:15px}#log-view .chq-o.is-big .ch-chip{min-width:58px;font-size:18px;font-weight:700}#log-view .chq-o .ch-chip.sg{border:2px solid var(--brand);background:#EEF6F0;color:var(--brand-dark)}#log-view .chq-o .chq-own{font-size:14px!important;font-weight:600!important;color:var(--ink-3);border-style:dashed}
+#log-view .ch-rc{background:#F1F8F3;border:1.5px solid #B9D8C3;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:14.5px;line-height:1.5}#log-view .chr-h{display:flex;justify-content:space-between;font-weight:700;color:#0F6E56;margin-bottom:4px}#log-view .chr-h span+span{font-weight:400;font-size:12.5px;color:var(--ink-3)}#log-view .chr-i+.chr-i{margin-top:4px}#log-view .chr-s{font-size:13px;color:#4B524E}#log-view .chr-a{font-size:13px;color:#085041;margin-top:6px}#log-view .chr-l{display:flex;gap:16px;margin-top:6px}
+.ch-sb{flex:0 0 100%;display:flex;align-items:center;gap:10px;padding:2px 2px 6px;border-bottom:1px solid #EEF1EF;margin-bottom:2px}.ch-sb.is-off{display:none}.ch-sb.is-ok{background:#F1F8F3;border-radius:10px;padding:8px 10px;border-bottom:0;margin-bottom:4px}
+.chb-t{flex:1;min-width:0;font-size:13px;color:#4B524E;line-height:1.35}.chb-t .linkbtn{font-size:13px;padding:0}.chb-miss{color:#92400E}.chb-ok{color:#0F6E56;font-weight:700;font-size:14px}
+.chb-btn{border:0;border-radius:12px;padding:11px 16px;font-size:15px;font-weight:700;white-space:nowrap;background:#E9ECE8;color:#9AA19C;min-height:44px}.chb-btn.is-go{background:var(--brand,#1F5B3A);color:#fff}.chb-btn:disabled{opacity:1}
 #log-view.v6 .ch-hd{background:#EEF4F0;border-bottom:1px solid #D5E4DA;color:var(--brand-dark);font-weight:700;font-size:14px;padding:10px 12px;align-items:center}
 #log-view.v6 .ch-hd span+span{font-size:12px;font-weight:700;color:var(--due);background:var(--due-soft);border-radius:999px;padding:1px 8px}
 #log-view.v6 .ch-saved .ch-hd span+span{color:var(--brand-dark);background:var(--brand-soft)}
@@ -3338,7 +3346,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="seg" id="logSeg"><button type="button" data-m="chat" onclick="setLogMode('chat')">พิมพ์เล่า</button><button type="button" data-m="pick" onclick="setLogMode('pick')">กดเลือกงาน</button></div>
       <div id="chatPane" style="display:none">
         <div id="chatList"></div>
-        <div class="ch-bar"><div class="ch-pv" id="chatPv"></div><button type="button" class="ch-cam" aria-label="ถ่ายรูปหรือเลือกรูปหน้างาน" onclick="chatCam()">📷</button><label for="chatIn" class="visually-hidden">เล่างาน</label><textarea id="chatIn" rows="1" placeholder="เล่างาน / ถามประวัติ / ส่งรูป…" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea><button type="button" class="ch-send" aria-label="ส่ง" onclick="chatSend()">➤</button><input type="file" id="chatFile" accept="image/*" multiple hidden onchange="chatPick(this)"></div>
+        <div class="ch-bar"><div class="ch-sb is-off" id="chSaveBar"></div><div class="ch-pv" id="chatPv"></div><button type="button" class="ch-cam" aria-label="ถ่ายรูปหรือเลือกรูปหน้างาน" onclick="chatCam()">📷</button><label for="chatIn" class="visually-hidden">เล่างาน</label><textarea id="chatIn" rows="1" placeholder="เล่างาน / ถามประวัติ / ส่งรูป…" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea><button type="button" class="ch-send" aria-label="ส่ง" onclick="chatSend()">➤</button><input type="file" id="chatFile" accept="image/*" multiple hidden onchange="chatPick(this)"></div>
       </div>
       <div id="pickWrap">
       <div class="log-head" id="pickHead" style="display:none">
@@ -8925,7 +8933,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
             ask.push({ q: 'ฉีดกี่ถัง?', options: ['2 ถัง', '3 ถัง', '4 ถัง', '6 ถัง', '8 ถัง'] }); // ไม่เดาถัง
           if (!chForxa() && items.some(it => it.chemSrc === 'user' && (it.chemList || []).includes(EDGE_MIX[0]) && !(it.chemList || []).includes(EDGE_MIX[1])) && !ask.some(q => /ฟอร์ซาซิน/.test(q.q || '')))
             ask.push({ q: 'ผสมฟอร์ซาซินด้วยไหม?', options: ['ผสมฟอร์ซาซินด้วย', 'กลูโฟอย่างเดียว'] }); // ไม่เติมเอง
-          const m = { ai: true, t: r.reply || '', items, ask, state: items.length ? 'draft' : 'info', day: todayISO() };
+          const m = { ai: true, t: r.reply || '', items, ask: chAskEnrich(ask, items), state: items.length ? 'draft' : 'info', day: todayISO(), diff: chDiff(prevDraft, items) };
           // เก็บรูปชุดนี้ไว้ใช้ต่อเมื่อยังรอตอบ/แก้ (มีรายการที่แนบรูป หรือมีคำถามค้าง) ไม่งั้นปล่อย
           if (ph.length && (items.some(it => (it.photo_ids || []).length) || (m.ask.length && !items.length))) { chat.pics = { ids: ph, th }; m.th = th; } else chat.pics = null;
           chat.msgs.push(m);
@@ -9448,7 +9456,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       m.rid = m.rid || 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); // รหัสครั้งนี้ — กดซ้ำตอนเน็ตหลุด เซิร์ฟเวอร์ไม่ลงซ้ำ
       chatBusy = true; m.saving = true; chatSave(); chatRender();
       const pkB = ops.filter(o => (o.fn === 'astatus' || o.fn === 'asset') && o.state === 'done').flatMap(o => remPick(o.asset));
-      callApi('chatApply', [ops, m.rid]).then(d => { pickAlert(pkB); m.state = 'saved'; m.savedAt = hhmm(Date.now()); m.nOps = ops.length; chat.pics = null; if (chatDate) { chatDate = ''; chatPvRender(); } if (chatRemId) { const rid = chatRemId; chatRemId = ''; remDo('done', rid); } init(d); if (after) setTimeout(after, 250); })
+      callApi('chatApply', [ops, m.rid]).then(d => { pickAlert(pkB); m.state = 'saved'; m.savedAt = hhmm(Date.now()); m.savedDay = todayISO(); m.nOps = ops.length; chat.pics = null; if (chatDate) { chatDate = ''; chatPvRender(); } if (chatRemId) { const rid = chatRemId; chatRemId = ''; remDo('done', rid); } init(d); if (m.items.some(it => isEdgeSpray({ activity_group: it.group, activity_detail: it.detail || '', remark: it.remark || '' }))) { const R = edgeRound(); m.after = R ? (R.left.length ? `ฉีดรอบไร่ ${R.loc} · ${edgeLine(R)}` : `ฉีดรอบไร่ ${R.loc} · ครบทุกแปลงแล้ว${R.skipped.length ? ` (ข้าม ${R.skipped.map(p => edgeSub(p.plot_name, R.loc)).join(', ')})` : ''}`) : ''; chatSave(); chatRender(); } if (after) setTimeout(after, 250); })
         .catch(e => alert('❌ บันทึกไม่ได้: ' + e.message + '\nถ้าเน็ตหลุดระหว่างรอ อาจบันทึกไปแล้ว — กดบันทึกอีกครั้งได้เลย ระบบกันไม่ให้ลงซ้ำ'))
         .finally(() => { chatBusy = false; m.saving = false; chatSave(); chatRender(); });
     }
@@ -9506,6 +9514,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         const g = it.group === 'รถไถเตรียมดิน/บำรุง' ? 'รถไถ' : it.group;
         h = `<div class="ch-t">${CH_ICON[it.group] || '📝'} ${esc(g)}${it.detail && it.detail !== '-' && it.group !== 'ฝนตก' ? ' · ' + esc(it.detail) : ''}${it.ongoing ? ' <span class="pill pill-doing">กำลังทำ</span>' : ''}</div>`
           + row('แปลง', pn(it.plots), 'plots') + (live && it.group !== 'ฝนตก' ? chWkHtml(it, i, mi, un('workers')) : row('คน', (it.workers || []).join(', '), 'workers')) + row('รถ/เครื่อง', eqS((it.equipment || []).join(', ')), 'equipment')
+          + (it.group === 'ฉีดยา' && !chTanks(it.quantity) ? `<div class="ch-row"><span>จำนวน</span><b class="ch-miss">ยังไม่รู้</b></div>` : '') // ช่องที่ขาด = ส้ม "ยังไม่รู้" (29 พ.ย. 69)
           + (live && it.group !== 'ฝนตก' && it.group !== 'ฉีดยา' ? chEd('จำนวน', it.quantity && it.quantity !== '-' ? it.quantity : '', 'quantity', mi, i, un('quantity')) : row('จำนวน', it.quantity && it.quantity !== '-' ? it.quantity : '', 'quantity')) + (it.qtyFrom ? `<div class="ch-cn">คิดจาก ${esc(it.qtyFrom)}</div>` : '') + chChemHtml(it, i, mi, live)
           + (h2 => h2 ? row('รถจ้าง', `${h2.by || '?'} · ${h2.u === 'เหมา' ? 'เหมา' : (h2.r ? baht(h2.r) : '?') + ' บาท/' + h2.u} · รวม ${baht(h2.q.reduce((s, q) => s + (h2.u === 'เหมา' ? q : q * h2.r), 0))} บาท`, 'hire') : '')(chHire(it))
           + (live && !it.date_to ? chEd('วันที่', it.date || todayISO(), 'date', mi, i, un('date'), 1) : row('วันที่', dt(it.date) + (it.date_to && it.date_to > (it.date || '') ? '–' + thDate(it.date_to) : ''), 'date'))
@@ -9637,6 +9646,87 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       }
       return `<div class="ch-it">${live ? `<button type="button" class="ch-x" aria-label="เอาออก" onclick="chatDrop(${mi},${i})">✕</button>` : ''}${h}</div>`;
     }
+    // ===== แชตถามยืนยันให้อ่านง่าย (29 พ.ย. 69: "อ่านแล้วตอบไม่ถูกเลย") =====
+    // หัวข้อความทำจากการ์ดเอง: จะจดอะไร · แก้อะไรจากอะไรเป็นอะไร · ยังขาดกี่ข้อ (ไม่ใช้ "เข้าใจว่า…" ลอย ๆ ของ AI)
+    const chPN = ids => (ids || []).map(id => (chPlot(id) || { plot_name: id }).plot_name).join(', ');
+    const chDayLbl = d => { const t = todayISO(); if (!d || d === t) return 'วันนี้'; if (d === isoAdd(t, -1)) return `เมื่อวาน (${thDate(d)})`; if (d === isoAdd(t, 1)) return `พรุ่งนี้ (${thDate(d)})`; return thDate(d); };
+    function chLbl(it) {
+      if (it.type === 'activity') return `${it.group === 'รถไถเตรียมดิน/บำรุง' ? 'รถไถ' : it.group}${it.detail && it.detail !== '-' && it.group !== 'ฝนตก' ? ' · ' + it.detail : ''}`;
+      if (it.type === 'reminder') return it.todo ? `รอทำ · ${it.text}` : `นัด ${chDayLbl(it.date)} · ${it.text}`;
+      if (it.type === 'rem_done') return `ปิดนัด "${it.text}"`;
+      return it.text || it.detail || it.name || it.asset || it.type;
+    }
+    function chDiff(prev, cur) {
+      if (!prev || !prev.length) return [];
+      const key = it => it.type + '|' + (it.group || '') + '|' + (it.todo ? 't' : '') + '|' + (it.asset || it.name || ''), out = [], used = new Set();
+      cur.forEach(c => { const pi = prev.findIndex((p, k) => !used.has(k) && key(p) === key(c)); if (pi < 0) { out.push('+ ' + chLbl(c)); return; } used.add(pi); const p = prev[pi];
+        const f = [['แปลง', x => chPN(x.plots)], ['วันที่', x => x.type === 'reminder' && x.todo ? 'ยังไม่มีวัน' : x.date ? chDayLbl(x.date) : ''], ['จำนวน', x => x.quantity && x.quantity !== '-' ? x.quantity : ''], ['คน', x => (x.workers || []).join(', ')], ['เรื่อง', x => x.type === 'reminder' ? x.text : '']];
+        f.forEach(([n, g]) => { const a = g(p), b = g(c); if (a !== b && (a || b)) out.push(`${n}: ${a || '–'} → ${b || '–'}`); }); });
+      prev.forEach((p, k) => { if (!used.has(k)) out.push('− เอาออก ' + chLbl(p)); });
+      return out.slice(0, 4);
+    }
+    function chHeadHtml(m, isLast) {
+      const n = m.items.filter(it => it.type !== 'rem_done').length, asks = isLast ? (m.ask || []).length : 0, d = m.diff || [];
+      const head = d.length ? `<div class="chh-t">${asks ? 'แก้แล้ว' : '<span class="chh-ok">ครบแล้ว</span> · แก้แล้ว'}</div>${d.map(x => `<div class="chh-d">${esc(x)}</div>`).join('')}`
+        : `<div class="chh-t">จะจด ${n} รายการ${asks ? ` · <span class="chh-miss">ยังขาด ${asks} ข้อ</span>` : ''}</div>`;
+      const rem = m.items.find(it => it.type === 'rem_done');
+      const extra = String(m.t || '').trim() && !/^เข้าใจว่า/.test(String(m.t).trim()) ? `<div class="chh-n">${esc(m.t)}</div>` : '';
+      return `<div class="ch-ai chh">${head}${rem && !d.length ? `<div class="chh-g">ปิดนัด "${esc(rem.text)}" ให้ด้วย</div>` : ''}${extra}</div>`;
+    }
+    // กล่องคำถาม: แยกจากการ์ด · ปุ่มใหญ่ · บอกตัวที่น่าจะใช่ + ที่มา · "พิมพ์เอง"
+    function chAskEnrich(ask, items) {
+      (ask || []).forEach(q => {
+        if (/ถัง/.test(q.q || '') && !q.sug) {
+          const it = items.find(x => x.type === 'activity' && x.group === 'ฉีดยา' && !chTanks(x.quantity)); if (!it) return;
+          const pid = (it.plots || [])[0], edge = /รอบไร่|ขอบแปลง/.test((it.detail || '') + (it.remark || ''));
+          let est = 0, why = '';
+          if (pid && edge) { const B = edgeBatches(), e = edgeTanksFor(pid, B, (() => { const ex = B.filter(b => b.t && b.sum), seen = new Set(); const m = ex.reduce((a, b) => a + b.pids.reduce((s2, id, i) => seen.has(id) ? s2 : (seen.add(id), s2 + b.per[i]), 0), 0); return ex.length ? m / ex.reduce((a, b) => a + b.t, 0) : 224; })()); est = e.t; why = e.own ? 'ครั้งก่อนแปลงนี้ใช้' : `รอบแปลง ${e.m} ม. น่าจะราว`; }
+          if (!est && pid) { const l = (gData.activities || []).find(a => a.plot_id === pid && a.activity_group === 'ฉีดยา' && chTanks(a.quantity)); if (l) { est = chTanks(l.quantity); why = 'ครั้งก่อนแปลงนี้ใช้'; } }
+          q.k = 'จำนวนถัง';
+          if (est) { q.hint = `${why} ${r1(est)} ถัง`; q.sug = `${r1(est)} ถัง`; const base = [1, 1.5, 2, 2.5, 3, 4, 5, 6].filter(v => Math.abs(v - est) <= 2); if (!base.includes(est)) base.push(est); q.options = base.sort((a, b) => a - b).slice(0, 6).map(v => `${r1(v)} ถัง`); }
+        } else if (/แปลงไหน|ที่ไหน/.test(q.q || '')) q.k = q.k || 'แปลง';
+        else if (/วันไหน|วันอะไร|เมื่อไร/.test(q.q || '')) q.k = q.k || 'วัน';
+        else if (/ใคร/.test(q.q || '')) q.k = q.k || 'คนทำ';
+        else if (/ยา|สูตร/.test(q.q || '')) q.k = q.k || 'ยา';
+      });
+      return ask;
+    }
+    function chAskHtml(m) {
+      const A = m.ask || []; if (!A.length) return '';
+      return A.map((q, k) => { const big = (q.options || []).every(o => String(o).length <= 10);
+        return `<div class="ch-q"><div class="chq-t">${A.length === 1 ? 'ขาดอย่างเดียว: ' : `ข้อ ${k + 1}/${A.length}: `}${esc(q.q)}</div>${q.hint ? `<div class="chq-h">${esc(q.hint)}</div>` : ''}
+          <div class="chq-o${big ? ' is-big' : ''}">${(q.options || []).map(o => `<button type="button" class="ch-chip${q.sug === o ? ' sg' : ''}" data-t="${esc(q.q + ' → ' + o)}" onclick="chatSend(this.dataset.t)">${esc(big ? String(o).replace(/\s*ถัง$/, '') : o)}</button>`).join('')}
+          <button type="button" class="ch-chip chq-own" data-t="${esc(q.q + ' → ')}" onclick="chOwn(this.dataset.t)">พิมพ์เอง</button></div></div>`; }).join('');
+    }
+    function chOwn(t) { const b = $('chatIn'); if (!b) return; b.value = t; b.focus(); b.setSelectionRange(t.length, t.length); }
+    // ใบสรุปหลังบันทึก (แทนการ์ดยาว) · แตะ "รายละเอียด" กางการ์ดเต็ม
+    function chReceiptHtml(m, mi) {
+      const L = m.items.filter(it => it.type !== 'rem_done').map(it => { const sub = it.type === 'activity' ? [chPN(it.plots), chDayLbl(it.date), (it.workers || []).join(', '), it.quantity && it.quantity !== '-' ? it.quantity : ''].filter(Boolean).join(' · ') : '';
+        return `<div class="chr-i"><div>${esc(chLbl(it))}</div>${sub ? `<div class="chr-s">${esc(sub)}</div>` : ''}</div>`; }).join('');
+      const fx = [...m.items.filter(it => it.type === 'rem_done').map(it => `ปิดนัด "${esc(it.text)}" แล้ว`), m.items.some(it => it.group === 'ฉีดยา' && (it.usage || []).length) ? 'ตัดสต็อกยาแล้ว' : ''].filter(Boolean);
+      const d0 = (m.items.find(it => it.date) || {}).date || todayISO();
+      return `<div class="ch-rc"><div class="chr-h"><span>✓ บันทึกแล้ว</span><span>${esc(m.savedDay ? thDate(m.savedDay) + ' ' : '')}${esc(m.savedAt || '')}</span></div>${L}
+        ${fx.length ? `<div class="chr-s" style="margin-top:4px">${fx.join(' · ')}</div>` : ''}${m.after ? `<div class="chr-a">${esc(m.after)}</div>` : ''}
+        <div class="chr-l"><button type="button" class="linkbtn" onclick="chGoCal('${d0}')">ดูในปฏิทิน</button><button type="button" class="linkbtn" onclick="chat.msgs[${mi}].open=1;chatRender()">รายละเอียด</button></div></div>`;
+    }
+    function chGoCal(iso) { calSel = iso; calYM = iso.slice(0, 7); switchTab('urgent'); setTimeout(() => { const c = document.querySelector('.cal-nav'); if (c) c.scrollIntoView({ block: 'start' }); }, 300); }
+    // แถบบันทึกเหนือช่องพิมพ์: ยังขาด / พร้อมบันทึก / บันทึกแล้ว / การ์ดวันก่อนค้าง
+    function chBarRender() {
+      const B = $('chSaveBar'); if (!B) return;
+      let mi = -1; for (let i = chat.msgs.length - 1; i >= 0; i--) { const m = chat.msgs[i]; if (m.me) continue; if (m.state === 'draft' && m.items && m.items.some(it => it.type !== 'bill')) { mi = i; break; } }
+      const go = i => `<button type="button" class="linkbtn" onclick="chSeeCard(${i})">ดูการ์ด</button>`;
+      let h = '';
+      if (mi >= 0) { const m = chat.msgs[mi], n = m.items.filter(it => it.type !== 'rem_done').length, A = m.ask || [];
+        if (!chLive(m)) h = `<div class="chb-t">การ์ด${m.day ? 'วันที่ ' + esc(thDate(m.day)) : 'วันก่อน'} ยังไม่ได้บันทึก<br>${go(mi)}</div><button type="button" class="chb-btn" onclick="chatCommit(${mi})" ${chatBusy ? 'disabled' : ''}>บันทึก ${n} รายการ</button>`;
+        else if (m.saving) h = `<div class="chb-t">⏳ กำลังบันทึก…</div>`;
+        else if (A.length) h = `<div class="chb-t">ยังขาด ${A.length} ข้อ: <b class="chb-miss">${A.map(q => esc(q.k || String(q.q).replace(/[?？]\s*$/, ''))).join(', ')}</b><br>${go(mi)}</div><button type="button" class="chb-btn" disabled>บันทึก</button>`;
+        else h = `<div class="chb-t">${n} รายการ${m.items.some(it => it.type === 'rem_done') ? ' · ปิดนัด ' + m.items.filter(it => it.type === 'rem_done').length : ''}<br>${go(mi)}</div><button type="button" class="chb-btn is-go" onclick="chatCommit(${mi})" ${chatBusy ? 'disabled' : ''}>บันทึก ${n} รายการ</button>`;
+      } else { const last = chat.msgs[chat.msgs.length - 1] || {};
+        if (last.state === 'saved') h = `<div class="chb-t chb-ok">✓ บันทึก ${last.items.filter(it => it.type !== 'rem_done').length} รายการแล้ว</div><button type="button" class="linkbtn" onclick="chGoCal('${(last.items.find(it => it.date) || {}).date || todayISO()}')">ดูในปฏิทิน</button>`; }
+      B.innerHTML = h; B.className = 'ch-sb' + (h ? '' : ' is-off') + (/chb-ok/.test(h) ? ' is-ok' : '');
+      const L = $('chatList'); if (L) L.style.paddingBottom = h ? '128px' : '';
+    }
+    function chSeeCard(mi) { const c = document.querySelector(`[data-mi="${mi}"]`); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     function chatRender(scroll) {
       const box = $('chatList'); if (!box || !gData) return;
       let h = '';
@@ -9651,33 +9741,36 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const lastI = chat.msgs.length - 1;
       chat.msgs.forEach((m, mi) => {
         if (m.me) { h += `<div class="ch-me">${thImgs(m.th)}${esc(m.t)}</div>`; return; }
-        if (m.t) h += `<div class="ch-ai">${esc(m.t)}</div>`;
+        const lastDraft = chat.msgs.reduce((k, x, j) => x.ai && x.state === 'draft' ? j : k, -1);
+        if (m.items && m.items.length && ['draft', 'saved', 'old'].includes(m.state)) h += chHeadHtml(m, mi === lastDraft);
+        else if (m.t && !((m.ask || []).length && /^เข้าใจว่า/.test(String(m.t).trim()))) h += `<div class="ch-ai">${esc(m.t)}</div>`; // มีกล่องคำถามแล้ว ไม่ต้อง "เข้าใจว่า…" ลอย ๆ
         if (m.retry && mi === lastI) h += `<button type="button" class="btn btn-sm btn-outline-success mb-3" onclick="chatSend(chat.msgs[${mi}].retry)">ส่งใหม่</button>`;
         if (m.state === 'plain') { h += `<div class="ch-card ch-saved"><div class="ch-hd"><span>📝 จดธรรมดาแล้ว · ${m.plain.at}</span></div><div class="chp-box" style="margin-top:10px;background:#fff;border-color:#DDE5DF">ลงที่ <b style="color:#2E7D4F">${esc(m.plain.where)}</b><div class="chp-txt">${esc(m.plain.text || 'ส่งรูป')}</div></div></div>`; return; }
         const live = m.state === 'draft' && !m.saving;
         if (m.items && m.items.length) {
           if (m.state === 'old') h += `<div class="ch-old">ฉบับก่อนแก้ · ${m.items.length} รายการ</div>`;
           else if (m.state === 'cancel') h += `<div class="ch-old">ยกเลิกแล้ว · ไม่ได้บันทึก</div>`;
+          else if (m.state === 'saved' && !m.open) h += chReceiptHtml(m, mi);
           else {
-            h += `<div class="ch-card${m.state === 'saved' ? ' ch-saved' : ''}"><div class="ch-hd"><span>${m.state === 'saved' ? `✅ บันทึกแล้ว · ${m.savedAt}` : m.state === 'draft' && !chLive(m) ? `ยังไม่ได้บันทึก${m.day ? ' · การ์ดวันที่ ' + esc(thDate(m.day)) : ' · การ์ดวันก่อน'}` : 'ตรวจก่อนบันทึก'}</span><span>${m.items.length} รายการ</span></div>`
+            h += `<div class="ch-card${m.state === 'saved' ? ' ch-saved' : ''}" data-mi="${mi}"><div class="ch-hd"><span>${m.state === 'saved' ? `✅ บันทึกแล้ว · ${m.savedAt}` : m.state === 'draft' && !chLive(m) ? `ยังไม่ได้บันทึก${m.day ? ' · การ์ดวันที่ ' + esc(thDate(m.day)) : ' · การ์ดวันก่อน'}` : 'ตรวจก่อนบันทึก'}</span><span>${m.items.length} รายการ</span></div>`
               + chGroupHtml(m, mi, live) + (m.state === 'draft' ? chEdgeHtml(m.items) : '');
             if (m.state === 'draft' && !m.items.some(it => it.type !== 'bill')) {
               h += `<div class="ch-acts"><button type="button" class="btn btn-light flex-fill" onclick="chatCancel(${mi})">ปิดรายการนี้</button></div>`;
             } else if (m.state === 'draft') {
-              if (m.ask && m.ask.length) h += m.ask.map(q => `<div class="ch-ask"><b>${esc(q.q)}</b><div class="ch-chips">${(q.options || []).map(o => `<button type="button" class="ch-chip" data-t="${esc(q.q + ' → ' + o)}" onclick="chatSend(this.dataset.t)">${esc(o)}</button>`).join('')}</div></div>`).join('');
               h += `<div class="ch-acts"><button type="button" class="btn btn-light flex-fill" onclick="chatCancel(${mi})" ${live ? '' : 'disabled'}>ยกเลิก</button>
-                <button type="button" class="btn btn-success" style="flex:2" onclick="chatCommit(${mi})" ${live ? '' : 'disabled'}>${m.saving ? '⏳ กำลังบันทึก…' : 'บันทึก ' + m.items.length + ' รายการ'}</button></div>
+                <button type="button" class="btn btn-success" style="flex:2" onclick="chatCommit(${mi})" ${live ? '' : 'disabled'}>${m.saving ? '⏳ กำลังบันทึก…' : 'บันทึก ' + m.items.filter(it => it.type !== 'rem_done').length + ' รายการ'}</button></div>
                 <div class="srow-s px-3 pb-2">ผิดตรงไหน พิมพ์แก้ต่อได้เลย เช่น "ขวาถนนยังไม่ได้ฉีด" "ใช้ไป 3 ลิตร" "พรทำทั้งวัน" · ช่องสีส้ม = เดา ไม่แน่ใจ</div>`
                 + chPlainHtml(mi, live);
             }
             h += `</div>`;
+            if (m.state === 'draft' && chLive(m)) h += chAskHtml(m); // คำถามอยู่ใต้การ์ด ใกล้นิ้ว
           }
         } else if (m.ask && m.ask.length && mi === lastI) {
-          h += `<div class="ch-card">` + m.ask.map(q => `<div class="ch-ask"><b>${esc(q.q)}</b><div class="ch-chips">${(q.options || []).map(o => `<button type="button" class="ch-chip" data-t="${esc(q.q + ' → ' + o)}" onclick="chatSend(this.dataset.t)">${esc(o)}</button>`).join('')}</div></div>`).join('') + chPlainHtml(mi, !m.saving && !chatBusy) + `</div>`;
+          h += chAskHtml(m) + `<div class="ch-card">` + chPlainHtml(mi, !m.saving && !chatBusy) + `</div>`;
         }
       });
       if (chatBusy && !chat.msgs.some(m => m.saving)) h += `<div class="ch-think"><span class="ch-dots"><i></i><i></i><i></i></span>กำลังอ่าน…</div>`;
-      box.innerHTML = h;
+      box.innerHTML = h; chBarRender();
       if (scroll) { const down = () => $('app').scrollTo(0, $('app').scrollHeight); setTimeout(down, 30); setTimeout(down, 300); } // รอบสองกันรูปย่อโหลดช้าทำให้ความสูงเปลี่ยน
     }
 

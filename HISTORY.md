@@ -1670,3 +1670,7 @@
 - `init`: ข้อมูลไม่มี plots (ไม่ partial) → จากเครื่อง = throw ให้ `startApp` ลบ DATA_STORE แล้ว loadFresh(false) · จากหลังบ้าน = ไม่ทับ (dbg)
 - `waterChip`: ลบบรรทัดฉีดยาซ้ำที่ไม่มีทางถึง · 0 วัน = "เพิ่งให้น้ำวันนี้" · CSS: #net button 44px · #updBar z 2999 (ใต้ keybox) min-height 44px
 - ตัด: GET ?k= / allowlist ฟังก์ชัน (ตั้งใจ + งานใหญ่) · lastRain วันที่ UTC (ไม่แน่ใจ ต้องดูชีต) · esc ' (ไม่ช่วยกรณีนั้น) · Service Worker Bootstrap · #hdBkIn (ผ่านแล้ว) · #k= (ลิงก์เดิมพัง) → roadmap "ไว้ทีหลัง"
+
+## 30 พ.ย. 69 (3) — ปุ่มย้อนหน้าดูบิลเด้งไปหน้ารถ
+- ผู้ใช้: "ย้อนหน้าเปิดดูบิล ทำไมย้อนไปหน้าอื่น" · สาเหตุ: `openBillView` เรียก `hideModal('assetHistModal')` ทุกครั้ง → `hideModal` ตั้ง `mProg` แม้หน้ารถไม่ได้เปิด → show.bs.modal ถือว่าบิลเปิดจากหน้ารถ (mPar) → ปิดบิลแล้วเปิดหน้ารถคันล่าสุดขึ้นมา
+- แก้: `hideModal` ตั้ง `mProg` เฉพาะหน้าที่มี class show (ทุกหน้าได้ผล) · V5_PAR เพิ่ม assetHistModal "รถ", billView "บิล" · ทดสอบ Chrome headless: เปิดจากสต็อก → "‹ สต็อก" ปิดแล้วไม่มีหน้าอื่นเด้ง · เปิดจากหน้ารถ → "‹ รถ" กลับหน้ารถ

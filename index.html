@@ -4279,7 +4279,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     const escRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const pad = n => String(n).padStart(2, '0');
     const $ = id => document.getElementById(id);
-    const hideModal = id => { mProg = { id, t: Date.now() }; const m = bootstrap.Modal.getInstance($(id)); if (m) m.hide(); };
+    // จำว่าแอปปิดหน้าไหนเอง (ไว้ทำปุ่มย้อน) เฉพาะหน้าที่เปิดอยู่จริง · 30 พ.ย. 69 ผู้ใช้: "ย้อนจากหน้าดูบิลไปหน้าอื่น" = openBillView สั่งปิดหน้ารถทุกครั้ง แม้ไม่ได้เปิด → จำผิดว่าบิลเปิดจากหน้ารถ ย้อนแล้วเด้งไปหน้ารถ
+    const hideModal = id => { const el = $(id), m = el && bootstrap.Modal.getInstance(el); if (el && el.classList.contains('show')) mProg = { id, t: Date.now() }; if (m) m.hide(); };
 
     
     function call(fn, args, ok, btn, toastMsg, fail) {
@@ -4344,7 +4345,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     const M_REOPEN = { dossierModal: () => { const pid = mDsPid; if (pid) openDossier(pid); else showM('dossierModal'); }, flowModal: () => { showM('flowModal'); try { flRender(); } catch (e) {} } };
     let mDsPid = '';
     // หัวหน้าต่าง v5 (ดาวเทียม/น้ำในดิน/ฝน · 24 พ.ย. 69): ‹ <หน้าที่เปิดมา> ซ้ายบนเสมอ ไม่มี ✕
-    const V5_PAR = { farmMapModal: 'แผนที่', soilModal: 'น้ำในดิน', satModal: 'ดาวเทียม', dossierModal: 'แปลง', flowModal: 'ขั้นตอน', climModal: 'ฝน' };
+    const V5_PAR = { assetHistModal: 'รถ', billView: 'บิล', farmMapModal: 'แผนที่', soilModal: 'น้ำในดิน', satModal: 'ดาวเทียม', dossierModal: 'แปลง', flowModal: 'ขั้นตอน', climModal: 'ฝน' };
     function v5Back(hd, par, fn, lbl) {
       let b = hd.querySelector('.mb-back');
       if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'mb-back'; b.setAttribute('aria-label', 'ย้อนกลับ'); hd.prepend(b); }

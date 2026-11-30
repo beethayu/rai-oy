@@ -1418,7 +1418,7 @@ function updateBill(billId, b) {
     for (let k = rows.length - 1; k >= 0; k--) sh.deleteRow(rows[k] + 1);
     const nb = Object.assign({}, b, { photo_id: photo });
     writeBill_(ss, billId, nb, created, label);
-    if (bought.length) try { partsFromBill_(ss, billId, bought.map(id => ({ part_id: id })), nb.date || getTodayStr(), String(nb.shop || '').trim() || '-'); } catch (e) {}
+    if (bought.length && (nb.items || []).some(it => it && (it.category === 'อะไหล่' || it.asset))) try { partsFromBill_(ss, billId, bought.map(id => ({ part_id: id })), nb.date || getTodayStr(), String(nb.shop || '').trim() || '-'); } catch (e) {}
     return readAll_(ss);
   });
 }
@@ -1549,7 +1549,7 @@ function mergeBills(targetId, sourceId) {
     });
     // สถานะจ่ายทั้งบิลต้องเท่ากัน (หน้าเว็บอ่านจากแถวแรก) · ใบใดค้างจ่าย = บิลรวมค้างจ่าย ไม่ให้หนี้หายเงียบ (รีวิวก้อน 3)
     const pc = headCol_(sh, 'pay') - 1, owe = [tRows[0], sRows[0]].some(r => d[r][pc] === 'ค้างจ่าย');
-    const pay = owe ? 'ค้างจ่าย' : d[tRows[0]][pc];
+    const pay = owe ? 'ค้างจ่าย' : (d[tRows[0]][pc] || '');
     tRows.concat(sRows).forEach(r => txt(r, pc, pay));
     const note = [t0[13], d[sRows[0]][13]].map(x => String(x || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i).join(' · ');
     tRows.concat(sRows).forEach(r => txt(r, 13, note));

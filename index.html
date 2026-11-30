@@ -5533,7 +5533,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       f.quantity = $('ce_q').disabled ? undefined : $('ce_q').value; // ฉีดยา: หลังบ้านปรับยาที่ตัดตามสัดส่วนถัง (29 พ.ย. 69)
       const L = ids.split(','), l0 = (gData.activities || []).find(a => a.log_id === L[0]) || {}, d0 = beToISO(String(l0.timestamp || '').split(' ')[0]), d1 = $('ce_dt').value;
       if (d1 && d1 > todayISO()) return alert('วันที่เลยวันนี้ไม่ได้ (งานยังไม่เกิด) — ถ้าเป็นแผน ใช้นัด/เตือน');
-      if (spray && num(l0.quantity) > 0 && !num(f.quantity) && !confirm('ล้างจำนวนถัง = คืนยาที่ตัดสต็อกไว้ของงานนี้ทั้งหมด ใช่ไหม?')) return;
+      if (spray && f.quantity !== undefined && num(l0.quantity) > 0 && !num(f.quantity) && !confirm('ล้างจำนวนถัง = คืนยาที่ตัดสต็อกไว้ของงานนี้ทั้งหมด ใช่ไหม?')) return;
       btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
       const move = d1 && d1 !== d0 && l0.activity_group !== 'ตัดอ้อย';
       // รีวิวก้อน 5: แก้แล้วย้ายวัน = 2 คำขอ · ข้อมูลที่แก้ลงชีตแล้วให้ขึ้นจอทันที ถ้าย้ายวันพังจะบอกว่าแก้แล้วแต่ยังไม่ย้าย (เดิมจอค้างข้อมูลเก่า)

@@ -30,13 +30,14 @@ const browser = await chromium.launch();
 // เปิดแอปใหม่ 1 ครั้งต่อเคส (ข้อมูลจำลองเริ่มใหม่ทุกเคส)
 // opt.delay = {ชื่อคำสั่ง: ms} หน่วงคำตอบหลังบ้านเฉพาะคำสั่งนั้น · opt.dropFirst = ชื่อคำสั่งที่ "ลงชีตแล้วแต่คำตอบหาย" ครั้งแรก (จำลองเน็ตหลุด)
 async function openApp(opt = {}) {
-  const be = createBackend();
+  const be = createBackend(opt.setup);
   const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'th-TH', timezoneId: 'Asia/Bangkok' });
   const page = await ctx.newPage();
   page.setDefaultTimeout(8000); // หาปุ่มไม่เจอภายใน 8 วิ = พัง (ไม่ต้องรอ 30 วิ)
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('dialog', (d) => { errors.push(`แอปเด้งข้อความ: ${d.message()}`); d.accept(); });
+  const confirms = []; // กล่องถาม "ถูกต้องไหม?" (confirm) = กดตกลงให้ และจดข้อความไว้ตรวจ · alert = นับเป็น error
+  page.on('dialog', (d) => { if (d.type() === 'confirm') confirms.push(d.message()); else errors.push(`แอปเด้งข้อความ: ${d.message()}`); d.accept(); });
   const dropped = new Set();
   await ctx.route('**/*', async (route) => {
     const u = new URL(route.request().url());
@@ -54,7 +55,7 @@ async function openApp(opt = {}) {
   });
   await page.goto(APP);
   await page.waitForFunction(() => typeof gData !== 'undefined' && gData.plots && gData.plots.length === 2, null, { timeout: 15000 }); // โหลดข้อมูลจำลองเสร็จ
-  return { be, ctx, page, errors };
+  return { be, ctx, page, errors, confirms };
 }
 
 // แตะแบบคน: เลื่อนให้อยู่กลางจอก่อน (Playwright เลื่อนชิดขอบบน → ไปอยู่ใต้แถบหัวที่ค้างอยู่ → กดไม่โดน = เทสต์พังมั่ว)
@@ -64,15 +65,29 @@ async function tap(loc) {
   await loc.click();
 }
 
-// เส้นทางหลัก: แท็บแปลง → แตะแปลง → "+ จดงานแปลงนี้" → ฟอร์ม (ขึ้นน้ำเป็นค่าเริ่ม) → ติ๊กคน
-async function openWaterForm(page, plotName) {
+// เส้นทางหลัก: แท็บแปลง → แตะแปลง → "+ จดงานแปลงนี้" → ฟอร์ม (ขึ้นน้ำเป็นค่าเริ่ม)
+async function openForm(page, plotName) {
   await tap(page.locator('.tab-btn[data-tab="all"]'));
   await tap(page.locator('.plot-row', { hasText: plotName }));
   await tap(page.getByText('+ จดงานแปลงนี้'));
   await page.locator('#actModal.show').waitFor();
   expect(await page.locator('#btn_g_water.active').count() === 1, 'ฟอร์มไม่ได้เลือก "ขึ้นน้ำ" เป็นค่าเริ่ม');
-  await tap(page.locator('#actModal label', { hasText: 'สมชาย' }));
 }
+const tickWorker = (page, name) => tap(page.locator('#actModal label', { hasText: name }));
+async function openWaterForm(page, plotName) {
+  await openForm(page, plotName);
+  await tickWorker(page, 'สมชาย');
+}
+// ฟอร์มฉีดยา: เลือกยา + จำนวนถัง (ยา Becano ในข้อมูลจำลอง: 20 ml/ถัง สต็อก 1,000 ml)
+async function openChemForm(page, plotName, tanks) {
+  await openForm(page, plotName);
+  await tap(page.locator('#btn_g_chem'));
+  await tap(page.locator('#actModal label', { hasText: 'Becano' }));
+  await page.locator('#chem_qty').fill(String(tanks));
+  await tickWorker(page, 'สมชาย');
+}
+const stockOf = (be, name) => Number(be.state.inventory.find((i) => i.name === name).stock);
+const saveAndClose = async (page) => { await tap(page.locator('#btnSaveAct')); await page.locator('#actModal').waitFor({ state: 'hidden', timeout: 10000 }); };
 
 // ---------- เคส ----------
 const cases = [];
@@ -133,6 +148,86 @@ test('เน็ตหลุดตอนบันทึก (ลงชีตแล
   expect(be.state.activities.length === 1, `ในชีตมี ${be.state.activities.length} แถว (ต้อง 1 = ไม่ลงซ้ำ)`);
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
 }, { dropFirst: 'saveActivities' });
+
+// ===== ฉีดยา + ตัดสต็อก (รีวิวก้อน 13: กดซ้ำเคยตัดยาซ้ำ) =====
+test('ฉีดยา 3 ถัง → ตัดสต็อกยาถูก (20 ml × 3 = 60 ml) ลงประวัติสต็อก 1 แถว', async ({ page, be, errors }) => {
+  await openChemForm(page, 'ทดสอบ หน้าบ้าน', 3);
+  await saveAndClose(page);
+  const p = be.calls.find((c) => c.fn === 'saveActivities').args[0];
+  expect(p.activity_group === 'ฉีดยา', `กลุ่มงาน ${p.activity_group}`);
+  expect(p.quantity === '3 ถัง', `จำนวน "${p.quantity}" (ต้อง "3 ถัง")`);
+  expect(JSON.stringify(p.usage) === '[{"name":"Becano","qty":60}]', `ยาที่ส่งไปตัด ${JSON.stringify(p.usage)} (ต้อง Becano 60)`);
+  expect(stockOf(be, 'Becano') === 940, `สต็อก Becano เหลือ ${stockOf(be, 'Becano')} (ต้อง 940)`);
+  expect(be.state.stockLogs.length === 1, `ประวัติสต็อก ${be.state.stockLogs.length} แถว (ต้อง 1)`);
+  const inApp = await page.evaluate(() => Number(gData.inventory.find((i) => i.name === 'Becano').stock));
+  expect(inApp === 940, `แอปแสดงสต็อก ${inApp} (ต้อง 940)`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+});
+
+test('ฉีดยาแล้วเน็ตหลุด กดบันทึกซ้ำ → ไม่ตัดยาซ้ำ', async ({ page, be, errors }) => {
+  await openChemForm(page, 'ทดสอบ หน้าบ้าน', 3);
+  await Promise.all([page.waitForEvent('dialog', { timeout: 15000 }), tap(page.locator('#btnSaveAct'))]);
+  await page.waitForFunction(() => !document.getElementById('btnSaveAct').disabled, null, { timeout: 15000 });
+  errors.length = 0;
+  await saveAndClose(page);
+  expect(be.count('saveActivities') === 2, `ส่งบันทึก ${be.count('saveActivities')} ครั้ง (ต้อง 2)`);
+  expect(stockOf(be, 'Becano') === 940, `สต็อก Becano เหลือ ${stockOf(be, 'Becano')} (ต้อง 940 = ตัดครั้งเดียว)`);
+  expect(be.state.stockLogs.length === 1, `ประวัติสต็อก ${be.state.stockLogs.length} แถว (ต้อง 1)`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, { dropFirst: 'saveActivities' });
+
+// ===== แก้งานเดิมจากปฏิทิน (หน้าวันนี้ → แตะงาน → แก้จำนวนถัง → ยาปรับตาม) =====
+// งานเดิม: ฉีดยา Becano 3 ถัง วันนี้ ตัดไปแล้ว 60 ml (สต็อกเหลือ 940)
+const withSprayJob = (s) => {
+  s.activities.unshift({ log_id: 'L1000_0', timestamp: s.today, plot_id: 'P01', activity_group: 'ฉีดยา', activity_detail: 'Becano', equipment: '-', quantity: '3 ถัง', operator: 'สมชาย', remark: '[✅เสร็จสิ้น] ' });
+  s.inventory.find((i) => i.name === 'Becano').stock = '940';
+  s.stockLogs.unshift({ log_id: 'S1_0', timestamp: s.today, item_name: 'Becano', change_qty: '-60', unit: 'ml', ref_log_id: 'L1000_0', plot_id: 'P01', note: 'ฉีดยา' });
+};
+
+test('แก้งานฉีดยาในปฏิทิน 3 → 5 ถัง → ยาที่ตัดปรับเป็น 100 ml · ไม่เกิดแถวใหม่', async ({ page, be, errors }) => {
+  await tap(page.locator('.tab-btn[data-tab="urgent"]'));
+  await tap(page.locator('.rc-j[data-ids="L1000_0"]'));
+  await page.locator('#ce_q').waitFor();
+  expect((await page.locator('#ce_q').inputValue()) === '3 ถัง', `ช่องจำนวนขึ้น "${await page.locator('#ce_q').inputValue()}" (ต้อง "3 ถัง" ของเดิม)`);
+  await page.locator('#ce_q').fill('5 ถัง');
+  await tap(page.locator('.cal-ed .cal-mvb .go'));
+  await page.locator('#ce_q').waitFor({ state: 'detached' });
+  expect(be.count('editActivities') === 1, `ส่งแก้ ${be.count('editActivities')} ครั้ง (ต้อง 1)`);
+  expect(be.count('saveActivities') === 0, 'แก้งานแต่ไปเรียกบันทึกงานใหม่');
+  const job = be.state.activities.filter((a) => a.log_id === 'L1000_0');
+  expect(be.state.activities.length === 1 && job.length === 1, `ในชีตมี ${be.state.activities.length} แถว (ต้อง 1 = แก้แถวเดิม)`);
+  expect(job[0].quantity === '5 ถัง', `จำนวนในชีต "${job[0].quantity}" (ต้อง "5 ถัง")`);
+  expect(job[0].operator === 'สมชาย', `คนทำเปลี่ยนเป็น "${job[0].operator}" ทั้งที่ไม่ได้แก้`);
+  expect(stockOf(be, 'Becano') === 900, `สต็อก Becano ${stockOf(be, 'Becano')} (ต้อง 900 = ตัด 100)`);
+  const inApp = await page.evaluate(() => [Number(gData.inventory.find((i) => i.name === 'Becano').stock), gData.activities.find((a) => a.log_id === 'L1000_0').quantity, (gData.expenses || []).length]);
+  expect(inApp[0] === 900 && inApp[1] === '5 ถัง', `แอปแสดง สต็อก ${inApp[0]} · จำนวน ${inApp[1]} (ต้อง 900 · 5 ถัง)`);
+  expect(inApp[2] === 1, 'หลังแก้ ข้อมูลส่วนอื่น (บิล) หายจากแอป — รวมข้อมูลบางส่วนผิด');
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, { setup: withSprayJob });
+
+// ===== จดงานหลายวัน (โทรถามงานแล้วลงย้อนหลัง): บันทึกแยกวันละ 1 รายการ =====
+const isoDaysAgo = (n) => { const d = new Date(Date.now() + 7 * 3600e3 - n * 86400e3); return d.toISOString().slice(0, 10); }; // วันตามเวลาไทย
+const beOfIso = (iso) => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${+y + 543}`; };
+
+test('ขึ้นน้ำ 3 วัน ค้างคืน → ถามยืนยันก่อน · ลง 3 รายการ วันละ 1 · วันสุดท้ายเลิกเที่ยง', async ({ page, be, errors, confirms }) => {
+  await openWaterForm(page, 'ทดสอบ หน้าบ้าน');
+  const d1 = isoDaysAgo(3), d3 = isoDaysAgo(1);
+  await page.locator('#act_dt').fill(d1);
+  await page.locator('#act_dt2').fill(d3);
+  await tap(page.locator('#actModal .rtag', { hasText: 'ค้างคืน' }));
+  await expectVisible(page, '#last_row', 'ทำหลายวัน + ค้างคืน แต่ไม่ถามว่าวันสุดท้ายกลับยังไง');
+  await saveAndClose(page);
+  expect(confirms.length === 1 && confirms[0].includes('รวม 3 วัน'), `กล่องยืนยัน: ${JSON.stringify(confirms)} (ต้องถาม 1 ครั้ง บอก "รวม 3 วัน")`);
+  const ps = be.calls.filter((c) => c.fn === 'saveActivities').map((c) => c.args[0]);
+  expect(ps.length === 3, `ส่งบันทึก ${ps.length} ครั้ง (ต้อง 3 = วันละครั้ง)`);
+  const want = [3, 2, 1].map((n) => beOfIso(isoDaysAgo(n)));
+  expect(JSON.stringify(ps.map((p) => p.custom_date)) === JSON.stringify(want), `วันที่ ${ps.map((p) => p.custom_date)} (ต้อง ${want})`);
+  ps.forEach((p, i) => expect(p.remark.includes(`วันที่ ${i + 1}/3`), `วันที่ ${i + 1} หมายเหตุ "${p.remark}" ไม่มี "วันที่ ${i + 1}/3"`));
+  expect(ps[0].remark.includes('ค้างคืน') && ps[1].remark.includes('ค้างคืน'), 'สองวันแรกต้องเป็น "ค้างคืน"');
+  expect(!ps[2].remark.includes('ค้างคืน') && ps[2].remark.includes('เลิกเที่ยง'), `วันสุดท้าย "${ps[2].remark}" (ต้องเลิกเที่ยง ไม่ค้างคืน)`);
+  expect(be.state.activities.length === 3, `ในชีตมี ${be.state.activities.length} แถว (ต้อง 3)`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+});
 
 // ===== ปุ่มย้อนหน้าดูบิล (บั๊ก 30 พ.ย. 69: เปิดบิลจากรายการบิล แล้วกดย้อน เด้งไปหน้ารถ) =====
 const openModals = (page) => page.evaluate(() => [...document.querySelectorAll('.modal.show')].map((m) => m.id));

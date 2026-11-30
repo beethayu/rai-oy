@@ -19,11 +19,28 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: ด่านตรวจ
         run: node tools/check.mjs
+      # กฎปิดงาน 3 ขั้น (CLAUDE.md): แก้หน้าเว็บ/หลังบ้านแต่ไม่เพิ่มเทสต์ = เตือน ไม่บล็อก
+      - name: เตือนเมื่อแก้โค้ดแต่ไม่เพิ่มเทสต์
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then echo "ไม่มีจุดเทียบ ข้าม"; exit 0; fi
+          CH=$(git diff --name-only "$BASE" HEAD)
+          if echo "$CH" | grep -qE '^(index\.html|gas/)' && ! echo "$CH" | grep -q '^tests/'; then
+            if git log --format=%B "$BASE..HEAD" | grep -q '\[ไม่ต้องเทสต์'; then echo "แก้โค้ดโดยไม่เพิ่มเทสต์ แต่ระบุเหตุผลแล้ว"; exit 0; fi
+            MSG="แก้ index.html / gas/ แต่ไม่ได้เพิ่มหรือแก้ tests/ — เพิ่มเคสใน tests/e2e.mjs หรือเขียน [ไม่ต้องเทสต์: เหตุผล] ใน commit (กฎปิดงาน 3 ขั้นใน CLAUDE.md)"
+            echo "::warning::$MSG"
+            echo "### ⚠️ $MSG" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ผ่าน: ไม่ได้แก้โค้ด หรือแก้พร้อมเทสต์"
+          fi
 
   e2e:
     runs-on: ubuntu-latest

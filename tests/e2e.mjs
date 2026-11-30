@@ -376,7 +376,7 @@ const spray = (id, pid, tanks, s, date) => {
   const it = s.inventory.find((i) => i.name === 'Becano'); it.stock = String(Number(it.stock) - 20 * tanks);
 };
 
-test('ปฏิทิน: งาน 2 ชุดถังไม่เท่ากัน (2 + 4) รวมแถวเดียว → ช่องจำนวนแก้ไม่ได้ ยาไม่ถูกคูณมั่ว', async ({ page, be, errors }) => {
+test('ปฏิทิน: งาน 2 ชุดถังไม่เท่ากัน (2 + 4) รวมแถวเดียว → ช่องจำนวนแก้ไม่ได้ ยาไม่ถูกคูณมั่ว · แก้หมายเหตุไม่เด้งถามคืนยา', async ({ page, be, errors, confirms }) => {
   await openCalCard(page, 'L1_0,L2_0');
   expect(await page.locator('#ce_q').isDisabled(), 'ช่องจำนวนแก้ได้ ทั้งที่รวม 2 ชุดถังไม่เท่ากัน (แก้แล้วยาถูกคูณผิดชุด)');
   await page.locator('#ce_rm').fill('ทดสอบ');
@@ -385,6 +385,7 @@ test('ปฏิทิน: งาน 2 ชุดถังไม่เท่าก
   const f = be.calls.find((c) => c.fn === 'editActivities').args[1];
   expect(f.quantity === undefined, `ส่งจำนวน "${f.quantity}" ไปแก้ทั้งที่ช่องปิดอยู่`);
   expect(stockOf(be, 'Becano') === 880, `สต็อก ${stockOf(be, 'Becano')} (ต้อง 880 = ไม่ขยับ)`);
+  expect(!confirms.length, `แก้แค่หมายเหตุแต่เด้งถาม: ${JSON.stringify(confirms)}`); // ตรวจหลังขึ้นจริง: เคยถาม "ล้างจำนวนถัง = คืนยา" หลอก
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
 }, { setup: (s) => { spray('L1_0', 'P01', 2, s); spray('L2_0', 'P02', 4, s); } });
 

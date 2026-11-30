@@ -1,4 +1,5 @@
-# ด่านตรวจ tools/check.mjs บน branch อื่นและ PR (main ตรวจในขั้น deploy อยู่แล้ว)
+# ด่านตรวจ (tools/check.mjs) + ชุดทดสอบกดจริง (tests/e2e.mjs)
+# รันบน branch อื่น/PR และถูกเรียกจาก static.yml ก่อน deploy หน้าเว็บ (ไม่ผ่าน = ไม่ขึ้นจริง)
 name: Check
 
 on:
@@ -6,6 +7,11 @@ on:
     branches-ignore: ["main", "gemini-reviews"]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+
+# อ่าน repo อย่างเดียว (ไม่รับสิทธิ์ pages/id-token จาก static.yml)
+permissions:
+  contents: read
 
 jobs:
   check:
@@ -18,3 +24,31 @@ jobs:
           node-version: 20
       - name: ด่านตรวจ
         run: node tools/check.mjs
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: แคช Chromium
+        id: pwcache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-1.65.1-${{ runner.os }}
+      - name: ติดตั้ง Playwright + Chromium
+        run: |
+          npm i --no-save --no-package-lock playwright@1.65.1
+          if [ "${{ steps.pwcache.outputs.cache-hit }}" = "true" ]; then npx playwright install-deps chromium; else npx playwright install --with-deps chromium; fi
+      - name: ชุดทดสอบกดจริง (iPhone จำลอง + หลังบ้านจำลอง)
+        run: node tests/e2e.mjs
+      - name: เก็บภาพหน้าจอตอนเคสพัง
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-shots
+          path: tests/shots/
+          if-no-files-found: ignore

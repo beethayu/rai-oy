@@ -11,3 +11,7 @@
 **ด่านตรวจ `tools/check.mjs`** — รันก่อน push: `node tools/check.mjs` · Action รันก่อน deploy ทุกครั้ง ไม่ผ่าน = ไม่ขึ้นจริง
 - ตรวจ: JS ไม่พัง (index.html, gas/) · ขนาด PROJECT.md / roadmap · กฎ iOS · API_URL = DEPLOYMENT_ID · APP_BUILD
 - ตกลงกฎใหม่ที่ "ห้ามเปลี่ยน" → เพิ่มเป็นข้อตรวจในไฟล์นี้ด้วย ไม่ใช่เขียนในเอกสารอย่างเดียว
+
+**ชุดทดสอบกดจริง `tests/e2e.mjs`** (Playwright · iPhone จำลอง · หลังบ้านจำลอง `tests/fake-backend.mjs` ไม่แตะชีตจริง) — Action รันก่อน deploy หน้าเว็บ
+- แก้บั๊กหน้าเว็บเสร็จ → เพิ่มเคสที่กดซ้ำบั๊กนั้นใน e2e.mjs · เคสพัง = ภาพหน้าจอใน artifact `e2e-shots`
+- เพิ่มคำสั่งหลังบ้านใหม่ที่เคสใช้ → จำลองใน fake-backend.mjs ให้ตรง gas/

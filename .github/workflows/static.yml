@@ -22,8 +22,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
+  # ด่านตรวจ + ชุดทดสอบกดจริง (check.yml) ต้องผ่านก่อน ถึงจะ deploy
+  test:
+    uses: ./.github/workflows/check.yml
+
   deploy:
+    needs: test
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -31,11 +35,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: ด่านตรวจก่อนขึ้นจริง (ไม่ผ่าน = ไม่ deploy)
-        run: node tools/check.mjs
       - name: Stamp app version
         run: |
           B="$(TZ=Asia/Bangkok date +%y%m%d%H%M)-${GITHUB_SHA::7}"

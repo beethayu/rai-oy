@@ -26,6 +26,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: ด่านตรวจก่อนขึ้นจริง (ไม่ผ่าน = ไม่ deploy)
+        run: node tools/check.mjs
+
       - name: Install clasp
         run: npm i -g @google/clasp@3
 

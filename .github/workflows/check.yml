@@ -1,0 +1,20 @@
+# ด่านตรวจ tools/check.mjs บน branch อื่นและ PR (main ตรวจในขั้น deploy อยู่แล้ว)
+name: Check
+
+on:
+  push:
+    branches-ignore: ["main", "gemini-reviews"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: ด่านตรวจ
+        run: node tools/check.mjs

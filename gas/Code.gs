@@ -619,9 +619,9 @@ function applyUsage_(ss, usage, ref, plotId, date, note) {
       sh.getRange(r + 1, c.stock + 1).setValue(nv);
       sh.getRange(r + 1, c.upd + 1).setNumberFormat('@').setValue(today);
     }
-    logs.push(['S' + base + '_' + k, date, u.name, -round_(Number(u.qty)), unit, ref, plotId || '-', note || '']);
+    if (r > 0) logs.push(['S' + base + '_' + k, date, u.name, -round_(Number(u.qty)), unit, ref, plotId || '-', note || '']); // รีวิวก้อน 8: ไม่พบในคลัง (ถูกลบ/เปลี่ยนชื่อระหว่างเปิดฟอร์ม) = ไม่ลงประวัติที่ไม่ได้ตัดจริง
   });
-  appendRows_(ss.getSheetByName(SH.SLOG), logs);
+  if (logs.length) appendRows_(ss.getSheetByName(SH.SLOG), logs);
 }
 
 // คืนยอดสต็อกของงานที่ถูกแก้/ลบ
@@ -702,11 +702,17 @@ function receiveStock(p) {
     if (r < 1) throw new Error('ไม่พบรายการ ' + p.name);
     if (p.qty === '' || p.qty == null || !isFinite(Number(p.qty))) throw new Error('ระบุจำนวนไม่ถูกต้อง'); // ยอดว่างห้ามทับเป็น 0
     const cur = Number(d[r][c.stock]) || 0, q = Number(p.qty);
+    // รีวิวก้อน 8: รับเข้าต้อง > 0 · นับยอดจริงติดลบไม่ได้ · รับเข้าซ้ำ (เน็ตหลุดแล้วกดใหม่ ข้อมูลเดิมเป๊ะภายใน 10 นาที) = ไม่บวกซ้ำ
+    if (p.mode === 'set' ? q < 0 : q <= 0) throw new Error(p.mode === 'set' ? 'ยอดที่นับได้ติดลบไม่ได้' : 'จำนวนรับเข้าต้องมากกว่า 0');
+    const dk = p.mode === 'set' ? '' : 'rs_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(p), Utilities.Charset.UTF_8));
+    const cache = CacheService.getScriptCache();
+    if (dk && cache.get(dk)) { const dup = readAll_(ss); dup.saDup = true; return dup; }
     const nv = round_(p.mode === 'set' ? q : cur + q);
     sh.getRange(r + 1, c.stock + 1).setValue(nv);
     sh.getRange(r + 1, c.upd + 1).setNumberFormat('@').setValue(getTodayStr());
     appendRows_(ss.getSheetByName(SH.SLOG), [['S' + Date.now(), p.date || getTodayStr(), p.name, round_(nv - cur),
       d[r][c.unit], p.mode === 'set' ? '⚖️ ปรับยอด' : '📥 รับเข้า', '-', p.note || '']]);
+    if (dk) try { cache.put(dk, '1', 600); } catch (e) {}
     return readAll_(ss);
   });
 }
@@ -727,7 +733,8 @@ function saveStockItem_(ss, p) {
     const h = d[0];
     const textCols = ['item_id', 'category', 'name', 'note', 'unit', 'pack_name', 'updated_at'];
     const fields = ['category', 'name', 'note', 'unit', 'pack_size', 'pack_name', 'per_tank', 'reorder_point'];
-    const dup = d.findIndex((row, i) => i > 0 && row[h.indexOf('name')] === p.name && row[h.indexOf('item_id')] !== p.item_id);
+    p.name = String(p.name || '').trim(); const nk = s => String(s || '').trim().toLowerCase(); // รีวิวก้อน 8: Becano / becano / "Becano " = ชื่อเดียวกัน
+    const dup = d.findIndex((row, i) => i > 0 && nk(row[h.indexOf('name')]) === nk(p.name) && row[h.indexOf('item_id')] !== p.item_id);
     if (dup > 0) throw new Error('มีรายการชื่อ "' + p.name + '" อยู่แล้ว');
     let r = p.item_id ? d.findIndex((row, i) => i > 0 && row[h.indexOf('item_id')] === p.item_id) : -1;
     if (r < 1) {
@@ -768,7 +775,9 @@ function deleteStockItem(itemId) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sh = ss.getSheetByName(SH.INV);
     const d = sh.getDataRange().getDisplayValues();
-    for (let i = d.length - 1; i >= 1; i--) if (d[i][0] === itemId) { sh.deleteRow(i + 1); break; }
+    let found = false;
+    for (let i = d.length - 1; i >= 1; i--) if (d[i][0] === itemId) { sh.deleteRow(i + 1); found = true; break; }
+    if (!found) throw new Error('ไม่พบรายการนี้ (อาจถูกลบไปแล้ว) — ดึงข้อมูลใหม่แล้วลองอีกครั้ง'); // รีวิวก้อน 8
     return readAll_(ss);
   });
 }

@@ -205,6 +205,65 @@ test('แก้งานฉีดยาในปฏิทิน 3 → 5 ถั�
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
 }, { setup: withSprayJob });
 
+// ===== สต็อก + รถจ้าง (รีวิวก้อน 8) =====
+async function openStockDialog(page, name, mode) {
+  await tap(page.locator('.tab-btn[data-tab="stock"]'));
+  const btn = page.getByText(mode === 'set' ? '⚖️ นับยอดจริง' : '📥 รับเข้า');
+  if (!(await btn.isVisible())) await tap(page.locator('.srow-main', { hasText: name })); // แถวกางอยู่แล้ว = แตะอีกครั้งจะหุบ
+  await tap(btn);
+  await page.locator('#stockModal.show').waitFor();
+}
+
+test('รับเข้าสต็อก 2 ขวด เน็ตหลุดกดซ้ำ → บวก 200 ml ครั้งเดียว · นับยอดจริงติดลบ → ไม่ส่ง', async ({ page, be, errors }) => {
+  await openStockDialog(page, 'Becano', 'in');
+  await page.locator('#st_qty').fill('2');
+  await Promise.all([page.waitForEvent('dialog', { timeout: 15000 }), tap(page.locator('#btnSt'))]);
+  await page.waitForFunction(() => !document.getElementById('btnSt').disabled, null, { timeout: 15000 });
+  errors.length = 0;
+  await tap(page.locator('#btnSt'));
+  await page.locator('#stockModal').waitFor({ state: 'hidden', timeout: 10000 });
+  expect(be.count('receiveStock') === 2, `ส่งรับเข้า ${be.count('receiveStock')} ครั้ง (ต้อง 2)`);
+  expect(stockOf(be, 'Becano') === 1200, `สต็อก Becano ${stockOf(be, 'Becano')} (ต้อง 1,200 = บวก 200 ครั้งเดียว)`);
+  await settle(page); // แอปไม่รับแตะ 0.6 วิหลังปิดหน้าต่าง (กัน iPhone แตะทะลุ)
+  await openStockDialog(page, 'Becano', 'set');
+  await page.locator('#st_qty').fill('-5');
+  await tap(page.locator('#btnSt'));
+  await page.waitForTimeout(500);
+  expect(be.count('receiveStock') === 2, 'นับยอดจริงติดลบแล้วยังส่งไปหลังบ้าน');
+  expect(errors.some((e) => e.includes('ติดลบ')), `ไม่ได้เตือนเรื่องยอดติดลบ (${errors.join(' | ') || 'ไม่มีข้อความ'})`);
+  expect(stockOf(be, 'Becano') === 1200, `สต็อกถูกทับเป็น ${stockOf(be, 'Becano')}`);
+}, { dropFirst: 'receiveStock' });
+
+test('รถจ้าง: เลือกหน่วยไร่ (เติม 12) แล้วสลับเป็นชม. → ช่องจำนวนว่าง · บันทึก 3 ชม. × 500 = ค่าจ้างถูก', async ({ page, be, errors }) => {
+  await openForm(page, 'ทดสอบ หน้าบ้าน');
+  await tap(page.locator('#btn_g_trac'));
+  await tap(page.locator('#hire_yes'));
+  await page.locator('#hire_by').fill('ช่างสมศักดิ์');
+  await tap(page.locator('#hire_units button', { hasText: 'ไร่' }));
+  expect((await page.locator('.h-q').first().inputValue()) === '12', `หน่วยไร่ไม่เติมพื้นที่แปลง (${await page.locator('.h-q').first().inputValue()})`);
+  await tap(page.locator('#hire_units button', { hasText: 'ชม.' }));
+  const left = await page.locator('.h-q').first().inputValue();
+  expect(left === '', `สลับเป็นชม. แล้วช่องจำนวนค้าง "${left}" จากหน่วยไร่`);
+  await page.locator('#hire_rate').fill('500');
+  await page.locator('.h-q').first().fill('3');
+  await saveAndClose(page);
+  const p = be.calls.find((c) => c.fn === 'saveActivities').args[0];
+  expect(JSON.stringify(p.hire) === JSON.stringify({ by: 'ช่างสมศักดิ์', u: 'ชม.', r: 500, q: [3] }), `ค่าจ้างที่ส่ง ${JSON.stringify(p.hire)}`);
+  expect(p.equipment === 'รถจ้าง ช่างสมศักดิ์', `รถ/เครื่อง "${p.equipment}"`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+});
+
+test('รถจ้างเหมา ลืมใส่ค่าเหมา → ถามก่อนบันทึก', async ({ page, be, confirms }) => {
+  await openForm(page, 'ทดสอบ หน้าบ้าน');
+  await tap(page.locator('#btn_g_trac'));
+  await tap(page.locator('#hire_yes'));
+  await page.locator('#hire_by').fill('ช่างสมศักดิ์');
+  await tap(page.locator('#hire_units button', { hasText: 'เหมา' }));
+  await tap(page.locator('#btnSaveAct'));
+  await page.waitForTimeout(500);
+  expect(confirms.some((m) => m.includes('ค่าเหมา')), `ไม่ได้ถามเรื่องค่าเหมา (กล่องที่ขึ้น: ${JSON.stringify(confirms)})`);
+});
+
 // ===== บิล (รีวิวก้อน 3): ถ่ายรูปบิล → AI อ่าน (จำลอง) → ตรวจ → บันทึก =====
 const PNG_1PX = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const billRead = (items, extra = {}) => (s) => { s._billRead = { date: s.today, shop: 'ร้านทดสอบยา', items, ...extra }; };

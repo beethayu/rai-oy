@@ -25,8 +25,9 @@ function syntax(label, code) {
     fail(`JavaScript พัง: ${label} → ${msg}`);
   }
 }
+// หมายเหตุ: ถ้าวันหน้าใส่แท็ก Apps Script <? ... ?> ใน <script> ของ gas/Index.html ข้อนี้จะฟ้องผิด ต้องตัดแท็กออกก่อนตรวจ
 function inlineScripts(file) {
-  const html = read(file);
+  const html = read(file).replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ' ')); // ข้าม <script> ที่ถูกคอมเมนต์ (คงเลขบรรทัด)
   const re = /<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi;
   let m;
   while ((m = re.exec(html))) {
@@ -37,19 +38,31 @@ function inlineScripts(file) {
     syntax(`${file} (script เริ่มบรรทัด ${line})`, '\n'.repeat(line - 1) + m[2]);
   }
 }
-inlineScripts('index.html');
-inlineScripts('gas/Index.html');
-for (const f of readdirSync('gas').filter((f) => f.endsWith('.gs'))) syntax(`gas/${f}`, read(`gas/${f}`));
-rmSync(tmp, { recursive: true, force: true });
+try {
+  inlineScripts('index.html');
+  inlineScripts('gas/Index.html');
+  const gsFiles = readdirSync('gas').filter((f) => f.endsWith('.gs')).sort();
+  const before = errors.length;
+  for (const f of gsFiles) syntax(`gas/${f}`, read(`gas/${f}`));
+  // Apps Script รวมทุก .gs ไว้ใน global scope เดียว: const/let ชื่อซ้ำข้ามไฟล์ = พังตอนขึ้นจริง (ตรวจเมื่อทุกไฟล์ผ่านแล้ว จะได้ไม่ฟ้องซ้ำ)
+  if (errors.length === before) syntax('gas/*.gs รวมกัน (ชื่อ const/let ซ้ำข้ามไฟล์?)', gsFiles.map((f) => read(`gas/${f}`)).join('\n;\n'));
+} finally {
+  rmSync(tmp, { recursive: true, force: true });
+}
+
+// ไฟล์ JSON ที่ต้องอ่านได้ (appsscript.json พัง = clasp push พัง)
+for (const f of ['gas/appsscript.json', 'chems.json']) {
+  try { JSON.parse(read(f)); } catch (e) { fail(`${f} อ่านไม่ได้ (JSON พัง): ${e.message}`); }
+}
 
 // 2) PROJECT.md ≤ 150 บรรทัด (CLAUDE.md)
-const projLines = read('PROJECT.md').split('\n').length;
+const projLines = read('PROJECT.md').replace(/\r?\n$/, '').split('\n').length;
 if (projLines > 150) fail(`PROJECT.md ยาว ${projLines} บรรทัด (เกิน 150) → ย้ายส่วนเก่าไป HISTORY.md`);
 
 // 3) roadmap.json อ่านได้ และช่อง "เสร็จแล้ว" ≤ 10 รายการ (CLAUDE.md)
 try {
   const rm = JSON.parse(read('roadmap.json'));
-  const done = (rm.sections || []).find((s) => /เสร็จ/.test(s.title || ''));
+  const done = (rm.sections || []).find((s) => /^\s*เสร็จแล้ว/.test(s.title || ''));
   if (!done) fail('roadmap.json ไม่มีส่วน "เสร็จแล้ว"');
   else if ((done.items || []).length > 10) fail(`roadmap.json ช่องเสร็จแล้วมี ${done.items.length} รายการ (เกิน 10)`);
 } catch (e) {
@@ -58,9 +71,18 @@ try {
 
 // 4) กฎ iOS 26 โหมดไอคอน (PROJECT.md — ห้ามเปลี่ยนกลับ)
 const idx = read('index.html');
+// อ่านค่า content ของ <meta name="..."> ไม่สนเครื่องหมายคำพูด ลำดับ attribute หรือ />
+const meta = (name) => {
+  for (const [tag] of idx.matchAll(/<meta\b[^>]*>/gi)) {
+    if (new RegExp(`\\bname\\s*=\\s*["']?${name}["'\\s/>]`, 'i').test(tag)) {
+      return ((/\bcontent\s*=\s*["']?([^"'\s>]+)/i.exec(tag) || [])[1] || '').toLowerCase();
+    }
+  }
+  return null;
+};
+if (meta('apple-mobile-web-app-status-bar-style') !== 'default') fail('กฎ iOS: แถบสถานะ iOS (apple-mobile-web-app-status-bar-style) ต้องเป็น default');
+if (meta('theme-color') !== '#1f5e3b') fail('กฎ iOS: theme-color ต้องเป็น #1F5E3B');
 const must = [
-  [/<meta name="apple-mobile-web-app-status-bar-style" content="default">/, 'แถบสถานะ iOS ต้องเป็น content="default"'],
-  [/<meta name="theme-color" content="#1F5E3B">/i, 'theme-color ต้องเป็น #1F5E3B'],
   [/html\s*\{[^}]*background:\s*#1F5E3B/i, 'พื้น html ต้องเป็น #1F5E3B'],
   [/#sbar\s*\{[^}]*background:\s*#1F5E3B/i, '#sbar ต้องเป็นแถบเขียว #1F5E3B'],
   [/^\s*button\s*\{[^}]*color:\s*inherit/m, 'ต้องมี button { color: inherit } (กัน iOS ระบายปุ่มสีน้ำเงิน)'],

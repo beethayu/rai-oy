@@ -27,11 +27,14 @@ export function seedData() {
       Truck: ['สิบล้อคันที่ 1'],
       Chemical: ['Becano'],
     },
-    assets: [], assetLogs: [],
+    assets: [{ asset_id: 'A1', category: 'Tractor', name: 'รถไถ 1', status: 'พร้อมใช้', issue_detail: '', parts_needed: '', battery_info: '', battery_date: '', updated_at: daysAgo(5) }],
+    // บิลซ่อมรถไถ (log_id B..._A# = แถวประวัติรถที่มาจากบิล)
+    assetLogs: [{ log_id: 'B100_A0', timestamp: daysAgo(5), asset_name: 'รถไถ 1', category: 'Tractor', event_type: '🔧 ซ่อม/อะไหล่', detail: 'ไส้กรองน้ำมัน', parts_or_battery: '', ref_plot: '' }],
+    expenses: [{ bill_id: 'B100', timestamp: daysAgo(5), shop: 'ร้านทดสอบอะไหล่', photo_id: '', note: '', pay: '', item: 'ไส้กรองน้ำมัน', qty: '1', category: 'อะไหล่', amount: '350', stock_item: '', asset: 'รถไถ 1' }],
     inventory: [
       { item_id: 'CH_1', category: 'Chemical', name: 'Becano', note: 'บีคาโน', unit: 'ml', pack_size: '100', pack_name: 'ขวด', per_tank: '20', stock: '1000', reorder_point: '0', updated_at: beDate() },
     ],
-    stockLogs: [], watches: [], expenses: [], rockPoints: [], rockLogs: [],
+    stockLogs: [], watches: [], rockPoints: [], rockLogs: [],
     lands: [], damages: [], guards: [], reminders: [], notes: [], soilChecks: [], waterPlans: [],
     flows: [], flowDef: [], plotPhotos: [], yields: [], rainLog: [],
     settings: { hasToken: false },

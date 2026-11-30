@@ -134,6 +134,44 @@ test('เน็ตหลุดตอนบันทึก (ลงชีตแล
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
 }, { dropFirst: 'saveActivities' });
 
+// ===== ปุ่มย้อนหน้าดูบิล (บั๊ก 30 พ.ย. 69: เปิดบิลจากรายการบิล แล้วกดย้อน เด้งไปหน้ารถ) =====
+const openModals = (page) => page.evaluate(() => [...document.querySelectorAll('.modal.show')].map((m) => m.id));
+// รอให้หน้าต่างเปิด/ปิดเสร็จ (Bootstrap เลื่อน 0.3 วิ + แอปเปิดหน้าแม่คืนหลัง 0.45 วิ)
+const settle = (page) => page.waitForTimeout(1000);
+
+test('เปิดบิลจากรายการค่าใช้จ่าย → ย้อน → กลับหน้าสต็อก ไม่เด้งไปหน้ารถ', async ({ page, errors }) => {
+  await tap(page.locator('.tab-btn[data-tab="stock"]'));
+  await tap(page.getByText('ค่าใช้จ่าย / บิล'));
+  await tap(page.locator('.exp-bill', { hasText: 'ร้านทดสอบอะไหล่' }));
+  await page.locator('#billView.show').waitFor();
+  const lbl = (await page.locator('#billView .mb-back').innerText()).trim();
+  expect(lbl !== 'รถ', 'ปุ่มย้อนบนหน้าบิลเขียนว่า "รถ" ทั้งที่เปิดมาจากหน้าสต็อก');
+  await tap(page.locator('#billView .mb-back'));
+  await settle(page);
+  const open = await openModals(page);
+  expect(!open.includes('assetHistModal'), 'กดย้อนจากหน้าบิลแล้วเด้งไปหน้ารถ (บั๊ก 30 พ.ย.)');
+  expect(!open.length, `กดย้อนแล้วยังมีหน้าต่างค้าง: ${open.join(', ')}`);
+  expect(await page.locator('.tab-btn[data-tab="stock"].active').count() === 1, 'กดย้อนแล้วไม่ได้อยู่หน้าสต็อกเดิม');
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+});
+
+test('หน้ารถ → แตะบิลในประวัติ → ย้อน → กลับหน้ารถคันเดิม', async ({ page, errors }) => {
+  await tap(page.locator('.tab-btn[data-tab="fleet"]'));
+  await tap(page.locator('.srow-main', { hasText: 'รถไถ 1' }));
+  await page.locator('#assetHistModal.show').waitFor();
+  await tap(page.locator('#assetHistModal .linkbtn', { hasText: 'บิล' }).first());
+  await page.locator('#billView.show').waitFor();
+  await settle(page);
+  const lbl = (await page.locator('#billView .mb-back').innerText()).trim();
+  expect(lbl === 'รถ', `ปุ่มย้อนบนหน้าบิลเขียนว่า "${lbl}" (ต้อง "รถ")`);
+  await tap(page.locator('#billView .mb-back'));
+  await settle(page);
+  const open = await openModals(page);
+  expect(open.join() === 'assetHistModal', `กดย้อนแล้วอยู่ที่ [${open.join(', ') || 'ไม่มีหน้าต่าง'}] (ต้องกลับหน้ารถ)`);
+  expect((await page.locator('#assetHistModal .modal-title').innerText()).includes('รถไถ 1'), 'กลับมาแล้วไม่ใช่หน้ารถไถ 1');
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+});
+
 async function expectVisible(page, sel, msg) {
   expect(await page.locator(sel).isVisible(), msg);
 }

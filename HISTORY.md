@@ -1658,3 +1658,15 @@
 - ผู้รับจ้างปรับที่ หนองบวบหอม 1 = พี่ตี๋ (ในชีต hire.by ยังเป็น "รถไถจ้าง ปรับที่")
 - "หนองบวบหอม 90วา/แม่ยา" ในสมุด (ทอย 24–28 มี.ค.) = หนองทิ้งสุ่ม P05/P06 ตามเดิม (ผู้ใช้ยืนยัน 30 พ.ย.)
 - API จาก Windows: ไม่มี python → ใช้ PowerShell (Agents\…\import\api.ps1 อ่านรหัสจากคลังกุญแจ RAIOY_API_KEY) · สคริปต์ .ps1 ที่มีภาษาไทยต้องบันทึก UTF-8 มี BOM
+
+## 30 พ.ย. 69 (2) — รีวิว Gemini ก้อน 2 (หน้าแรก + เปิดแอป/จำข้อมูล + เช็กเวอร์ชัน) · แก้ 17 · ตัด 7
+- รีวิวผ่าน OpenBot (Reviewer-Gemini) จากไฟล์ตัดโค้ด Shared\rai-oy-review-g02.md · 24 ข้อ
+- GAS `apiKeep_`: วัดขนาดเป็นไบต์ (`Utilities.newBlob(s).getBytes().length < 95000`) เดิมนับตัวอักษร ไทยเกิน 100KB แล้ว put พังเงียบ · put พัง = เก็บ {ok,big} (หรือ error สั้น) แทน
+- `callApi`: `API_FULL` (chatApply|vehSave|partOp) ผล big = getInitialData · อื่น (อ่านบิล/แชต) big = ส่งใหม่ · `API_NORESEND` (partOp ไม่มี rid ใน args) ไม่มีผล = ไม่ส่งซ้ำ โหลดข้อมูลใหม่ + แจ้ง "ไม่แน่ใจว่าบันทึกแล้วหรือยัง" · apiBusy++ ตลอดช่วงรอ getResult · AUTH ระหว่าง poll = หยุด · poll อย่างน้อย 3 ครั้งหลังกลับมา (chatApply/vehSave กันซ้ำด้วย rid ใน args อยู่แล้ว)
+- `callApi1`: อ่าน text แล้ว JSON.parse เอง ไม่ใช่ JSON = "ระบบหลังบ้านขัดข้อง (status)"
+- `lsSet` คืน true/false · DATA_STORE เต็ม = ลบแคชเก่า · ค่าอื่นเต็ม = ลบ DATA_STORE แล้วลองใหม่ · `saveKey` เก็บไม่ได้ = แจ้ง ไม่รีโหลดวน · รหัสผิด: sessionStorage `raioy_key_try` → `#kb-err` "รหัสไม่ถูกต้อง" · keybox เป็น form + enterkeyhint=done + เลื่อนได้ (เริ่มใต้แถบสถานะ)
+- `?k=` decodeURIComponent ใน try · `updBusy` เช็ก `.modal.show` + keybox · `updTimer` กันซ้อน · ใช้ `byId` แทน `$` ในสคริปต์หัวไฟล์
+- `saveCache` เพิ่ม `dataVer` · `loadFresh` ถ้าระหว่างโหลดมีข้อมูลใหม่ = ทิ้งแล้วโหลดอีกรอบ · `lfBusy` กันกดลองใหม่ซ้ำ · แถบเน็ตไม่ดีบอกวันที่ถ้าไม่ใช่วันนี้ (`whenTxt`)
+- `init`: ข้อมูลไม่มี plots (ไม่ partial) → จากเครื่อง = throw ให้ `startApp` ลบ DATA_STORE แล้ว loadFresh(false) · จากหลังบ้าน = ไม่ทับ (dbg)
+- `waterChip`: ลบบรรทัดฉีดยาซ้ำที่ไม่มีทางถึง · 0 วัน = "เพิ่งให้น้ำวันนี้" · CSS: #net button 44px · #updBar z 2999 (ใต้ keybox) min-height 44px
+- ตัด: GET ?k= / allowlist ฟังก์ชัน (ตั้งใจ + งานใหญ่) · lastRain วันที่ UTC (ไม่แน่ใจ ต้องดูชีต) · esc ' (ไม่ช่วยกรณีนั้น) · Service Worker Bootstrap · #hdBkIn (ผ่านแล้ว) · #k= (ลิงก์เดิมพัง) → roadmap "ไว้ทีหลัง"

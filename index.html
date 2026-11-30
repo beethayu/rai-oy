@@ -19,13 +19,19 @@
     const KEY_STORE = 'raioy_key';          // รหัสผ่าน API (ใช้ร่วมกับ index.html เดิม)
     const DATA_STORE = 'raioy_v8_data';     // ข้อมูลล่าสุด เปิดแอปแล้วเห็นทันที
     const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-    const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    // คืน true/false (รีวิวก้อน 2: ที่เก็บเต็ม → เดิมพังเงียบ) · เก็บอย่างอื่นไม่ได้ = ลบข้อมูลไร่ที่จำไว้ (ใหญ่สุด โหลดใหม่ได้) แล้วลองอีกครั้ง
+    const lsSet = (k, v) => {
+      try { localStorage.setItem(k, v); return true; } catch (e) {}
+      if (k === DATA_STORE) { try { localStorage.removeItem(DATA_STORE); } catch (e) {} return false; }
+      try { localStorage.removeItem(DATA_STORE); localStorage.setItem(k, v); return true; } catch (e) { return false; }
+    };
 
     // ลิงก์แบบ .../rai-oy/?k=รหัส : จำรหัสแล้วลบออกจากแถบที่อยู่
     (function () {
       const m = location.search.match(/[?&]k=([^&]+)/);
       if (m) {
-        lsSet(KEY_STORE, decodeURIComponent(m[1]));
+        let k = m[1]; try { k = decodeURIComponent(k); } catch (e) {} // % ผิดรูป = ใช้ตามที่พิมพ์ ไม่ให้สคริปต์ทั้งก้อนหยุด
+        lsSet(KEY_STORE, k);
         history.replaceState(null, '', location.pathname + location.hash);
       }
     })();
@@ -38,21 +44,30 @@
     let pageHidAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) pageHidAt = Date.now(); });
     const API_KEEP = /^(chatParse|chatBillRead|readBill|chatApply|vehSave|partOp)$/;
     const waitVisible = () => new Promise(ok => { if (!document.hidden) return ok(); const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); ok(); } }; document.addEventListener('visibilitychange', f); });
+    // รีวิวก้อน 2: คำสั่งที่คืนข้อมูลทั้งหมด (บันทึก) · ผลใหญ่ = โหลดข้อมูลใหม่แทนได้ ส่วนอ่านบิล/แชต ต้องส่งใหม่
+    const API_FULL = /^(chatApply|vehSave|partOp)$/;
+    const API_NORESEND = /^(partOp)$/; // ไม่มีตัวกันซ้ำในหลังบ้าน (chatApply/vehSave กันด้วย rid ใน args) → ห้ามส่งซ้ำเอง
     function callApi(fn, args, _again) {
       const keep = API_KEEP.test(fn), rid = keep ? Date.now().toString(36) + Math.random().toString(36).slice(2, 8) : '', t0 = Date.now();
       return callApi1(fn, args, rid).catch(e => {
         if (!keep || !e.net || (pageHidAt < t0 && !document.hidden)) throw e; // หลุดเองตอนอยู่หน้าแอป = แจ้งเหมือนเดิม
+        apiBusy++; // ระหว่างรอผลหลังสลับแอป ห้ามตัวเช็กเวอร์ชันโหลดหน้าใหม่ทับ
         return waitVisible().then(() => new Promise((ok, bad) => {
-          const poll = () => callApi1('getResult', [rid]).then(j => {
-            if (j && j.ok && j.big) return callApi1('getInitialData', []).then(ok, bad); // ผลใหญ่ (ข้อมูลทั้งหมด) ไม่ได้เก็บ = บันทึกแล้ว โหลดข้อมูลใหม่แทน
+          let tries = 0;
+          const fresh = () => callApi1('getInitialData', []);
+          const resend = () => _again ? bad(e) : callApi(fn, args, true).then(ok, bad);
+          const unsure = () => fresh().then(d => { try { init(d); } catch (x) {} }, () => {}).then(() => bad(new Error('ไม่แน่ใจว่าบันทึกแล้วหรือยัง · โหลดข้อมูลใหม่แล้ว ตรวจดูก่อนส่งอีกครั้ง')));
+          const more = () => Date.now() - t0 < 150000 || tries < 3;
+          const poll = () => { tries++; callApi1('getResult', [rid]).then(j => {
+            if (j && j.ok && j.big) return API_FULL.test(fn) ? fresh().then(ok, bad) : resend(); // ผลใหญ่ไม่ได้เก็บ = บันทึกแล้ว โหลดข้อมูลใหม่แทน
             if (j && j.ok) return ok(j.result);
             if (j && !j.ok) return bad(new Error(j.error || 'เกิดข้อผิดพลาด'));
-            if (Date.now() - t0 < 150000) return setTimeout(poll, 2500);
-            if (!_again) return callApi(fn, args, true).then(ok, bad); // ไม่มีผลเลย (คำขอไม่ถึงหลังบ้าน) = ส่งใหม่ครั้งเดียว
-            bad(e);
-          }, () => Date.now() - t0 < 150000 ? setTimeout(poll, 2500) : bad(e));
+            if (more()) return setTimeout(poll, 2500);
+            if (API_NORESEND.test(fn)) return unsure();
+            resend(); // ไม่มีผลเลย (คำขอไม่ถึงหลังบ้าน) = ส่งใหม่ครั้งเดียว
+          }, x => x && x.auth ? bad(x) : more() ? setTimeout(poll, 2500) : bad(e)); };
           poll();
-        }));
+        })).finally(() => { apiBusy = Math.max(0, apiBusy - 1); });
       });
     }
     function callApi1(fn, args, rid) {
@@ -65,7 +80,9 @@
         body: JSON.stringify(rid ? { fn: fn, args: args, k: lsGet(KEY_STORE) || '', rid } : { fn: fn, args: args, k: lsGet(KEY_STORE) || '' })
       })
         .catch(e => { throw Object.assign(e.name === 'AbortError' ? new Error('หมดเวลาเชื่อมต่อ สัญญาณอาจอ่อน ลองใหม่อีกครั้ง') : new Error('เชื่อมต่อไม่ได้ ตรวจสอบสัญญาณเน็ต'), { net: true }); })
-        .then(r => r.json())
+        .then(r => r.text().then(t => { // รีวิวก้อน 2: หลังบ้านพัง/โควตาเต็มคืนหน้า HTML แทน JSON → แจ้งเป็นภาษาคน
+          try { return JSON.parse(t); } catch (x) { throw new Error(r.ok ? 'ระบบหลังบ้านตอบกลับไม่ถูกต้อง ลองใหม่อีกครั้ง' : `ระบบหลังบ้านขัดข้อง (${r.status}) ลองใหม่อีกสักครู่`); }
+        }))
         .then(j => {
           if (!j.ok) {
             const err = new Error(j.error || 'เกิดข้อผิดพลาด');
@@ -84,24 +101,27 @@
     }
     // เช็กเวอร์ชันใหม่: เปิดแอป / กลับเข้าแอป / ทุก 10 นาที · ดึง index.html แบบ no-store เทียบ APP_BUILD
     // ห้ามโหลดใหม่ระหว่าง รอ API / แชตกำลังส่ง / กำลังพิมพ์ / วาดแผนที่ / แผนน้ำยังไม่บันทึก / มีรูปรอส่ง → ขึ้นแถบให้กดเอง
-    let updNew = '', updChecking = false, updLast = 0;
+    let updNew = '', updChecking = false, updLast = 0, updTimer = 0;
+    const byId = id => document.getElementById(id); // $() ประกาศท้ายไฟล์ เน็ตช้าอาจยังไม่มีตอนนี้ทำงาน
     function updBusy() {
-      const a = document.activeElement;
+      const a = document.activeElement, kb = byId('keybox'), st = byId('syncToast');
       return apiBusy > 0 || (typeof chatBusy !== 'undefined' && chatBusy) || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))
         || (typeof fmEdit !== 'undefined' && fmEdit) || (typeof wp !== 'undefined' && wp && wp.dirty) || (typeof chatPics !== 'undefined' && chatPics.length)
-        || ($('syncToast') && $('syncToast').style.display === 'block');
+        || !!document.querySelector('.modal.show') || (kb && kb.style.display === 'flex') // มีหน้าต่างเปิดอยู่ (หุบคีย์บอร์ดแล้วฟอร์มยังค้าง) = ห้ามโหลดทับ
+        || (st && st.style.display === 'block');
     }
     function updBar() {
-      let b = $('updBar');
+      let b = byId('updBar');
       if (!updNew) { if (b) b.remove(); return; }
       if (!b) { b = document.createElement('button'); b.id = 'updBar'; b.type = 'button'; b.onclick = () => updGo(true); document.body.appendChild(b); }
       b.innerHTML = `✨ มีเวอร์ชันใหม่ (${buildTxt(updNew)}) · <u>แตะเพื่อโหลด</u>`;
     }
     function updGo(force) {
       if (!updNew) return;
-      if (!force && updBusy()) { updBar(); return setTimeout(() => updGo(false), 15000); }
+      clearTimeout(updTimer); updTimer = 0;
+      if (!force && updBusy()) { updBar(); updTimer = setTimeout(() => updGo(false), 15000); return; }
       try { sessionStorage.setItem('raioy_upd_from', APP_BUILD); } catch (e) {}
-      const t = $('syncToast'); if (t) { t.innerText = '✨ กำลังโหลดเวอร์ชันใหม่…'; t.style.display = 'block'; }
+      const t = byId('syncToast'); if (t) { t.innerText = '✨ กำลังโหลดเวอร์ชันใหม่…'; t.style.display = 'block'; }
       setTimeout(() => location.replace(location.pathname + '?v=' + encodeURIComponent(updNew) + location.hash), 400);
     }
     function checkUpdate() {
@@ -118,7 +138,7 @@
     window.addEventListener('load', () => {
       setTimeout(checkUpdate, 3000);
       let from = ''; try { from = sessionStorage.getItem('raioy_upd_from') || ''; sessionStorage.removeItem('raioy_upd_from'); } catch (e) {}
-      if (from && from !== APP_BUILD) setTimeout(() => { const t = $('syncToast'); if (!t) return; t.innerText = `✅ อัปเดตแล้ว · ${buildTxt(APP_BUILD)}`; t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, 3500); }, 800);
+      if (from && from !== APP_BUILD) setTimeout(() => { const t = byId('syncToast'); if (!t) return; t.innerText = `✅ อัปเดตแล้ว · ${buildTxt(APP_BUILD)}`; t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, 3500); }, 800);
       if (/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
     });
     function makeRunner(cfg) {
@@ -167,12 +187,15 @@
       const k = document.getElementById('keybox'); if (!k) return;
       k.style.display = 'flex';
       hideBoot();
+      let tried = ''; try { tried = sessionStorage.getItem('raioy_key_try') || ''; sessionStorage.removeItem('raioy_key_try'); } catch (e) {}
+      const er = document.getElementById('kb-err'); if (er) er.textContent = tried ? 'รหัสไม่ถูกต้อง ลองพิมพ์ใหม่อีกครั้ง' : ''; // รีวิวก้อน 2: เดิมเด้งกลับเฉยๆ นึกว่าแอปค้าง
       setTimeout(() => { const i = document.getElementById('key-in'); if (i) i.focus(); }, 100);
     }
     function saveKey() {
-      const v = (document.getElementById('key-in').value || '').trim();
+      const v = (document.getElementById('key-in').value || '').trim(), er = document.getElementById('kb-err');
       if (!v) return;
-      lsSet(KEY_STORE, v);
+      if (!lsSet(KEY_STORE, v)) { if (er) er.textContent = 'เครื่องเก็บรหัสไม่ได้ (ที่เก็บเต็ม หรือเปิดโหมดส่วนตัว) · ลองปิดโหมดส่วนตัวใน Safari'; return; } // เดิมรีโหลดวนไม่จบ
+      try { sessionStorage.setItem('raioy_key_try', '1'); } catch (e) {}
       location.reload();
     }
   </script>
@@ -1006,7 +1029,10 @@
     .pick-item small { color: var(--muted); font-size: 14px; display: block; }
     /* หน้าโหลด / ใส่รหัส / สถานะเน็ต */
     #boot, #keybox { position: fixed; inset: 0; z-index: 3000; background: var(--ground); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
-    #keybox { display: none; }
+    #keybox { display: none; top: env(safe-area-inset-top); overflow-y: auto; justify-content: safe center; padding-bottom: calc(24px + env(safe-area-inset-bottom)); } /* รีวิวก้อน 2: คีย์บอร์ดบังปุ่มตกลง = เลื่อนได้ · เริ่มใต้แถบสถานะ (กฎ iOS 26 ข้อ 2) */
+    #kb-form { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+    #kb-err { font-size: 15px; font-weight: 600; color: var(--red-ink); min-height: 0; max-width: 320px; }
+    #kb-err:empty { display: none; }
     #boot-spin { width: 44px; height: 44px; border: 4px solid #CFE3D5; border-top-color: var(--green); border-radius: 50%; animation: sp .8s linear infinite; }
     @keyframes sp { to { transform: rotate(360deg); } }
     #boot-msg, .kb-title { font-size: 18px; font-weight: 700; }
@@ -1015,7 +1041,7 @@
     .kb-in { width: 100%; max-width: 320px; height: 52px; border: 1.5px solid var(--line2); border-radius: 14px; padding: 0 16px; font-size: 18px; text-align: center; }
     .kb-note { font-size: 15px; color: var(--muted); max-width: 320px; }
     #net { display: none; justify-content: space-between; align-items: center; gap: 10px; background: #FFF6E0; border: 1px solid #F0DCA6; color: #5C4300; border-radius: 14px; padding: 8px 8px 8px 14px; font-size: 15px; margin-bottom: 12px; }
-    #net button { height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--green); color: #fff; font-weight: 600; flex-shrink: 0; }
+    #net button { min-height: 44px; height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--green); color: #fff; font-weight: 600; flex-shrink: 0; }
   </style>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
@@ -1106,7 +1132,7 @@
     .asset-card.parked { border-left-color: #fd7e14; background: #fffdf8; }
     .avail-box { border-radius: 12px; padding: 10px; background: white; border: 1px solid #dee2e6; text-align: center; }
     .dossier-stat { background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 10px; padding: 10px; height: 100%; }
-    #updBar { position: fixed; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 3001; border: 0; border-radius: 14px; background: #1F5E3B; color: #fff; font-weight: 700; font-size: 15px; padding: 12px 14px; box-shadow: 0 6px 18px rgba(0,0,0,.25); font-family: inherit; }
+    #updBar { position: fixed; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 2999; min-height: 44px; border: 0; border-radius: 14px; background: #1F5E3B; color: #fff; font-weight: 700; font-size: 15px; padding: 12px 14px; box-shadow: 0 6px 18px rgba(0,0,0,.25); font-family: inherit; }
     #syncToast { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: #212529; color: #fff; padding: 6px 16px; border-radius: 20px; font-size: 0.94rem; z-index: 3000; display: none; }
     .ln-prev { white-space: pre-wrap; font-size: 15px; line-height: 1.55; background: #f1f8f1; border: 1px solid #b7dfb9; border-radius: 10px; padding: 10px 12px; display: none; max-height: 420px; overflow-y: auto; }
     .ln-blk { border: 1px solid #DDE5DF; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
@@ -3293,8 +3319,11 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
   <div id="keybox">
     <div class="kb-title">ใส่รหัสผ่านแอปไร่อ้อย</div>
     <label for="key-in" class="visually-hidden">รหัสผ่าน</label>
-    <input id="key-in" class="kb-in" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')saveKey()">
-    <button type="button" class="kb-btn" onclick="saveKey()">ตกลง</button>
+    <form id="kb-form" onsubmit="event.preventDefault();saveKey()">
+      <input id="key-in" class="kb-in" type="password" autocomplete="current-password" enterkeyhint="done">
+      <div id="kb-err" role="alert"></div>
+      <button type="submit" class="kb-btn">ตกลง</button>
+    </form>
     <div class="kb-note">ใส่ครั้งเดียว เครื่องนี้จะจำไว้ ถ้าไม่รู้รหัสให้ถามเจ้าของไร่</div>
   </div>
   <div id="app">
@@ -4366,6 +4395,10 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       } catch (e) {}
     }
     function init(d, fromCache) {
+      if (!d || typeof d !== 'object' || (!d.partial && !Array.isArray(d.plots))) { // รีวิวก้อน 2: กันข้อมูลเสียทับ gData · จากเครื่อง = โยนให้ startApp ลบแล้วโหลดใหม่
+        if (fromCache) throw new Error('ข้อมูลไม่ครบ (ไม่มีรายการแปลง)');
+        dbg('init: หลังบ้านคืนข้อมูลไม่ครบ ไม่ทับของเดิม'); return;
+      }
       if (d && d.partial && gData) { d = Object.assign({}, gData, d); delete d.partial; } // หลังบ้านคืนเฉพาะส่วน (readSome_) → รวมกับของเดิม
       gData = d; if (!gData.lands) gData.lands = []; if (!gData.damages) gData.damages = []; if (!gData.guards) gData.guards = []; if (!gData.rainLog) gData.rainLog = []; if (!gData.watches) gData.watches = []; if (!gData.yields) gData.yields = []; if (!gData.rockPoints) gData.rockPoints = []; if (!gData.rockLogs) gData.rockLogs = [];
       if (!uiRestored) { uiRestored = true; uiRestore(); }
@@ -4508,8 +4541,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       if (wDays >= sMin && wDays <= sMax && wDays < limit && flSprayDue(p)) return { c: 'urg', t: `${rn ? 'หลังฝน' : 'หลังน้ำ'} ${wDays} วัน · ดินหมาด ฉีดยาได้` }; // ตรงกับ analyze (เดิมฝนมาก่อน = ไม่ขึ้นฉีดยา)
       if (rn && wDays < limit) return { c: wDays < sMin ? 'blue' : 'ok', t: wDays < sMin ? `${rt} ${wDays ? wDays + ' วันก่อน' : 'วันนี้'} · ข้ามขึ้นน้ำได้` : `${rt} ${wDays} วันก่อน · อีก ${limit - wDays} วันถึงคิว` };
       if (wDays >= limit) return { c: 'red', t: `ขาดน้ำ ${wDays} วัน (ครบ ${limit} ว.)${rn ? ' · ล่าสุดเป็นฝน' : ''}` };
-      if (wDays >= sMin && wDays <= sMax && flSprayDue(p)) return { c: 'urg', t: `หลังน้ำ ${wDays} วัน · ดินหมาด ฉีดยาได้` };
-      if (wDays < sMin) return { c: 'blue', t: `เพิ่งให้น้ำ ${wDays} วัน` };
+      if (wDays < sMin) return { c: 'blue', t: wDays ? `เพิ่งให้น้ำ ${wDays} วัน` : 'เพิ่งให้น้ำวันนี้' }; // รีวิวก้อน 2: เดิม "0 วัน" · ลบบรรทัดฉีดยาซ้ำที่ไม่มีทางถึง
       return { c: 'ok', t: `ให้น้ำ ${wDays} วันก่อน · อีก ${limit - wDays} วันถึงคิว` };
     }
 
@@ -6496,24 +6528,40 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 
     // ================= V8: เปิดแอป / จำข้อมูลในเครื่อง =================
     function readCache() { try { return JSON.parse(lsGet(DATA_STORE) || 'null'); } catch (e) { return null; } }
-    function saveCache(d) { lsSet(DATA_STORE, JSON.stringify({ t: Date.now(), d: d })); setNet(''); }
+    // dataVer: เพิ่มทุกครั้งที่ได้ข้อมูลใหม่จากหลังบ้าน (ทุกที่เรียก saveCache) · รีวิวก้อน 2: loadFresh ที่ส่งไปก่อนบันทึกแต่ตอบทีหลัง ห้ามเอาข้อมูลเก่าทับ
+    let dataVer = 0, lfBusy = false;
+    function saveCache(d) { dataVer++; lsSet(DATA_STORE, JSON.stringify({ t: Date.now(), d: d })); setNet(''); }
     function hhmm(ts) { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+    function whenTxt(ts) { const d = new Date(ts); return d.toDateString() === new Date().toDateString() ? hhmm(ts) + ' น.' : `${d.getDate()} ${TH_MON[d.getMonth()]} ${hhmm(ts)} น.`; }
     function setNet(html) { const n = $('net'); if (!n) return; n.innerHTML = html; n.style.display = html ? 'flex' : 'none'; }
     function loadFresh(hasCache) {
+      if (lfBusy) return; lfBusy = true; // กดลองใหม่ซ้ำระหว่างโหลด = ไม่ยิงซ้ำ
       if (hasCache) setNet('<span>กำลังอัปเดตข้อมูลล่าสุด…</span>');
       else bootMsg('กำลังโหลดข้อมูลไร่…');
-      callApi('getInitialData', []).then(d => { hideBoot(); init(d); }).catch(e => {
+      const v0 = dataVer; let again = false;
+      callApi('getInitialData', []).then(d => {
+        try { sessionStorage.removeItem('raioy_key_try'); } catch (e) {}
+        hideBoot(); if (dataVer === v0) init(d); else again = true; // ระหว่างโหลดมีข้อมูลใหม่กว่ามาแล้ว (เพิ่งบันทึก) = ทิ้งรอบนี้ แล้วโหลดใหม่อีกรอบ
+      }).catch(e => {
         if (e.auth) return;
         if (hasCache) {
           const c = readCache();
-          setNet(`<span>เน็ตไม่ดี · แสดงข้อมูลเมื่อ ${c ? hhmm(c.t) : '-'} น.</span><button type="button" onclick="loadFresh(true)">ลองใหม่</button>`);
+          setNet(`<span>เน็ตไม่ดี · แสดงข้อมูลเมื่อ ${c ? whenTxt(c.t) : '-'}</span><button type="button" onclick="this.disabled=true;loadFresh(true)">ลองใหม่</button>`);
         } else bootMsg('โหลดไม่สำเร็จ', e.message, true);
-      });
+      }).finally(() => { lfBusy = false; if (again) loadFresh(true); });
     }
     function startApp() {
       const c = readCache();
-      if (c && c.d) { hideBoot(); init(c.d, true); }
-      loadFresh(!!(c && c.d));
+      let ok = false;
+      if (c && c.d) {
+        try { hideBoot(); init(c.d, true); ok = true; }
+        catch (e) { // รีวิวก้อน 2: ข้อมูลที่จำไว้เสีย = เดิมค้างหน้าว่างจนล้างแคช Safari → ลบทิ้งแล้วโหลดใหม่
+          dbg('ข้อมูลในเครื่องเสีย ลบแล้วโหลดใหม่: ' + e.message);
+          try { localStorage.removeItem(DATA_STORE); } catch (x) {}
+          gData = { plots: [], activities: [], options: {}, assets: [], assetLogs: [], inventory: [], stockLogs: [], settings: {} };
+        }
+      }
+      loadFresh(ok);
     }
 
     // ================= แฟ้มข้อมูลแปลง =================

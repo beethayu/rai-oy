@@ -114,8 +114,9 @@ export function createBackend(setup) {
       const rows = state.activities.filter((a) => ids.has(a.log_id));
       if (!rows.length) throw new Error('ไม่พบงานนี้ในชีต (อาจถูกลบไปแล้ว)');
       if (f.quantity !== undefined && f.quantity !== null) {
-        const q0 = numIn(rows[0].quantity), q1 = numIn(f.quantity);
-        if (q0 > 0 && q1 > 0 && q0 !== q1) scaleUsage(ids, q1 / q0);
+        // ทีละแถว (รีวิวก้อน 5) · แก้เป็น 0/ว่าง = คืนยา
+        const q1 = numIn(f.quantity);
+        rows.forEach((r) => { const q0 = numIn(r.quantity); if (q0 > 0 && q0 !== q1) { if (q1 > 0) scaleUsage(new Set([r.log_id]), q1 / q0); else reverseUsage(r.log_id); } });
       }
       rows.forEach((r) => {
         const set = (k, v) => { if (v !== undefined && v !== null) r[k] = String(v).trim() || '-'; };
@@ -126,6 +127,19 @@ export function createBackend(setup) {
           r.remark = ((f.ongoing !== undefined ? !!f.ongoing : was) ? '[⏳กำลังทำ] ' : '[✅เสร็จสิ้น] ') + body;
         }
       });
+      return { partial: true, version: state.version, today: state.today, plots: state.plots, activities: state.activities, inventory: state.inventory, stockLogs: state.stockLogs };
+    },
+
+    // ย้ายวันงาน = gas/Chat.gs moveActivities (วันในประวัติสต็อกตามไปด้วย)
+    moveActivities: ([logIds, iso]) => {
+      const ids = new Set((logIds || []).map(String));
+      if (!ids.size || !/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) throw new Error('ข้อมูลย้ายงานไม่ครบ');
+      if (iso > new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)) throw new Error('ย้ายงานไปวันข้างหน้าไม่ได้');
+      const [y, m, dd] = iso.split('-'), be = `${dd}/${m}/${+y + 543}`;
+      const rows = state.activities.filter((a) => ids.has(a.log_id));
+      if (rows.some((r) => r.activity_group === 'ตัดอ้อย')) throw new Error('งานตัดอ้อยย้ายวันในปฏิทินไม่ได้ (แก้ในหน้าแปลง)');
+      rows.forEach((r) => { r.timestamp = be; });
+      state.stockLogs.filter((l) => ids.has(l.ref_log_id)).forEach((l) => { l.timestamp = be; });
       return { partial: true, version: state.version, today: state.today, plots: state.plots, activities: state.activities, inventory: state.inventory, stockLogs: state.stockLogs };
     },
 

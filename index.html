@@ -5504,8 +5504,9 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     const dash = v => (v = String(v || '').trim()) === '-' ? '' : v;
     function calEditHtml(g, pname) {
       const l = g.logs[0], spray = l.activity_group === 'ฉีดยา', on = String(l.remark || '').includes('[⏳กำลังทำ]');
+      const qMix = new Set(g.logs.map(x => dash(x.quantity))).size > 1; // รีวิวก้อน 5: ปฏิทินรวมงานคนละชุด (2 ถัง + 4 ถัง) เป็นแถวเดียว ช่องเดียวแก้ไม่ได้ความหมาย → ปิดช่อง
       const rmk = dash(String(l.remark || '').replace(/\[(⏳กำลังทำ|✅เสร็จสิ้น)\]\s*/g, ''));
-      const who = logWho(l), W = [...new Set([...((gData.options || {}).Worker || []), ...who])];
+      const who = logWho(l), W = [...new Set(['ตัวเอง/แฟน', ...((gData.options || {}).Worker || []), ...who])];
       const inp = (id, v, ph, dis) => `<input id="${id}" class="ce-in" value="${esc(v)}" placeholder="${ph}"${dis ? ' disabled' : ''}>`;
       const row = (lb, body) => `<div class="ce-row"><span>${lb}</span><div>${body}</div></div>`;
       if (calDel) {
@@ -5518,23 +5519,28 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         ${row('รายละเอียด', inp('ce_det', dash(l.activity_detail), 'เช่น ฉีดหญ้ารอบไร่'))}
         ${row('คน', `<div class="ce-chips" id="ce_who">${W.map(n => `<button type="button" class="ce-chip${who.includes(n) ? ' on' : ''}" onclick="this.classList.toggle('on')">${esc(n)}</button>`).join('')}</div>`)}
         ${row('รถ/เครื่อง', inp('ce_eq', dash(l.equipment), 'ไม่มีเว้นว่าง'))}
-        ${row('จำนวน', inp('ce_q', dash(l.quantity), 'เช่น 4 ถัง') + (spray ? '<div class="ce-s">เปลี่ยนจำนวนถัง = ยาที่ตัดสต็อกปรับตามให้เอง</div>' : ''))}
+        ${row('จำนวน', (qMix ? inp('ce_q', 'หลายชุด ถังไม่เท่ากัน', '', true) + '<div class="ce-s">งานนี้รวมหลายชุดที่จำนวนไม่เท่ากัน แก้จำนวนแยกทีละแปลงในหน้าแปลง</div>' : inp('ce_q', dash(l.quantity), 'เช่น 4 ถัง')) + (spray ? '<div class="ce-s">เปลี่ยนจำนวนถัง = ยาที่ตัดสต็อกปรับตามให้เอง</div>' : ''))}
         ${row('หมายเหตุ', inp('ce_rm', rmk, ''))}
         ${row('สถานะ', `<div class="ce-seg"><button type="button" id="ce_done" class="${on ? '' : 'on'}" onclick="this.classList.add('on');$('ce_on').classList.remove('on')">เสร็จแล้ว</button><button type="button" id="ce_on" class="${on ? 'on' : ''}" onclick="this.classList.add('on');$('ce_done').classList.remove('on')">กำลังทำ</button></div>`)}
         ${row('แปลง', `<div class="ce-chips">${g.logs.map(x => `<span class="ce-chip on">${esc(pname(x.plot_id))}${g.logs.length > 1 ? `<button type="button" aria-label="เอาแปลงนี้ออก" onclick="calDel='${qa(x.log_id)}';ceRe()">✕</button>` : ''}</span>`).join('')}</div>`)}
-        ${row('วันที่', `<input id="ce_dt" type="date" class="ce-in ce-dt" value="${beToISO(String(l.timestamp || '').split(' ')[0])}" max="${todayISO()}">${l.activity_group === 'ตัดอ้อย' ? '<div class="ce-s">ตัดอ้อย: เปลี่ยนวันในหน้าแปลง</div>' : ''}`)}
+        ${row('วันที่', `<input id="ce_dt" type="date" class="ce-in ce-dt" value="${beToISO(String(l.timestamp || '').split(' ')[0])}" max="${todayISO()}"${l.activity_group === 'ตัดอ้อย' ? ' disabled' : ''}>${l.activity_group === 'ตัดอ้อย' ? '<div class="ce-s">ตัดอ้อย: เปลี่ยนวันในหน้าแปลง</div>' : ''}`)}
         <div class="cal-mvb"><button type="button" class="go" onclick="calEditGo(this,'${qa(g.logs.map(x => x.log_id).join(','))}',${spray})">บันทึก</button><button type="button" onclick="calLogOpen='';ceRe()">ยกเลิก</button></div>
         <button type="button" class="ce-del" onclick="calDel='all';ceRe()">ลบงานนี้</button></div>`;
     }
     function calEditGo(btn, ids, spray) {
       const box = btn.closest('.cal-ed'), f = { detail: $('ce_det').value, equipment: $('ce_eq').value, remark: $('ce_rm').value, ongoing: $('ce_on').classList.contains('on'),
         operator: [...$('ce_who').querySelectorAll('.ce-chip.on')].map(b => b.textContent.trim()).join(' + ') };
-      f.quantity = $('ce_q').value; // ฉีดยา: หลังบ้านปรับยาที่ตัดตามสัดส่วนถัง (29 พ.ย. 69)
+      f.quantity = $('ce_q').disabled ? undefined : $('ce_q').value; // ฉีดยา: หลังบ้านปรับยาที่ตัดตามสัดส่วนถัง (29 พ.ย. 69)
       const L = ids.split(','), l0 = (gData.activities || []).find(a => a.log_id === L[0]) || {}, d0 = beToISO(String(l0.timestamp || '').split(' ')[0]), d1 = $('ce_dt').value;
       if (d1 && d1 > todayISO()) return alert('วันที่เลยวันนี้ไม่ได้ (งานยังไม่เกิด) — ถ้าเป็นแผน ใช้นัด/เตือน');
+      if (spray && num(l0.quantity) > 0 && !num(f.quantity) && !confirm('ล้างจำนวนถัง = คืนยาที่ตัดสต็อกไว้ของงานนี้ทั้งหมด ใช่ไหม?')) return;
       btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
-      callApi('editActivities', [L, f]).then(d => d1 && d1 !== d0 && l0.activity_group !== 'ตัดอ้อย' ? callApi('moveActivities', [L, d1]) : d)
-        .then(d => { calLogOpen = ''; init(d); ceRe(); }).catch(e => { alert('❌ ' + e.message); btn.disabled = false; btn.textContent = 'บันทึก'; });
+      const move = d1 && d1 !== d0 && l0.activity_group !== 'ตัดอ้อย';
+      // รีวิวก้อน 5: แก้แล้วย้ายวัน = 2 คำขอ · ข้อมูลที่แก้ลงชีตแล้วให้ขึ้นจอทันที ถ้าย้ายวันพังจะบอกว่าแก้แล้วแต่ยังไม่ย้าย (เดิมจอค้างข้อมูลเก่า)
+      let edited = false;
+      callApi('editActivities', [L, f]).then(d => { edited = true; init(d); return move ? callApi('moveActivities', [L, d1]) : d; })
+        .then(d => { calLogOpen = ''; init(d); ceRe(); })
+        .catch(e => { alert('❌ ' + (edited ? 'แก้ข้อมูลแล้ว แต่ย้ายวันไม่สำเร็จ: ' : '') + e.message); btn.disabled = false; btn.textContent = 'บันทึก'; if (edited) { calLogOpen = ''; ceRe(); } });
     }
     function calDelGo(btn, ids) {
       btn.disabled = true; btn.textContent = 'กำลังลบ…';
@@ -5635,19 +5641,20 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           <span class="srow-s"${cut ? ' style="color:#8A5A0B;font-weight:600"' : ''}>${cut ? 'แปลงตัดครบแล้ว — กดเลิกเฝ้าได้' : 'เฝ้าจนกว่าจะตัด หรือกดเลิกเฝ้า'}</span></span>
           <span class="pill pill-watch">เฝ้าอยู่</span></button>
           ${open ? `<div class="srow-act"><div class="srow-s" style="padding:0 2px 8px">${ids.length} แปลง: ${P.map(p => esc(p.plot_name)).join(', ')}${g.note ? ' · ' + esc(g.note) : ''}</div><div class="pq-btns">
-            <button type="button" class="bigbtn bigbtn-main" onclick="guardEnd('${qa(g.guard_id)}',this)">เลิกเฝ้าวันนี้</button>
-            <button type="button" class="bigbtn bigbtn-out" style="color:#B3261E" onclick="guardDel('${qa(g.guard_id)}')">ลบ (ลงผิด)</button></div></div>` : ''}</div>`;
+            ${st.future ? '' : `<button type="button" class="bigbtn bigbtn-main" onclick="guardEnd('${qa(g.guard_id)}',this)">เลิกเฝ้าวันนี้</button>`}
+            <button type="button" class="bigbtn bigbtn-out" style="color:#B3261E" onclick="guardDel('${qa(g.guard_id)}',this)">ลบ (ลงผิด)</button></div></div>` : ''}</div>`;
       }).join('')}</div>`;
     }
     function guardEnd(id, btn) {
       const g = (gData.guards || []).find(x => x.guard_id === id); if (!g) return;
       const st = guardStat(g);
+      if (st.future) return alert('ยังไม่ถึงวันเริ่มเฝ้า — ถ้าลงผิดให้กดลบ');
       if (!confirm(`เลิกเฝ้า ${guardWhere(g)} วันนี้?\n${g.workers || ''}\nรวมค้าง ${st.nights} คืน (${st.days} วัน)`)) return;
       call('endGuard', [id, isoToBE(todayISO())], d => { gData.guards = d.guards; saveCache(gData); todayOpen = ''; render(); }, btn);
     }
-    function guardDel(id) {
+    function guardDel(id, btn) {
       if (!confirm('ลบรายการเฝ้าไร่นี้? (ลงผิด · ไม่เก็บเป็นประวัติ)')) return;
-      call('deleteGuard', [id], d => { gData.guards = d.guards; saveCache(gData); todayOpen = ''; render(); });
+      call('deleteGuard', [id], d => { gData.guards = d.guards; saveCache(gData); todayOpen = ''; render(); }, btn);
     }
     // เลิกเฝ้าจากแชต: หารายการที่ยังเฝ้าอยู่ ตรงพื้นที่หรือมีแปลงร่วมกัน
     function chGuards(it) {

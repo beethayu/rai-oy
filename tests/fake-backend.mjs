@@ -3,8 +3,12 @@
 // พฤติกรรม saveActivities เลียนแบบ gas/Code.gs: ลงแถวละแปลง · ข้อมูลเดิมเป๊ะภายใน 10 นาที = ไม่ลงซ้ำ (saDup)
 
 const pad = (n) => String(n).padStart(2, '0');
-export const beDate = (d = new Date()) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear() + 543}`;
-const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return beDate(d); };
+// วันที่แบบ พ.ศ. ตามเวลาไทยเสมอ (Apps Script จริงตั้งเขต Asia/Bangkok · เครื่อง GitHub ใช้ UTC ตี 0–7 ไทยวันจะเพี้ยน)
+export const beDate = (ms = Date.now()) => {
+  const d = new Date(ms + 7 * 3600e3);
+  return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear() + 543}`;
+};
+const daysAgo = (n) => beDate(Date.now() - n * 86400e3);
 
 export function seedData() {
   return {

@@ -489,6 +489,7 @@
     .chip { font-size: 15px; font-weight: 600; padding: 4px 11px; border-radius: 999px; line-height: 1.35; }
     .chip-new { background: var(--green-soft); color: var(--green-d); }
     .chip-rat { background: #F1E6D6; color: #6B4A1F; }
+    #billModal .form-control, #billModal .form-select, #billView .form-select { font-size: 16px; } /* รีวิวก้อน 3: ช่อง < 16px = iPhone ซูมตอนแตะ */
     .bill-row { border: 1px solid #DDE3DF; border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #FAFBFA; }
     .bill-row .form-control, .bill-row .form-select { font-size: 16px; }
     #photoModal, #yieldModal { z-index: 1075; }
@@ -4577,7 +4578,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       Promise.all(files.map(shrinkImage)).then(newPages => {
         const pages = (prev ? prev.pages : []).concat(newPages);
         const ids = prev && prev.photo_id ? prev.photo_id.split(',') : [];
-        call('readBill', [pages, 'image/jpeg', { photo_ids: ids }], d => billOpenFrom(d, pages, prev), null, `🤖 AI กำลังอ่านบิล ${pages.length > 1 ? pages.length + ' หน้า ' : ''}รอสักครู่...`);
+        // เพิ่มหน้าบิล: ปิดปุ่มบันทึกบิลระหว่าง AI อ่าน (รีวิวก้อน 3: เคยกดบันทึกบิลครึ่งเดียวได้)
+        call('readBill', [pages, 'image/jpeg', { photo_ids: ids }], d => billOpenFrom(d, pages, prev), prev ? $('btnBill') : null, `🤖 AI กำลังอ่านบิล ${pages.length > 1 ? pages.length + ' หน้า ' : ''}รอสักครู่...`);
       }).catch(e => alert(e.message));
     }
     // ผลอ่านบิล → หน้าตรวจบิล (ใช้ร่วมกับบิลที่ส่งมาจากแชต)
@@ -4608,7 +4610,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       pairs.sort((x, y) => y[0] - x[0]).forEach(([sc, i, id]) => { const it = billDraft.items[i]; if (sc < 0.4 || it.part_id || used[id]) return; it.part_id = id; used[id] = 1; });
     }
 
-    const isDisc = it => it.discount || num(it.amount) < 0 || /ส่วนลด/.test(String(it.item || ''));
+    // ส่วนลด = ติดธง / ยอดติดลบ / ชื่อขึ้นต้นด้วย "ส่วนลด" (รีวิวก้อน 3: ของที่ชื่อมีคำว่าส่วนลดกลางชื่อ เช่น "ปุ๋ย (ราคาส่วนลด)" เคยกลายเป็นยอดติดลบ)
+    const isDisc = it => it.discount || num(it.amount) < 0 || /^\s*ส่วนลด/.test(String(it.item || ''));
     function discRowHtml(it, i) {
       return `<div class="bill-row" style="background:#FFF6EE;border-color:#F3C9A3;">
         <div class="d-flex align-items-center gap-2">
@@ -4659,7 +4662,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         ${STOCK_CAT[it.category] ? `
         <div class="bl-s"><span title="รับเข้าสต็อก">📥</span>
           <select class="form-select form-select-sm" aria-label="รับเข้าสต็อก" onchange="this.value === '__new__' ? billNewOpen(${i}) : billSet(${i},'stock_item',this.value,true)">${opt('', 'ไม่รับเข้าสต็อก', !it.stock_item)}${inv.map(x => opt(x.name, x.name, x.name === it.stock_item)).join('')}${opt('__new__', '+ สร้างรายการใหม่…', false)}</select>
-          <input type="number" inputmode="decimal" class="form-control form-control-sm" aria-label="จำนวนที่รับเข้าสต็อก" placeholder="จำนวน" value="${it.stock_qty || ''}" ${it.stock_item ? '' : 'disabled'} oninput="billSet(${i},'stock_qty',this.value)">
+          <input type="number" inputmode="decimal" class="form-control form-control-sm" id="bl_sq_${i}" aria-label="จำนวนที่รับเข้าสต็อก" placeholder="จำนวน" value="${it.stock_qty || ''}" ${it.stock_item ? '' : 'disabled'} oninput="billSet(${i},'stock_qty',this.value)">
           <small>${sIt ? esc(sIt.unit) : ''}</small></div>
         ${it._new ? billNewHtml(it, i) : !it.stock_item ? `<button type="button" class="bl-new" onclick="billNewOpen(${i})">📥 + สร้างเป็นรายการสต็อกใหม่ แล้วรับเข้า</button>` : ''}` : ''}
         ${it.category === 'อะไหล่' ? `
@@ -4748,10 +4751,16 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         renderBill();
       }, $('bn_go_' + i), '⏳ กำลังสร้างรายการ...');
     }
+    // จำนวนรับเข้าสต็อกที่คิดจากจำนวนในบิล × ขนาดบรรจุ (เช่น 2 ขวด × 500 = 1,000 ml)
+    const billSqAuto = it => { const s = invItem(it.stock_item); return s ? r3((num(it.qty) || 1) * (num(s.pack_size) || 1)) : 0; };
     function billSet(i, k, v, rerender) {
-      const it = billDraft.items[i]; it[k] = v;
+      const it = billDraft.items[i];
+      // รีวิวก้อน 3: แก้จำนวนในบิลหลัง AI อ่าน → จำนวนรับเข้าสต็อกเดิมค้าง = สต็อกเข้าผิดเงียบ ๆ · ถ้าช่องสต็อกยังเป็นค่าที่คิดให้ (ผู้ใช้ไม่ได้แก้เอง) ให้คิดใหม่ตาม
+      const wasAuto = k === 'qty' && it.stock_item && num(it.stock_qty) === billSqAuto(it);
+      it[k] = v;
+      if (wasAuto) { it.stock_qty = billSqAuto(it); const sq = $('bl_sq_' + i); if (sq) sq.value = it.stock_qty || ''; }
       if (k === 'category') { it.stock_item = ''; it.stock_qty = 0; if (v !== 'อะไหล่') it.asset = ''; }
-      if (k === 'stock_item' && !v) it.stock_qty = 0;
+      if (k === 'stock_item') it.stock_qty = v ? billSqAuto(it) : 0; // เลือกรายการสต็อก = เติมจำนวนให้เลย
       if (k === 'asset') it.part_id = '';
       if (k === 'part_id' && v) billDraft.items.forEach((x, j) => { if (j !== i && x.part_id === v) x.part_id = ''; });
       if (rerender) { billKeep(); renderBill(); }
@@ -4779,7 +4788,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       items.filter(it => !isDisc(it)).forEach(it => { byCat[it.category] = (byCat[it.category] || 0) + num(it.amount); });
       const mainCat = Object.keys(byCat).sort((a, c) => byCat[c] - byCat[a])[0] || 'อื่นๆ';
       const clean = items.map(it => isDisc(it)
-        ? { item: /ส่วนลด/.test(it.item) ? it.item : ('ส่วนลด ' + (it.item || '')).trim(), category: mainCat, qty: num(it.qty) || 0, unit: it.unit || '', amount: -Math.abs(num(it.amount)), stock_item: '', stock_qty: 0, asset: '' }
+        ? { item: /^\s*ส่วนลด/.test(it.item) ? it.item : ('ส่วนลด ' + (it.item || '')).trim(), category: mainCat, qty: num(it.qty) || 0, unit: it.unit || '', amount: -Math.abs(num(it.amount)), stock_item: '', stock_qty: 0, asset: '' }
         : { ...it, qty: num(it.qty), amount: num(it.amount), stock_qty: num(it.stock_qty) });
       const body = { date: b.date, shop: b.shop, note: b.note, photo_id: b.photo_id, items: clean, pay: b.pay || '' };
       if (b.edit) {
@@ -4787,7 +4796,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         return call('updateBill', [id, body], d => { billDraft = null; hideModal('billModal'); init(d); setTimeout(() => openBillView(id), 300); }, $('btnBill'));
       }
       call('saveBill', [body],
-        d => { const back = b.forAsset; billDraft = null; billFor = ''; hideModal('billModal'); init(d); if (back) setTimeout(() => vehOpen(back), 350); else { stockPane = 'money'; alert('บันทึกบิลแล้ว'); } }, $('btnBill'));
+        d => { const back = b.forAsset; billDraft = null; billFor = ''; hideModal('billModal'); init(d); if (back) setTimeout(() => vehOpen(back), 350); else { stockPane = 'money'; if (!d || !d.saDup) planToast('✅ บันทึกบิลแล้ว'); } }, $('btnBill'));
     }
 
     function cancelBill() {
@@ -4832,9 +4841,9 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     function expenseHtml() {
       const bills = billsGrouped();
       if (!bills.length) return `<div class="small text-muted mb-3">ยังไม่มีบิล ถ่ายรูปบิลอะไหล่ น้ำมัน ปุ๋ย ยา แล้ว AI จะแยกรายการและรับเข้าสต็อกให้</div>`;
-      const n = new Date(), ym = (m, y) => `/${pad(m)}/${y + 543}`;
+      const n = new Date(), ym = (m, y) => `${y}-${pad(m)}`; // รีวิวก้อน 3: เทียบเดือนผ่าน beToISO (เดิม endsWith พลาดวันที่ไม่มี 0 นำหน้า)
       const thisM = ym(n.getMonth() + 1, n.getFullYear()), pm = new Date(n.getFullYear(), n.getMonth() - 1, 1), lastM = ym(pm.getMonth() + 1, pm.getFullYear());
-      const sumBy = suf => { const o = {}; (gData.expenses || []).filter(e => String(e.timestamp).endsWith(suf)).forEach(e => { o[e.category] = (o[e.category] || 0) + num(e.amount); }); return o; };
+      const sumBy = suf => { const o = {}; (gData.expenses || []).filter(e => beToISO(String(e.timestamp || '').trim()).slice(0, 7) === suf).forEach(e => { o[e.category] = (o[e.category] || 0) + num(e.amount); }); return o; };
       const block = (title, o, prev) => { const tot = Object.values(o).reduce((a, b) => a + b, 0);
         return `<div class="s6-mc${prev ? ' is-prev' : ''}"><i>${title}</i><b class="s6-big">${baht(tot)}</b><small>${BILL_CATS.filter(c => o[c]).map(c => `${c} <b>${baht(o[c])}</b>`).join(' · ') || '—'}</small></div>`; };
       return `<div class="sec-head"><h2>ค่าใช้จ่าย (บาท)</h2></div><div class="s6-m">${block('เดือนนี้', sumBy(thisM))}${block('เดือนก่อน', sumBy(lastM), 1)}</div>
@@ -4851,7 +4860,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         <div class="mt-2">${b.items.map(i => `<div class="bv-row"><div class="d-flex justify-content-between gap-2"><span class="fw-semibold">${esc(i.item)} <span class="small text-muted fw-normal">${i.qty ? esc(i.qty) + ' ' + esc(i.unit) : ''}</span></span><b class="text-nowrap">${baht(i.amount)}</b></div>
           <div class="bv-sub"><span class="bv-cat">${esc(i.category)}</span> ${mono(i)}</div></div>`).join('')}</div>
         <div class="d-flex justify-content-between mt-2 mb-2"><b>รวม</b><span class="bill-total">${baht(b.total)} บาท</span></div>
-        <div class="bv-pay${b.pay === 'ค้างจ่าย' ? ' o' : ''}">${b.pay === 'ค้างจ่าย' ? `📒 ค้างร้าน ยังไม่จ่าย <button type="button" class="btn btn-sm btn-success fw-bold" onclick="call('setBillPay',['${qa(b.id)}',true],d=>{init(d);openBillView('${qa(b.id)}')},this)">จ่ายแล้ว</button>` : `💵 ${esc(b.pay || 'จ่ายแล้ว')} <button type="button" class="btn btn-sm btn-outline-secondary" onclick="call('setBillPay',['${qa(b.id)}',false],d=>{init(d);openBillView('${qa(b.id)}')},this)">เปลี่ยนเป็นค้างร้าน</button>`}</div>
+        <div class="bv-pay${b.pay === 'ค้างจ่าย' ? ' o' : ''}">${b.pay === 'ค้างจ่าย' ? `📒 ค้างร้าน ยังไม่จ่าย <button type="button" class="btn btn-sm btn-success fw-bold" onclick="if(confirm('จ่ายเงินบิลนี้แล้ว?'))call('setBillPay',['${qa(b.id)}',true],d=>{init(d);openBillView('${qa(b.id)}')},this)">จ่ายแล้ว</button>` : `💵 ${esc(b.pay || 'จ่ายแล้ว')} <button type="button" class="btn btn-sm btn-outline-secondary" onclick="if(confirm('เปลี่ยนบิลนี้เป็นค้างจ่ายร้าน?'))call('setBillPay',['${qa(b.id)}',false],d=>{init(d);openBillView('${qa(b.id)}')},this)">เปลี่ยนเป็นค้างร้าน</button>`}</div>
         <div class="d-flex gap-2">
           <button type="button" class="btn btn-success flex-fill fw-bold" onclick="editBill('${qa(b.id)}')">✏️ แก้ไข</button>
           ${ph.length ? `<button type="button" class="btn btn-outline-success flex-fill" onclick="viewPhotos('${qa(b.shop)} ${qa(b.date)}','${qa(ph.join(','))}')">📷 ดูรูป${ph.length > 1 ? ' (' + ph.length + ')' : ''}</button>` : ''}

@@ -128,7 +128,41 @@ export function createBackend(setup) {
       });
       return { partial: true, version: state.version, today: state.today, plots: state.plots, activities: state.activities, inventory: state.inventory, stockLogs: state.stockLogs };
     },
+
+    // ===== บิล (gas/Code.gs readBill / saveBill / writeBill_ / setBillPay) =====
+    // AI อ่านบิล: คืนค่าที่เคสตั้งไว้ใน state._billRead (ไม่เรียก Gemini จริง)
+    readBill: () => ({ photo_id: 'PH1', ...(state._billRead || { items: [] }) }),
+    saveBill: ([b]) => {
+      const key = 'bill:' + JSON.stringify(b);
+      if (seen.has(key) && Date.now() - seen.get(key) < 600000) return { ...state, saDup: true };
+      writeBill(`B${Date.now()}${seq++}`, b);
+      seen.set(key, Date.now());
+      return state;
+    },
+    setBillPay: ([id, paid]) => {
+      const rows = state.expenses.filter((e) => e.bill_id === id);
+      if (!rows.length) throw new Error('ไม่พบบิล (อาจถูกลบจากอีกเครื่อง) — ดึงข้อมูลใหม่แล้วลองอีกครั้ง');
+      rows.forEach((e) => { e.pay = paid ? 'จ่ายแล้ว ' + beDate() : 'ค้างจ่าย'; });
+      return state;
+    },
+    saveStockItem: ([it]) => {
+      state.inventory.push({ item_id: 'NEW' + seq++, category: it.category, name: it.name, note: it.note || '', unit: it.unit, pack_size: String(it.pack_size), pack_name: it.pack_name, per_tank: '', stock: '0', reorder_point: '0', updated_at: beDate() });
+      return state;
+    },
   };
+  // ลงแถวบิล + รับเข้าสต็อก (ไม่ทำประวัติรถ/อะไหล่/รูป)
+  function writeBill(billId, b) {
+    const items = (b.items || []).filter((it) => it && (it.item || Number(it.amount)));
+    if (!items.length) throw new Error('ไม่มีรายการในบิล');
+    items.forEach((it, i) => {
+      const sq = it.stock_item ? Number(it.stock_qty) || 0 : 0;
+      state.expenses.push({ exp_id: `${billId}_${i}`, timestamp: b.date || beDate(), bill_id: billId, shop: String(b.shop || '').trim() || '-', category: it.category, item: it.item || '-', qty: String(Number(it.qty) || ''), unit: it.unit || '', amount: String(Number(it.amount) || 0), asset: it.asset || '', stock_item: it.stock_item || '', stock_qty: String(sq || ''), photo_id: b.photo_id || '', note: b.note || '', created: beDate(), pay: b.pay === 'ค้างจ่าย' ? 'ค้างจ่าย' : '' });
+      if (sq > 0) {
+        const inv = state.inventory.find((x) => x.name === it.stock_item);
+        if (inv) { inv.stock = String(r3(Number(inv.stock) + sq)); state.stockLogs.unshift({ log_id: `S${seq++}`, timestamp: b.date, item_name: inv.name, change_qty: String(sq), unit: inv.unit, ref_log_id: billId, plot_id: '-', note: '🧾 บิล ' + b.shop }); }
+      }
+    });
+  }
 
   return {
     state,

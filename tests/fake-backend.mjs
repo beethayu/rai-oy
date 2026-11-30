@@ -47,6 +47,8 @@ export function createBackend() {
   const handlers = {
     getInitialData: () => state,
     saveActivities: ([p]) => {
+      // แก้งานเดิมยังไม่จำลอง (gas แก้แถวเดิม + คืน/ตัดสต็อกใหม่) → ฟ้องชัด ๆ กันเคสแก้งานผ่านหลอก
+      if (p.edit_log_id) throw new Error('fake-backend ยังไม่จำลองการแก้งาน (edit_log_id) — เพิ่มให้ตรง gas/Code.gs ก่อนเขียนเคสนี้');
       const key = JSON.stringify(p);
       if (!p.edit_log_id && seen.has(key) && Date.now() - seen.get(key) < 600000) return { ...state, saDup: true };
       const rmk = (p.is_ongoing ? '[⏳กำลังทำ] ' : '[✅เสร็จสิ้น] ') + (p.remark || '');

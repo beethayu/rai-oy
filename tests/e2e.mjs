@@ -28,7 +28,7 @@ const APP = `http://127.0.0.1:${server.address().port}/?k=test`;
 const browser = await chromium.launch();
 
 // เปิดแอปใหม่ 1 ครั้งต่อเคส (ข้อมูลจำลองเริ่มใหม่ทุกเคส)
-// opt.delay = หน่วงคำตอบหลังบ้าน (ms) · opt.dropFirst = ชื่อคำสั่งที่ "ลงชีตแล้วแต่คำตอบหาย" ครั้งแรก (จำลองเน็ตหลุด)
+// opt.delay = {ชื่อคำสั่ง: ms} หน่วงคำตอบหลังบ้านเฉพาะคำสั่งนั้น · opt.dropFirst = ชื่อคำสั่งที่ "ลงชีตแล้วแต่คำตอบหาย" ครั้งแรก (จำลองเน็ตหลุด)
 async function openApp(opt = {}) {
   const be = createBackend();
   const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'th-TH', timezoneId: 'Asia/Bangkok' });
@@ -44,26 +44,34 @@ async function openApp(opt = {}) {
     if (u.hostname === 'script.google.com') {
       const body = JSON.parse(route.request().postData() || '{}');
       const res = be.handle(body);
-      if (opt.delay) await new Promise((ok) => setTimeout(ok, opt.delay));
+      const wait = opt.delay && opt.delay[body.fn];
+      if (wait) await new Promise((ok) => setTimeout(ok, wait));
       if (opt.dropFirst === body.fn && !dropped.has(body.fn)) { dropped.add(body.fn); return route.abort('internetdisconnected'); }
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify(res) });
     }
-    if (/(^|\.)(jsdelivr\.net|cdnjs\.cloudflare\.com|unpkg\.com|googleapis\.com|gstatic\.com)$/.test(u.hostname)) return route.continue();
-    return route.abort(); // เว็บภายนอกอื่น (อากาศ แผนที่ ราคา) ไม่ใช้ในเทสต์
+    if (u.hostname === 'cdn.jsdelivr.net') return route.continue(); // Bootstrap (หน้าต่าง/Modal ต้องใช้)
+    return route.abort(); // เว็บภายนอกอื่น (ฟอนต์ อากาศ แผนที่ ราคา) ไม่ใช้ในเทสต์ · ตัดทิ้งให้เร็วและไม่พังเพราะเว็บอื่นล่ม
   });
   await page.goto(APP);
   await page.waitForFunction(() => typeof gData !== 'undefined' && gData.plots && gData.plots.length === 2, null, { timeout: 15000 }); // โหลดข้อมูลจำลองเสร็จ
   return { be, ctx, page, errors };
 }
 
+// แตะแบบคน: เลื่อนให้อยู่กลางจอก่อน (Playwright เลื่อนชิดขอบบน → ไปอยู่ใต้แถบหัวที่ค้างอยู่ → กดไม่โดน = เทสต์พังมั่ว)
+async function tap(loc) {
+  await loc.waitFor({ state: 'visible' });
+  await loc.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await loc.click();
+}
+
 // เส้นทางหลัก: แท็บแปลง → แตะแปลง → "+ จดงานแปลงนี้" → ฟอร์ม (ขึ้นน้ำเป็นค่าเริ่ม) → ติ๊กคน
 async function openWaterForm(page, plotName) {
-  await page.locator('.tab-btn[data-tab="all"]').click();
-  await page.locator('.plot-row', { hasText: plotName }).click();
-  await page.getByText('+ จดงานแปลงนี้').click();
+  await tap(page.locator('.tab-btn[data-tab="all"]'));
+  await tap(page.locator('.plot-row', { hasText: plotName }));
+  await tap(page.getByText('+ จดงานแปลงนี้'));
   await page.locator('#actModal.show').waitFor();
   expect(await page.locator('#btn_g_water.active').count() === 1, 'ฟอร์มไม่ได้เลือก "ขึ้นน้ำ" เป็นค่าเริ่ม');
-  await page.locator('#actModal label', { hasText: 'สมชาย' }).click();
+  await tap(page.locator('#actModal label', { hasText: 'สมชาย' }));
 }
 
 // ---------- เคส ----------
@@ -72,7 +80,7 @@ const test = (name, fn, opt) => cases.push({ name, fn, opt });
 const expect = (ok, msg) => { if (!ok) throw new Error(msg); };
 
 test('เปิดแอปได้ ไม่มี error · เห็นแปลงครบ', async ({ page, errors }) => {
-  await page.locator('.tab-btn[data-tab="all"]').click();
+  await tap(page.locator('.tab-btn[data-tab="all"]'));
   await page.getByText('ทดสอบ หน้าบ้าน').first().waitFor();
   await page.getByText('ทดสอบ หลังโรงเรือน').first().waitFor();
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
@@ -98,24 +106,29 @@ test('กดบันทึกรัว ๆ ตอนเน็ตช้า → �
   await openWaterForm(page, 'ทดสอบ หน้าบ้าน');
   const btn = page.locator('#btnSaveAct');
   await btn.click();
-  await btn.click({ force: true, timeout: 1000 }).catch(() => {}); // ปุ่มควรถูกปิดไว้แล้ว
+  const off = await btn.isDisabled(); // ปุ่มต้องถูกปิดทันทีระหว่างรอ
+  await btn.click({ force: true, timeout: 1000 }).catch(() => {});
   await btn.click({ force: true, timeout: 1000 }).catch(() => {});
   await page.locator('#actModal').waitFor({ state: 'hidden', timeout: 10000 });
+  expect(off, 'ปุ่มบันทึกไม่ถูกปิดระหว่างรอหลังบ้าน');
   expect(be.count('saveActivities') === 1, `ส่งบันทึก ${be.count('saveActivities')} ครั้ง (ต้อง 1)`);
   expect(be.state.activities.length === 1, `ในชีตมี ${be.state.activities.length} แถว (ต้อง 1)`);
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
-}, { delay: 1500 });
+}, { delay: { saveActivities: 1500 } });
 
 test('เน็ตหลุดตอนบันทึก (ลงชีตแล้ว) แล้วกดบันทึกอีกครั้ง → ไม่ลงซ้ำ และบอกผู้ใช้', async ({ page, be, errors }) => {
   await openWaterForm(page, 'ทดสอบ หน้าบ้าน');
-  await page.locator('#btnSaveAct').click();
-  // ครั้งแรก: หลังบ้านลงแล้ว แต่คำตอบไม่กลับ → แอปต้องแจ้งพัง และหน้าต่างยังเปิดให้กดใหม่
+  // ครั้งแรก: หลังบ้านลงแล้ว แต่คำตอบไม่กลับ → แอปต้องเด้งแจ้ง และหน้าต่างยังเปิดให้กดใหม่
+  const [dlg] = await Promise.all([page.waitForEvent('dialog', { timeout: 15000 }), page.locator('#btnSaveAct').click()]);
+  expect(dlg.message().includes('เชื่อมต่อไม่ได้'), `ข้อความที่แจ้ง: "${dlg.message()}" (ต้องบอกว่าเชื่อมต่อไม่ได้)`);
   await page.waitForFunction(() => !document.getElementById('btnSaveAct').disabled, null, { timeout: 15000 });
-  expect(errors.some((e) => e.includes('เชื่อมต่อไม่ได้')), `ไม่ได้แจ้งว่าเชื่อมต่อไม่ได้ (${errors.join(' | ') || 'ไม่มีข้อความ'})`);
   errors.length = 0;
   await expectVisible(page, '#actModal.show', 'หน้าต่างบันทึกปิดไปเอง ทั้งที่บันทึกไม่สำเร็จ');
+  // จดทุกข้อความในแถบแจ้ง (แถบซ่อนเองใน 3 วิ เครื่องช้าอาจมองไม่ทัน)
+  await page.evaluate(() => { window.__toasts = []; const t = document.getElementById('syncToast'); new MutationObserver(() => window.__toasts.push(t.innerText)).observe(t, { childList: true, characterData: true, subtree: true }); });
   await page.locator('#btnSaveAct').click(); // กดใหม่ด้วยข้อมูลเดิม
-  await page.getByText('งานนี้บันทึกไปแล้วเมื่อสักครู่ ไม่ลงซ้ำ').waitFor({ timeout: 10000 });
+  await page.waitForFunction(() => window.__toasts.some((s) => s.includes('งานนี้บันทึกไปแล้วเมื่อสักครู่ ไม่ลงซ้ำ')), null, { timeout: 10000 })
+    .catch(() => { throw new Error('ไม่ได้บอกผู้ใช้ว่า "งานนี้บันทึกไปแล้ว ไม่ลงซ้ำ"'); });
   expect(be.count('saveActivities') === 2, `ส่งบันทึก ${be.count('saveActivities')} ครั้ง (ต้อง 2)`);
   expect(be.state.activities.length === 1, `ในชีตมี ${be.state.activities.length} แถว (ต้อง 1 = ไม่ลงซ้ำ)`);
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
@@ -137,7 +150,8 @@ for (const c of cases) {
     console.log(`✅ ${c.name} (${((Date.now() - s) / 1000).toFixed(1)} วิ)`);
   } catch (e) {
     failed++;
-    const why = String(e.message).split('\n')[0].replace(/^locator\.(\w+): Timeout \d+ms exceeded\.?/, 'หาปุ่ม/หน้าที่ต้องกดไม่เจอ ($1)');
+    const m0 = String(e.message).replace(/\x1b\[[0-9;]*m/g, ''), target = (/waiting for (.+)/.exec(m0) || [])[1];
+    const why = m0.split('\n')[0].replace(/^locator\.(\w+): Timeout \d+ms exceeded\.?/, 'หาปุ่ม/หน้าที่ต้องกดไม่เจอ ($1)') + (target ? ` → ${target}` : '');
     const pageErr = app && app.errors.length ? ` · ในแอป: ${app.errors.join(' | ').slice(0, 300)}` : '';
     console.log(`::error::❌ ${c.name} → ${why}${pageErr}`);
     if (app) { mkdirSync(SHOTS, { recursive: true }); await app.page.screenshot({ path: join(SHOTS, `fail-${failed}.png`) }).catch(() => {}); }

@@ -9,6 +9,10 @@ on:
   workflow_dispatch:
   workflow_call:
 
+# อ่าน repo อย่างเดียว (ไม่รับสิทธิ์ pages/id-token จาก static.yml)
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -29,10 +33,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: แคช Chromium
+        id: pwcache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-1.65.1-${{ runner.os }}
       - name: ติดตั้ง Playwright + Chromium
         run: |
           npm i --no-save --no-package-lock playwright@1.65.1
-          npx playwright install --with-deps chromium
+          if [ "${{ steps.pwcache.outputs.cache-hit }}" = "true" ]; then npx playwright install-deps chromium; else npx playwright install --with-deps chromium; fi
       - name: ชุดทดสอบกดจริง (iPhone จำลอง + หลังบ้านจำลอง)
         run: node tests/e2e.mjs
       - name: เก็บภาพหน้าจอตอนเคสพัง

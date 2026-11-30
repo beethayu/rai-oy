@@ -1364,7 +1364,9 @@ function partsFromBill_(ss, billId, items, date, shop, pay) {
 function setBillPay(billId, paid) {
   return withLock_(() => {
     const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('Expenses'), c = headCol_(sh, 'pay'), d = sh.getDataRange().getDisplayValues();
-    for (let i = 1; i < d.length; i++) if (d[i][2] === billId) sh.getRange(i + 1, c).setNumberFormat('@').setValue(paid ? 'จ่ายแล้ว ' + getTodayStr() : 'ค้างจ่าย');
+    let found = false;
+    for (let i = 1; i < d.length; i++) if (d[i][2] === billId) { found = true; sh.getRange(i + 1, c).setNumberFormat('@').setValue(paid ? 'จ่ายแล้ว ' + getTodayStr() : 'ค้างจ่าย'); }
+    if (!found) throw new Error('ไม่พบบิล (อาจถูกลบจากอีกเครื่อง) — ดึงข้อมูลใหม่แล้วลองอีกครั้ง'); // รีวิวก้อน 3
     return readAll_(ss);
   });
 }
@@ -1372,7 +1374,12 @@ function setBillPay(billId, paid) {
 function saveBill(b) {
   return withLock_(() => {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
+    // กันบันทึกซ้ำ (รีวิวก้อน 3 · แบบเดียวกับ saveActivities): เน็ตหลุดตอนรอผลแต่ฝั่งนี้ลงแล้ว → กดใหม่ด้วยบิลเดิมเป๊ะภายใน 10 นาที = ไม่ลงซ้ำ ไม่รับเข้าสต็อกซ้ำ
+    const dk = 'sb_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(b), Utilities.Charset.UTF_8));
+    const cache = CacheService.getScriptCache();
+    if (cache.get(dk)) { const dup = readAll_(ss); dup.saDup = true; return dup; }
     writeBill_(ss, 'B' + Date.now(), b, getTodayStr(), '🧾 ซื้ออะไหล่');
+    try { cache.put(dk, '1', 600); } catch (e) {}
     return readAll_(ss);
   });
 }
@@ -1393,11 +1400,16 @@ function updateBill(billId, b) {
     const created = d[rows[0]][14] || getTodayStr(), photo = d[rows[0]][12];
     const al = ss.getSheetByName(SH.ALOG), ad = al.getDataRange().getDisplayValues();
     let label = '🧾 ซื้ออะไหล่';
+    // อะไหล่ที่บิลนี้ติ๊กซื้อไว้ (หน้าแก้บิลไม่รู้ part_id) → จำไว้ แก้บิลเสร็จติ๊กกลับ ไม่ดีดเป็น "รอซื้อ" (รีวิวก้อน 3)
+    const tag = '· บิล ' + billId + ' ', bought = [];
+    for (let i = 1; i < ad.length; i++) if (ad[i][4] === '🛒 อะไหล่' && String(ad[i][6]).indexOf(tag) > 0) bought.push(String(ad[i][0]));
     for (let i = ad.length - 1; i >= 1; i--) if (String(ad[i][0]).indexOf(billId + '_A') === 0) { label = ad[i][4] || label; al.deleteRow(i + 1); }
     unstockBill_(ss, billId);
     unpartsBill_(ss, billId);
     for (let k = rows.length - 1; k >= 0; k--) sh.deleteRow(rows[k] + 1);
-    writeBill_(ss, billId, Object.assign({}, b, { photo_id: photo }), created, label);
+    const nb = Object.assign({}, b, { photo_id: photo });
+    writeBill_(ss, billId, nb, created, label);
+    if (bought.length) try { partsFromBill_(ss, billId, bought.map(id => ({ part_id: id })), nb.date || getTodayStr(), String(nb.shop || '').trim() || '-'); } catch (e) {}
     return readAll_(ss);
   });
 }
@@ -1458,7 +1470,8 @@ function billAliases_(ss) {
   return sh ? readSheet_(ss, 'BillAlias').filter(a => a.key && a.stock_item) : [];
 }
 function learnBillAlias_(ss, items) {
-  const learn = (items || []).filter(it => it && it.item && it.stock_item && (Number(it.stock_qty) || 0) > 0 && billKey_(it.item) !== billKey_(it.stock_item));
+  // ต้องมีจำนวนในบิล (qty > 0) ไม่งั้นหารด้วย 1 แล้วจำผิด เช่น ลืมใส่ 5 ขวด → จำว่า 1 ขวด = 2,500 (รีวิวก้อน 3)
+  const learn = (items || []).filter(it => it && it.item && it.stock_item && (Number(it.stock_qty) || 0) > 0 && (Number(it.qty) || 0) > 0 && billKey_(it.item) !== billKey_(it.stock_item));
   if (!learn.length) return;
   const sh = getOrCreate_(ss, 'BillAlias', ALIAS_H_);
   const d = sh.getDataRange().getDisplayValues(), at = {};
@@ -1478,8 +1491,12 @@ function deleteBill(billId) {
     const sh = ss.getSheetByName('Expenses');
     if (!sh || !billId) throw new Error('ไม่พบบิล');
     const d = sh.getDataRange().getDisplayValues();
-    let photo = '';
-    for (let i = d.length - 1; i >= 1; i--) if (d[i][2] === billId) { photo = photo || d[i][12]; sh.deleteRow(i + 1); }
+    let photo = '', found = false;
+    for (let i = d.length - 1; i >= 1; i--) if (d[i][2] === billId) { found = true; photo = photo || d[i][12]; sh.deleteRow(i + 1); }
+    if (!found) throw new Error('ไม่พบบิล (อาจถูกลบไปแล้ว) — ดึงข้อมูลใหม่แล้วลองอีกครั้ง');
+    // รูปที่บิลอื่นยังใช้อยู่ (เช่น เคยบันทึกเบิ้ลแล้วลบใบซ้ำ) ห้ามทิ้ง (รีวิวก้อน 3)
+    const still = d.filter((r, i) => i > 0 && r[2] !== billId).map(r => String(r[12] || '')).join(',').split(',').map(x => x.trim());
+    photo = String(photo || '').split(',').map(x => x.trim()).filter(x => x && still.indexOf(x) === -1).join(',');
     unstockBill_(ss, billId);
     unpartsBill_(ss, billId);
     const al = ss.getSheetByName(SH.ALOG), ad = al.getDataRange().getDisplayValues();
@@ -1521,6 +1538,12 @@ function mergeBills(targetId, sourceId) {
     sRows.forEach((r, k) => {
       txt(r, 0, targetId + '_' + (nx++)); txt(r, 1, date); txt(r, 2, targetId); txt(r, 3, shop); txt(r, 12, photos);
     });
+    // สถานะจ่ายทั้งบิลต้องเท่ากัน (หน้าเว็บอ่านจากแถวแรก) · ใบใดค้างจ่าย = บิลรวมค้างจ่าย ไม่ให้หนี้หายเงียบ (รีวิวก้อน 3)
+    const pc = headCol_(sh, 'pay') - 1, owe = [tRows[0], sRows[0]].some(r => d[r][pc] === 'ค้างจ่าย');
+    const pay = owe ? 'ค้างจ่าย' : d[tRows[0]][pc];
+    tRows.concat(sRows).forEach(r => txt(r, pc, pay));
+    const note = [t0[13], d[sRows[0]][13]].map(x => String(x || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i).join(' · ');
+    tRows.concat(sRows).forEach(r => txt(r, 13, note));
     const sl = ss.getSheetByName(SH.SLOG), sd = sl.getDataRange().getDisplayValues();
     for (let i = 1; i < sd.length; i++) if (sd[i][5] === sourceId) {
       sl.getRange(i + 1, 2).setNumberFormat('@').setValue(date); sl.getRange(i + 1, 6).setNumberFormat('@').setValue(targetId);

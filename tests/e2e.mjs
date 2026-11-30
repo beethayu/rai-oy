@@ -205,6 +205,57 @@ test('แก้งานฉีดยาในปฏิทิน 3 → 5 ถั�
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
 }, { setup: withSprayJob });
 
+// ===== บิล (รีวิวก้อน 3): ถ่ายรูปบิล → AI อ่าน (จำลอง) → ตรวจ → บันทึก =====
+const PNG_1PX = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+const billRead = (items, extra = {}) => (s) => { s._billRead = { date: s.today, shop: 'ร้านทดสอบยา', items, ...extra }; };
+async function openBillFromPhoto(page) {
+  await tap(page.locator('.tab-btn[data-tab="stock"]'));
+  await tap(page.getByText('ค่าใช้จ่าย / บิล'));
+  await page.locator('#billFile').setInputFiles({ name: 'bill.png', mimeType: 'image/png', buffer: PNG_1PX });
+  await page.locator('#billModal.show').waitFor({ timeout: 10000 });
+}
+const billsOf = (be, shop) => [...new Set(be.state.expenses.filter((e) => e.shop === shop).map((e) => e.bill_id))];
+
+test('บิลยาค้างร้าน → เน็ตหลุดตอนบันทึก กดซ้ำ → บิลเดียว สต็อกเข้าครั้งเดียว · ขึ้นในค้างจ่ายร้าน', async ({ page, be, errors }) => {
+  await openBillFromPhoto(page);
+  await tap(page.locator('#billModal .bl-pay button', { hasText: 'ค้าง' }));
+  const [dlg] = await Promise.all([page.waitForEvent('dialog', { timeout: 15000 }), tap(page.locator('#btnBill'))]);
+  expect(dlg.message().includes('เชื่อมต่อไม่ได้'), `ข้อความที่แจ้ง: "${dlg.message()}"`);
+  await page.waitForFunction(() => !document.getElementById('btnBill').disabled, null, { timeout: 15000 });
+  errors.length = 0;
+  await tap(page.locator('#btnBill'));
+  await page.locator('#billModal').waitFor({ state: 'hidden', timeout: 10000 });
+  expect(be.count('saveBill') === 2, `ส่งบันทึกบิล ${be.count('saveBill')} ครั้ง (ต้อง 2)`);
+  const bills = billsOf(be, 'ร้านทดสอบยา');
+  expect(bills.length === 1, `มีบิล ${bills.length} ใบ (ต้อง 1 = ไม่ลงซ้ำ)`);
+  expect(stockOf(be, 'Becano') === 1200, `สต็อก Becano ${stockOf(be, 'Becano')} (ต้อง 1,200 = รับเข้า 200 ครั้งเดียว)`);
+  expect(be.state.expenses.find((e) => e.bill_id === bills[0]).pay === 'ค้างจ่าย', 'บิลไม่ได้เป็นค้างจ่าย');
+  await page.locator('text=ค้างจ่ายร้าน').first().waitFor();
+  expect(await page.locator('.vh-cd.warn', { hasText: 'ร้านทดสอบยา' }).count() === 1, 'บิลค้างจ่ายไม่ขึ้นในการ์ด "ค้างจ่ายร้าน"');
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, { dropFirst: 'saveBill', setup: billRead([{ item: 'บีคาโน 100ml', category: 'ยา', qty: 2, unit: 'ขวด', amount: 340, stock_item: 'Becano', stock_qty: 200, asset: '' }]) });
+
+test('บิล: แก้จำนวนขวด 2 → 3 → จำนวนรับเข้าสต็อกปรับเป็น 300 ml ตาม (ไม่ค้างยอดเก่า)', async ({ page, be, errors }) => {
+  await openBillFromPhoto(page);
+  const qty = page.locator('#billModal .bl-g input[type=number]').first();
+  await qty.fill('3');
+  expect((await page.locator('#billModal input[aria-label="จำนวนที่รับเข้าสต็อก"]').first().inputValue()) === '300', `ช่องรับเข้าสต็อก ${await page.locator('#billModal input[aria-label="จำนวนที่รับเข้าสต็อก"]').first().inputValue()} (ต้อง 300)`);
+  await tap(page.locator('#btnBill'));
+  await page.locator('#billModal').waitFor({ state: 'hidden', timeout: 10000 });
+  expect(stockOf(be, 'Becano') === 1300, `สต็อก Becano ${stockOf(be, 'Becano')} (ต้อง 1,300)`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, { setup: billRead([{ item: 'บีคาโน 100ml', category: 'ยา', qty: 2, unit: 'ขวด', amount: 340, stock_item: 'Becano', stock_qty: 200, asset: '' }]) });
+
+test('บิล: ของที่ชื่อมีคำว่า "ส่วนลด" กลางชื่อ → ยังเป็นยอดบวก ไม่กลายเป็นส่วนลด', async ({ page, be, errors }) => {
+  await openBillFromPhoto(page);
+  expect(await page.locator('#billModal .bill-row', { hasText: 'ส่วนลด' }).filter({ has: page.locator('text=−') }).count() === 0, 'แถวนี้ถูกแสดงเป็นช่องส่วนลด');
+  await tap(page.locator('#btnBill'));
+  await page.locator('#billModal').waitFor({ state: 'hidden', timeout: 10000 });
+  const row = be.state.expenses.find((e) => e.shop === 'ร้านทดสอบยา');
+  expect(row && row.amount === '500', `ยอดที่บันทึก ${row && row.amount} (ต้อง 500 บวก)`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, { setup: billRead([{ item: 'ปุ๋ย 15-15-15 (ราคาส่วนลด)', category: 'ปุ๋ย', qty: 1, unit: 'กระสอบ', amount: 500, stock_item: '', stock_qty: 0, asset: '' }]) });
+
 // ===== จดงานหลายวัน (โทรถามงานแล้วลงย้อนหลัง): บันทึกแยกวันละ 1 รายการ =====
 const isoDaysAgo = (n) => { const d = new Date(Date.now() + 7 * 3600e3 - n * 86400e3); return d.toISOString().slice(0, 10); }; // วันตามเวลาไทย
 const beOfIso = (iso) => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${+y + 543}`; };

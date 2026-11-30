@@ -8168,6 +8168,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const it = invItem($('st_name').value), mode = $('st_mode').value;
       const raw = $('st_qty').value;
       if (raw === '' || (mode === 'in' && num(raw) <= 0)) return alert('กรุณาใส่จำนวนครับ');
+      if (mode === 'set' && num(raw) < 0) return alert('ยอดที่นับได้ติดลบไม่ได้ (ของหมด = 0)'); // รีวิวก้อน 8
       if (!checkDate($('st_dt').value)) return;
       const qty = $('st_unit').value === 'pack' ? num(raw) * (num(it.pack_size) || 1) : num(raw);
       call('receiveStock', [{ name: it.name, mode, qty: r3(qty), date: isoToBE($('st_dt').value), note: $('st_note').value.trim() }],
@@ -8192,7 +8193,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       if (!name || !unit) return alert('กรุณาใส่ชื่อและหน่วยครับ');
       const pack = num($('it_pack').value) || 1;
       const oldIt = (gData.inventory || []).find(i => i.item_id === $('it_id').value);
-      if (oldIt && oldIt.name !== name && !confirm(`เปลี่ยนชื่อจาก "${oldIt.name}" เป็น "${name}"?\nประวัติเก่าจะยังใช้ชื่อเดิม และถ้าชื่อนี้อยู่ในสูตรลัด ต้องแก้ในหน้าตั้งค่าด้วย`)) return;
+      if (oldIt && oldIt.name !== name && !confirm(`เปลี่ยนชื่อจาก "${oldIt.name}" เป็น "${name}"?\nประวัติสต็อก บิล และชื่อที่จำจากบิล จะเปลี่ยนเป็นชื่อใหม่ให้ด้วย และถ้าชื่อนี้อยู่ในสูตรลัด ต้องแก้ในหน้าตั้งค่าด้วย`)) return;
       call('saveStockItem', [{
         item_id: $('it_id').value, category: $('it_cat').value, name, note: $('it_note').value.trim(), unit,
         pack_size: pack, pack_name: $('it_packname').value.trim() || unit,
@@ -8253,7 +8254,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const miss = sel.filter(n => { const it = invItem(n); return !it || !(num(it.per_tank) > 0); });
       const rows = sel.filter(n => !miss.includes(n)).map(n => { const it = invItem(n), pt = num(it.per_tank), q = r3(pt * t), after = num(it.stock) - q;
         return `<div class="cf-sum-r"><span>${esc(n)}</span><b>${t ? `${baht(r1(q))} ${esc(it.unit)}` : '–'}</b><small${t && after < 0 ? ' class="bad"' : ''}>${baht(pt)} ${esc(it.unit)} × ${t || '?'} ถัง${t ? (after < 0 ? ` · มี ${fmtQty(it, num(it.stock))} ขาดอีก ${fmtQty(it, -after)}` : ` · เหลือ ${fmtQty(it, after)}`) : ''}</small></div>`; }).join('');
-      $('chem_preview').innerHTML = `<div class="cf-sum"><div class="cf-sum-h">${t ? 'ต้องใช้ยาทั้งหมด · ตัดสต็อกเมื่อบันทึก' : 'ใส่จำนวนถังเพื่อคิดยา'}</div>${t ? `<div class="cf-sum-t">${t} ถัง = น้ำ ${baht(t * 200)} ลิตร</div>` : ''}${rows}
+      $('chem_preview').innerHTML = `<div class="cf-sum"><div class="cf-sum-h">${t ? 'ต้องใช้ยาทั้งหมด · ตัดสต็อกเมื่อบันทึก' : 'ใส่จำนวนถังเพื่อคิดยา'}</div>${t ? `<div class="cf-sum-t">${t} ถัง = น้ำ ${baht(t * ((chemLib && num(chemLib.tankL)) || 200))} ลิตร</div>` : ''}${rows}
         ${miss.length ? `<div class="cf-warn">ยังไม่รู้อัตราต่อถังของ ${miss.map(esc).join(', ')} — ไม่ตัดสต็อกตัวนี้ (ใส่ได้ที่แท็บสต็อก → แตะยา → แก้ไข)</div>` : ''}</div>`;
     }
 
@@ -8302,15 +8303,15 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const assetMap = {};
       (gData.assets || []).forEach(a => assetMap[a.name] = a.status);
 
-      $('act_eq').innerHTML = tractors.map(t => `<option value="${t}">${eqS(t)} ${assetMap[t] && assetMap[t] !== 'พร้อมใช้' ? '(⚠️ ' + assetMap[t] + ')' : ''}</option>`).join('');
+      $('act_eq').innerHTML = tractors.map(t => `<option value="${esc(t)}">${esc(eqS(t))} ${assetMap[t] && assetMap[t] !== 'พร้อมใช้' ? '(⚠️ ' + esc(assetMap[t]) + ')' : ''}</option>`).join('');
       $('pump_chks').innerHTML = pumps.map((pm, i) => {
         let st = assetMap[pm] || 'พร้อมใช้';
-        return `<div class="form-check form-check-inline"><input class="form-check-input pm-chk" type="checkbox" value="${pm}" id="pm_${i}"><label class="form-check-label" for="pm_${i}">${pm} ${st === 'พร้อมใช้' ? '<span class="text-success">(ว่าง)</span>' : `<span class="text-danger fw-bold">(${st})</span>`}</label></div>`;
+        return `<div class="form-check form-check-inline"><input class="form-check-input pm-chk" type="checkbox" value="${esc(pm)}" id="pm_${i}"><label class="form-check-label" for="pm_${i}">${esc(pm)} ${st === 'พร้อมใช้' ? '<span class="text-success">(ว่าง)</span>' : `<span class="text-danger fw-bold">(${st})</span>`}</label></div>`;
       }).join('');
-      $('worker_chks').innerHTML = `<div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="wk_all" onchange="document.querySelectorAll('.w-chk').forEach(c => { if (c.value !== 'ตัวเอง/แฟน') c.checked = this.checked; })"><label class="form-check-label" for="wk_all">ทั้งหมด</label></div>` + ['ตัวเอง/แฟน', ...workers].map((w, i) => `<div class="form-check form-check-inline"><input class="form-check-input w-chk" type="checkbox" value="${w}" id="wk_${i}"><label class="form-check-label" for="wk_${i}">${w}</label></div>`).join('');
+      $('worker_chks').innerHTML = `<div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="wk_all" onchange="document.querySelectorAll('.w-chk').forEach(c => { if (c.value !== 'ตัวเอง/แฟน') c.checked = this.checked; })"><label class="form-check-label" for="wk_all">ทั้งหมด</label></div>` + ['ตัวเอง/แฟน', ...workers].map((w, i) => `<div class="form-check form-check-inline"><input class="form-check-input w-chk" type="checkbox" value="${esc(w)}" id="wk_${i}"><label class="form-check-label" for="wk_${i}">${esc(w)}</label></div>`).join('');
       $('truck_chks').innerHTML = trucks.map((tr, i) => {
         let st = assetMap[tr] || 'พร้อมใช้';
-        return `<div class="form-check form-check-inline"><input class="form-check-input tr-chk" type="checkbox" value="${tr}" id="tr_${i}"><label class="form-check-label" for="tr_${i}">${eqS(tr)} ${st === 'พร้อมใช้' ? '' : `<span class="text-danger">(${st})</span>`}</label></div>`;
+        return `<div class="form-check form-check-inline"><input class="form-check-input tr-chk" type="checkbox" value="${esc(tr)}" id="tr_${i}"><label class="form-check-label" for="tr_${i}">${esc(eqS(tr))} ${st === 'พร้อมใช้' ? '' : `<span class="text-danger">(${st})</span>`}</label></div>`;
       }).join('');
 
       // ยา: ดึงจากชีต Inventory
@@ -8319,8 +8320,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       // ปุ๋ย: ดึงจากชีต Inventory
       const ferts = (gData.inventory || []).filter(i => i.category === 'Fertilizer');
       $('fert_rows').innerHTML = ferts.map(f => `<div class="d-flex align-items-center gap-2 mb-1">
-          <span class="flex-fill small">${f.name} <span class="${num(f.stock) <= 0 ? 'text-danger' : 'text-muted'}">(มี ${r1(num(f.stock))})</span></span>
-          <input type="number" inputmode="decimal" min="0" step="any" class="form-control form-control-sm f-qty" data-name="${f.name}" style="width:80px;" oninput="fertSum()" placeholder="0">
+          <span class="flex-fill small">${esc(f.name)} <span class="${num(f.stock) <= 0 ? 'text-danger' : 'text-muted'}">(มี ${r1(num(f.stock))})</span></span>
+          <input type="number" inputmode="decimal" min="0" step="any" class="form-control form-control-sm f-qty" data-name="${esc(f.name)}" style="width:80px;" oninput="fertSum()" placeholder="0">
         </div>`).join('') || '<div class="small text-muted">ยังไม่มีรายการปุ๋ย (เพิ่มได้ในแท็บ 📦 สต็อก)</div>';
 
       const chip = (cat, v) => `<span class="opt-chip">${esc(v)}<button type="button" aria-label="ลบ" onclick="modOpt('${cat}','remove','','${qa(v)}')">✕</button></span>`;
@@ -8495,7 +8496,10 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         hireRender();
       }
     }
-    function hireUnit(u) { hireU = u; hireRate(); hireRender(); }
+    function hireUnit(u) { // รีวิวก้อน 8: จำนวน/ราคาของหน่วยเก่าห้ามค้างข้ามหน่วย (เคย ไร่ 12 → เหมา 12 บาท) · หน่วยใหม่ = โหลดราคาครั้งล่าสุดของหน่วยนั้น
+      if (u !== hireU) { document.querySelectorAll('.h-q').forEach(i => { i.value = ''; }); $('hire_rate').value = ''; }
+      hireU = u; hireRate(); hireRender();
+    }
     function hireRate() { // ผู้รับจ้าง + หน่วยเดิม → ราคาครั้งล่าสุด (ถ้ายังไม่ได้ใส่)
       const by = $('hire_by').value.trim(); if (!by || $('hire_rate').value) return;
       const x = (gData.activities || []).map(hireOf).find(x => x && x.by === by && x.u === hireU && x.r);
@@ -8509,7 +8513,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       $('hire_rate_row').style.display = lump ? 'none' : 'flex';
       $('hire_rate_lbl').innerText = `ราคา / ${hireU}`;
       $('hire_rows').innerHTML = ids.map(id => {
-        const p = (gData.plots || []).find(x => x.plot_id === id) || { plot_name: id }, v = old[id] != null ? old[id] : hireU === 'ไร่' && num(p.area_rai) ? num(p.area_rai) : '';
+        const p = (gData.plots || []).find(x => x.plot_id === id) || { plot_name: id }, v = old[id] != null && old[id] !== '' ? old[id] : hireU === 'ไร่' && num(p.area_rai) ? num(p.area_rai) : '';
         return `<div class="hire-r"><span class="hn">${esc(p.plot_name)}<small>${p.area_rai ? esc(p.area_rai) + ' ไร่ · ' : ''}${lump ? 'ค่าเหมา (บาท)' : 'จำนวน ' + hireU}</small></span>
           <input type="number" inputmode="decimal" class="h-q" data-id="${esc(id)}" value="${esc(v)}" placeholder="${lump ? 'บาท' : hireU}" oninput="hireCalc()">${lump ? '' : '<b class="h-a"></b>'}</div>`;
       }).join('');
@@ -8601,6 +8605,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           if (qty === '-' && pids.length === 1 && hire.u !== 'เหมา' && hire.q[0]) qty = `${hire.q[0]} ${hire.u}`;
         }
         if (hire.u !== 'เหมา' && !hire.r && !confirm('ยังไม่ได้ใส่ราคาต่อหน่วย บันทึกไปก่อนแล้วค่อยแก้?')) return;
+        if (hire.u === 'เหมา' && !hire.q.some(Boolean) && !confirm('ยังไม่ได้ใส่ค่าเหมา บันทึกไปก่อนแล้วค่อยแก้?')) return; // รีวิวก้อน 8
       }
       if ($('mode_plan').checked) { let wp = []; document.querySelectorAll('.w-chk:checked').forEach(c => wp.push(c.value)); return actPlanSave(g, det, qty, wp); }
       if (!checkDate($('act_dt').value)) return;

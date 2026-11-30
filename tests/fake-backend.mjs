@@ -145,6 +145,21 @@ export function createBackend(setup) {
       rows.forEach((e) => { e.pay = paid ? 'จ่ายแล้ว ' + beDate() : 'ค้างจ่าย'; });
       return state;
     },
+    // ===== สต็อก (gas/Code.gs receiveStock): in = บวก (กันซ้ำ 10 นาที) · set = นับยอดจริง =====
+    receiveStock: ([p]) => {
+      const it = state.inventory.find((x) => x.name === p.name);
+      if (!it) throw new Error('ไม่พบรายการ ' + p.name);
+      const q = Number(p.qty);
+      if (p.qty === '' || p.qty == null || !isFinite(q)) throw new Error('ระบุจำนวนไม่ถูกต้อง');
+      if (p.mode === 'set' ? q < 0 : q <= 0) throw new Error(p.mode === 'set' ? 'ยอดที่นับได้ติดลบไม่ได้' : 'จำนวนรับเข้าต้องมากกว่า 0');
+      const key = 'rs:' + JSON.stringify(p);
+      if (p.mode !== 'set' && seen.has(key) && Date.now() - seen.get(key) < 600000) return { ...state, saDup: true };
+      const cur = Number(it.stock) || 0, nv = r3(p.mode === 'set' ? q : cur + q);
+      it.stock = String(nv);
+      state.stockLogs.unshift({ log_id: `S${seq++}`, timestamp: p.date || beDate(), item_name: p.name, change_qty: String(r3(nv - cur)), unit: it.unit, ref_log_id: p.mode === 'set' ? '⚖️ ปรับยอด' : '📥 รับเข้า', plot_id: '-', note: p.note || '' });
+      if (p.mode !== 'set') seen.set(key, Date.now());
+      return state;
+    },
     saveStockItem: ([it]) => {
       state.inventory.push({ item_id: 'NEW' + seq++, category: it.category, name: it.name, note: it.note || '', unit: it.unit, pack_size: String(it.pack_size), pack_name: it.pack_name, per_tank: '', stock: '0', reorder_point: '0', updated_at: beDate() });
       return state;

@@ -665,10 +665,14 @@ function editActivities(logIds, f) {
     const d = sh.getDataRange().getDisplayValues(), h = d[0], c = n => h.indexOf(n), plots = [];
     const num = v => { const m = /\d+(?:\.\d+)?/.exec(String(v || '').replace(/,/g, '')); return m ? Number(m[0]) : 0; };
     if (f.quantity !== undefined && f.quantity !== null) {
-      const r0 = d.find((r, i) => i > 0 && ids.has(r[0]));
-      const q0 = r0 ? num(r0[c('quantity')]) : 0, q1 = num(f.quantity);
+      const q1 = num(f.quantity);
       // รีวิวก้อน 13: งานหลายแปลงตัดยาก้อนเดียวที่ _0 → แตกให้แต่ละแปลงก่อน (เดิมแก้แปลง 2+ สต็อกไม่ขยับ · แก้เฉพาะ _0 = คูณยาทั้งชุด)
-      if (q0 > 0 && q1 > 0 && q0 !== q1) { splitUsage_(ss, [...ids]); scaleUsage_(ss, ids, q1 / q0); }
+      // รีวิวก้อน 5: คิดสัดส่วนทีละแถว (ปฏิทินรวมงานคนละชุดที่ถังไม่เท่ากันเป็นแถวเดียว เดิมใช้ถังของแถวแรกคูณทุกชุด) · แก้เป็น 0/ว่าง = คืนยาที่ตัดไว้
+      const chg = d.filter((r, i) => i > 0 && ids.has(r[0])).map(r => [String(r[0]), num(r[c('quantity')])]).filter(([, q0]) => q0 > 0 && q0 !== q1);
+      if (chg.length) {
+        splitUsage_(ss, chg.map(x => x[0]));
+        chg.forEach(([id, q0]) => { if (q1 > 0) scaleUsage_(ss, new Set([id]), q1 / q0); else reverseUsage_(ss, id); });
+      }
     }
     for (let i = 1; i < d.length; i++) {
       if (!ids.has(d[i][0])) continue;

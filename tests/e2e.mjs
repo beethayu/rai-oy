@@ -315,6 +315,59 @@ test('บิล: ของที่ชื่อมีคำว่า "ส่ว�
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
 }, { setup: billRead([{ item: 'ปุ๋ย 15-15-15 (ราคาส่วนลด)', category: 'ปุ๋ย', qty: 1, unit: 'กระสอบ', amount: 500, stock_item: '', stock_qty: 0, asset: '' }]) });
 
+// ===== ปฏิทิน (รีวิวก้อน 5) =====
+const openCalCard = async (page, ids) => { await tap(page.locator('.tab-btn[data-tab="urgent"]')); await tap(page.locator('.rc-j' + ids.split(',').map((x) => `[data-ids*="${x}"]`).join(''))); await page.locator('#ce_q').waitFor(); };
+const spray = (id, pid, tanks, s, date) => {
+  s.activities.unshift({ log_id: id, timestamp: date || s.today, plot_id: pid, activity_group: 'ฉีดยา', activity_detail: 'Becano', equipment: '-', quantity: `${tanks} ถัง`, operator: 'สมชาย', remark: '[✅เสร็จสิ้น] ' });
+  s.stockLogs.unshift({ log_id: 'S' + id, timestamp: date || s.today, item_name: 'Becano', change_qty: String(-20 * tanks), unit: 'ml', ref_log_id: id, plot_id: pid, note: 'ฉีดยา' });
+  const it = s.inventory.find((i) => i.name === 'Becano'); it.stock = String(Number(it.stock) - 20 * tanks);
+};
+
+test('ปฏิทิน: งาน 2 ชุดถังไม่เท่ากัน (2 + 4) รวมแถวเดียว → ช่องจำนวนแก้ไม่ได้ ยาไม่ถูกคูณมั่ว', async ({ page, be, errors }) => {
+  await openCalCard(page, 'L1_0,L2_0');
+  expect(await page.locator('#ce_q').isDisabled(), 'ช่องจำนวนแก้ได้ ทั้งที่รวม 2 ชุดถังไม่เท่ากัน (แก้แล้วยาถูกคูณผิดชุด)');
+  await page.locator('#ce_rm').fill('ทดสอบ');
+  await tap(page.locator('.cal-ed .cal-mvb .go'));
+  await page.locator('#ce_q').waitFor({ state: 'detached' });
+  const f = be.calls.find((c) => c.fn === 'editActivities').args[1];
+  expect(f.quantity === undefined, `ส่งจำนวน "${f.quantity}" ไปแก้ทั้งที่ช่องปิดอยู่`);
+  expect(stockOf(be, 'Becano') === 880, `สต็อก ${stockOf(be, 'Becano')} (ต้อง 880 = ไม่ขยับ)`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, { setup: (s) => { spray('L1_0', 'P01', 2, s); spray('L2_0', 'P02', 4, s); } });
+
+test('ปฏิทิน: ล้างจำนวนถังงานฉีดยา → ถามก่อน → คืนยาที่ตัดไว้ทั้งหมด', async ({ page, be, errors, confirms }) => {
+  await openCalCard(page, 'L1_0');
+  await page.locator('#ce_q').fill('');
+  await tap(page.locator('.cal-ed .cal-mvb .go'));
+  await page.locator('#ce_q').waitFor({ state: 'detached' });
+  expect(confirms.some((m) => m.includes('คืนยา')), `ไม่ได้ถามก่อนคืนยา (${JSON.stringify(confirms)})`);
+  expect(stockOf(be, 'Becano') === 1000, `สต็อก ${stockOf(be, 'Becano')} (ต้อง 1,000 = คืน 60)`);
+  expect(be.state.stockLogs.length === 0, `ประวัติสต็อกยังเหลือ ${be.state.stockLogs.length} แถว`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, { setup: (s) => spray('L1_0', 'P01', 3, s) });
+
+test('ปฏิทิน: แก้หมายเหตุ + ย้ายไปเมื่อวาน → แก้และย้ายครบ ประวัติสต็อกย้ายวันตาม', async ({ page, be, errors }) => {
+  await openCalCard(page, 'L1_0');
+  await page.locator('#ce_rm').fill('ล็อก 2');
+  await page.locator('#ce_dt').fill(isoDaysAgo(1));
+  await tap(page.locator('.cal-ed .cal-mvb .go'));
+  await page.locator('#ce_q').waitFor({ state: 'detached' });
+  const y = beOfIso(isoDaysAgo(1)), job = be.state.activities.find((a) => a.log_id === 'L1_0');
+  expect(be.count('editActivities') === 1 && be.count('moveActivities') === 1, `แก้ ${be.count('editActivities')} · ย้าย ${be.count('moveActivities')} (ต้อง 1 · 1)`);
+  expect(job.timestamp === y && job.remark.includes('ล็อก 2'), `งานในชีต วันที่ ${job.timestamp} หมายเหตุ "${job.remark}"`);
+  expect(be.state.stockLogs[0].timestamp === y, `ประวัติสต็อกยังเป็นวัน ${be.state.stockLogs[0].timestamp}`);
+  const inApp = await page.evaluate(() => gData.activities.find((a) => a.log_id === 'L1_0').timestamp);
+  expect(inApp === y, `แอปยังแสดงวันที่ ${inApp}`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, { setup: (s) => spray('L1_0', 'P01', 3, s) });
+
+test('ปฏิทิน: งานตัดอ้อย → ช่องวันที่แก้ไม่ได้ (เดิมแก้ได้แต่กดแล้วไม่ย้ายจริง)', async ({ page }) => {
+  await tap(page.locator('.tab-btn[data-tab="urgent"]'));
+  await tap(page.locator('.rc-j[onclick*="C1_0"]')); // งานตัดอ้อยลากย้ายวันไม่ได้ จึงไม่มี data-ids
+  await page.locator('#ce_dt').waitFor();
+  expect(await page.locator('#ce_dt').isDisabled(), 'งานตัดอ้อยยังแก้ช่องวันที่ได้');
+}, { setup: (s) => { s.activities.unshift({ log_id: 'C1_0', timestamp: s.today, plot_id: 'P02', activity_group: 'ตัดอ้อย', activity_detail: 'รถตัด - ไม่เผา', equipment: '-', quantity: '30 ตัน', operator: 'สมชาย', remark: '[✅เสร็จสิ้น] ' }); } });
+
 // ===== จดงานหลายวัน (โทรถามงานแล้วลงย้อนหลัง): บันทึกแยกวันละ 1 รายการ =====
 const isoDaysAgo = (n) => { const d = new Date(Date.now() + 7 * 3600e3 - n * 86400e3); return d.toISOString().slice(0, 10); }; // วันตามเวลาไทย
 const beOfIso = (iso) => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${+y + 543}`; };

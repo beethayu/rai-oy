@@ -261,8 +261,8 @@ function chatParse(text, ctx, images, reuse) {
   // ทดสอบความเร็ว (K0): ctx._model / ctx._level ใช้แทนค่าปกติ · หน้าเว็บไม่ส่งสองช่องนี้
   const t0 = Date.now();
   geminiForce_ = ctx._model || '';
-  const out = geminiCall_(parts, 'ตอบแชต', ctx._level || 'medium');
-  geminiForce_ = '';
+  let out;
+  try { out = geminiCall_(parts, 'ตอบแชต', ctx._level || 'medium'); } finally { geminiForce_ = ''; } // รีวิวก้อน 9: พังแล้วรุ่นที่บังคับไม่ค้าง
   let j;
   try { j = JSON.parse(out); } catch (e) {
     const m = out.match(/\{[\s\S]*\}/); try { j = m ? JSON.parse(m[0]) : null; } catch (e2) { j = null; } // JSON ขาด = ให้พิมพ์ใหม่ ไม่โยน error ดิบ

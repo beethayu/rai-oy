@@ -8665,6 +8665,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     const CHAT_STORE = 'raioy_chat';
     let logMode = lsGet('raioy_logmode') || 'chat', chatBusy = false;
     let chat = (() => { try { const c = JSON.parse(lsGet(CHAT_STORE) || 'null'); return c && Array.isArray(c.msgs) ? c : { msgs: [] }; } catch (e) { return { msgs: [] }; } })();
+    chat.msgs.forEach(m => { if (m.saving) m.saving = false; }); // รีวิวก้อน 9: เปิดแอปใหม่ = ไม่มีคำขอค้าง ปุ่มบันทึกต้องกดได้ (rid เดิมยังกันลงซ้ำ)
     // AI เคยจับ "ซ่อมลำโพง 2420 บาท" เป็น Kubota B2420 (16 พ.ย. 69): รถที่ AI เลือก ต้องมีชื่อ/ยี่ห้อ/ชนิดในข้อความ · ไม่มีเลย แต่มีแค่ตัวเลขรุ่นปนในข้อความ = ทิ้งรายการนั้น
     const AS_WORDS = { Tractor: /รถไถ|แทรกเตอร์|ไถ/, Truck: /รถ|สิบล้อ|หกล้อ|กระบะ|พ่วง|ดั๊ม|ดัมพ์/, Pump: /พญานาค|ปั๊ม|ปั้ม|เครื่องสูบ/, Car: /รถ/ };
     const AS_BRAND = { kubota: /คูโบ|kubota/i, 'new holland': /นิวฮอล|ฮอลแลนด์|new holland/i, 'john deere': /จอห์น|deere/i, yanmar: /ยันม่าร์|yanmar/i, isuzu: /อีซูซุ|isuzu/i, hino: /ฮีโน่|hino/i,
@@ -9149,6 +9150,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     // งานที่ลงวันข้างหน้า ("พรุ่งนี้ ฉีด ขวาใน") = แผน ไม่ใช่งานที่ทำแล้ว → เปลี่ยนเป็นนัด ชื่อแปลงเต็ม (25 พ.ย. 69 AI ลงเป็นงานฉีดวันพรุ่งนี้)
     function chFutAct(items) {
       const t0 = todayISO(), pn = id => ((gData.plots || []).find(p => p.plot_id === id) || {}).plot_name || id;
+      items.forEach(it => { if (it.type === 'activity' && it.date_to && it.date_to > t0 && !(it.date > t0)) { it.date_to = t0; if (!(it.unsure || []).includes('date_to')) (it.unsure = it.unsure || []).push('date_to'); } }); // รีวิวก้อน 9: ช่วงวันลามไปอนาคต = ลงถึงวันนี้ (ที่เหลือยังไม่เกิด)
       items.forEach((it, i) => { if (it.type !== 'activity' || !(it.date > t0) || it.group === 'ฝนตก') return;
         const what = (it.unsure || []).includes('chems') || !it.detail ? it.group : it.detail, q = chTanks(it.quantity) ? ' ' + it.quantity : '';
         items[i] = chatNorm({ type: 'reminder', text: `${what} ${(it.plots || []).map(pn).join(', ')}${q}${(it.workers || []).length ? ' (' + it.workers.join(', ') + ')' : ''}`.trim(), date: it.date, time: '', repeat: '', lead_days: 0 }) || it; });
@@ -9157,7 +9159,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     // ตอบชิป "… — ทำวันไหน? → X" แก้การ์ดเดิมในเครื่อง (26 พ.ย. 69: ส่งไป AI แล้วโดนตีเป็นคำถามดิน "รถ…ยัง")
     function chTodoAnswer(txt) {
       const m = /^(.+?) — ทำวันไหน\? → (.+)$/.exec(String(txt).trim()); if (!m) return false;
-      const ai = [...chat.msgs].reverse().find(x => x.ai && x.state === 'draft'); if (!ai) return false;
+      const ai = [...chat.msgs].reverse().find(x => x.ai && x.state === 'draft' && chLive(x)); if (!ai) return false; // รีวิวก้อน 9: ไม่ดึงการ์ดค้างของวันก่อน
       const it = (ai.items || []).find(x => x.type === 'reminder' && x.todo && String(x.text).startsWith(m[1].trim())); if (!it) return false;
       const t0 = todayISO(), d = { 'พรุ่งนี้': isoAdd(t0, 1), 'มะรืน': isoAdd(t0, 2), 'สัปดาห์หน้า': isoAdd(t0, 7) }[m[2].trim()];
       if (d) { it.date = d; delete it.todo; } // ยังไม่กำหนด = คงเป็นรอทำ
@@ -9200,8 +9202,11 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       let hit = (gData.plots || []).filter(p => p.plot_name && t.includes(p.plot_name));
       hit = hit.filter(p => !hit.some(q => q !== p && q.plot_name.includes(p.plot_name)));
       if (hit.length !== 1) return;
-      items.forEach(it => {
-        if (!Array.isArray(it.plots) || it.plots.length !== 1 || it.plots[0] === hit[0].plot_id) return;
+      // รีวิวก้อน 9: ไม่ทับงานเสร็จ/ยกเลิก (ชี้งานค้างที่มีอยู่จริง) · รายการแปลงเดียวที่ AI ชี้คนละแปลงกันเอง = ข้อความพูดหลายแปลง ไม่เดาทับ
+      const one = items.filter(it => Array.isArray(it.plots) && it.plots.length === 1 && it.type !== 'finish' && it.type !== 'cancel');
+      if (new Set(one.map(it => it.plots[0])).size > 1) return;
+      one.forEach(it => {
+        if (it.plots[0] === hit[0].plot_id) return;
         it.plots = [hit[0].plot_id]; if (!it.unsure.includes('plots')) it.unsure.push('plots');
       });
     }
@@ -9243,7 +9248,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     // 3) แก้ง่าย ๆ ทำในเครื่องเลย ไม่ส่ง AI (AI สร้างชุดใหม่ทั้งชุดแล้วพลาดจุดอื่น): "X ยังไม่ได้ฉีด/เอา X ออก" · "ใช้ไป 3 ลิตร" · "3 ถัง"
     function chLocalEdit(txt) {
       const last = chat.msgs.slice(0, -1).reverse().find(m => m.ai);
-      if (!last || last.state !== 'draft' || !(last.items || []).length) return false;
+      if (!last || last.state !== 'draft' || !chLive(last) || !(last.items || []).length) return false; // รีวิวก้อน 9: การ์ดของวันก่อน ไม่แก้ในเครื่อง
       const T = String(txt || '').trim(), pn = id => (gData.plots.find(p => p.plot_id === id) || {}).plot_name || id;
       const inDraft = [...new Set(last.items.flatMap(it => it.plots || []))];
       const done = (items, say) => { last.state = 'old'; chat.msgs.push({ ai: true, day: todayISO(), t: say + ' · ตรวจอีกรอบนะครับ', items, ask: (last.ask || []).filter(q => !(/ถัง/.test(q.q || '') && items.every(it => it.group !== 'ฉีดยา' || chTanks(it.quantity)))), state: 'draft', local: true }); return true; };
@@ -9446,7 +9451,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const said = chSaidPlots(text), pl = [...new Set([...(said.exact.length ? said.exact : said.fuzzy), ...items.flatMap(it => Array.isArray(it.plots) ? it.plots : [])])].filter(id => chPlot(id));
       const date = chatDate || todayISO();
       if (vs.length === 1) return { kind: 'veh', name: vs[0].name, where: 'ประวัติรถ ' + eqS(vs[0].name), text, photos, date };
-      if (pl.length && pl.length <= 6) return { kind: 'plot', plots: pl, where: 'บันทึกแปลง ' + pl.map(id => chPlot(id).plot_name).join(', '), text, photos, date };
+      if (pl.length && pl.length <= 6) return { kind: 'plot', plots: pl, where: 'บันทึกแปลง ' + pl.map(id => (chPlot(id) || {}).plot_name || id).join(', '), text, photos, date };
       return { kind: 'note', where: 'บันทึกทั่วไป (นอกไร่)' + (vs.length > 1 ? ' — พูดถึงรถหลายคัน' : ''), text, photos, date };
     }
     function chatPlainAsk(mi, on) { const m = chat.msgs[mi]; if (!m || chatBusy) return; m.plainAsk = on; chatRender(); }
@@ -9552,10 +9557,11 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const ops = chatOps(m.items);
       if (!ops.length) return alert('ยังไม่มีรายการที่บันทึกได้');
       chRemMatch(m.items).filter(id => id !== chatRemId && !m.items.some(it => it.type === 'rem_done' && it.id === id)).forEach(id => ops.push({ fn: 'remdone', id }));
+      const remId = chatRemId; if (remId && !ops.some(o => o.fn === 'remdone' && o.id === remId)) ops.push({ fn: 'remdone', id: remId }); // รีวิวก้อน 9: ปิดนัดในคำขอเดียวกัน
       m.rid = m.rid || 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); // รหัสครั้งนี้ — กดซ้ำตอนเน็ตหลุด เซิร์ฟเวอร์ไม่ลงซ้ำ
       chatBusy = true; m.saving = true; chatSave(); chatRender();
       const pkB = ops.filter(o => (o.fn === 'astatus' || o.fn === 'asset') && o.state === 'done').flatMap(o => remPick(o.asset));
-      callApi('chatApply', [ops, m.rid]).then(d => { pickAlert(pkB); m.state = 'saved'; m.savedAt = hhmm(Date.now()); m.savedDay = todayISO(); m.nOps = ops.length; chat.pics = null; if (chatDate) { chatDate = ''; chatPvRender(); } if (chatRemId) { const rid = chatRemId; chatRemId = ''; remDo('done', rid); } init(d); if (m.items.some(it => isEdgeSpray({ activity_group: it.group, activity_detail: it.detail || '', remark: it.remark || '' }))) { const R = edgeRound(); m.after = R ? (R.left.length ? `ฉีดรอบไร่ ${R.loc} · ${edgeLine(R)}` : `ฉีดรอบไร่ ${R.loc} · ครบทุกแปลงแล้ว${R.skipped.length ? ` (ข้าม ${R.skipped.map(p => edgeSub(p.plot_name, R.loc)).join(', ')})` : ''}`) : ''; chatSave(); chatRender(); } if (after) setTimeout(after, 250); })
+      callApi('chatApply', [ops, m.rid]).then(d => { pickAlert(pkB); m.state = 'saved'; m.savedAt = hhmm(Date.now()); m.savedDay = todayISO(); m.nOps = ops.length; chat.pics = null; if (chatDate) { chatDate = ''; chatPvRender(); } if (chatRemId === remId) chatRemId = ''; if (d && d.chatDup) { m.dupNote = 'ชุดนี้บันทึกไปแล้วตอนเน็ตหลุด — ค่าที่แก้หลังจากนั้นไม่ได้บันทึก ถ้าต้องแก้ แก้ในปฏิทิน'; planToast('ℹ️ ' + m.dupNote); } init(d); if (m.items.some(it => isEdgeSpray({ activity_group: it.group, activity_detail: it.detail || '', remark: it.remark || '' }))) { const R = edgeRound(); m.after = R ? (R.left.length ? `ฉีดรอบไร่ ${R.loc} · ${edgeLine(R)}` : `ฉีดรอบไร่ ${R.loc} · ครบทุกแปลงแล้ว${R.skipped.length ? ` (ข้าม ${R.skipped.map(p => edgeSub(p.plot_name, R.loc)).join(', ')})` : ''}`) : ''; chatSave(); chatRender(); } if (after) setTimeout(after, 250); })
         .catch(e => alert('❌ บันทึกไม่ได้: ' + e.message + '\nถ้าเน็ตหลุดระหว่างรอ อาจบันทึกไปแล้ว — กดบันทึกอีกครั้งได้เลย ระบบกันไม่ให้ลงซ้ำ'))
         .finally(() => { chatBusy = false; m.saving = false; chatSave(); chatRender(); });
     }
@@ -9653,14 +9659,14 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           + row('วันที่', dt(it.date)) + `<div class="ch-cn" style="margin-top:4px">ใช้ ${r1(fuelL())} ลิตร/ถัง → พอฉีด ≈ ${r1(it.qty / fuelL())} ถัง (ค่าประมาณ)</div>`;
       } else if (it.type === 'finish') {
         h = `<div class="ch-t">✅ งานเสร็จ</div>` + it.plots.map(pid => { const og = chOg(pid);
-          return og ? row(esc((chPlot(pid) || {}).plot_name || pid), `${og.activity_group} · ${og.activity_detail} (เริ่ม ${og.timestamp})`) : `<div class="ch-warn">${esc(chPlot(pid).plot_name)} ไม่มีงานที่กำลังทำ</div>`; }).join('')
+          return og ? row(esc((chPlot(pid) || {}).plot_name || pid), `${og.activity_group} · ${og.activity_detail} (เริ่ม ${og.timestamp})`) : `<div class="ch-warn">${esc((chPlot(pid) || {}).plot_name || pid)} ไม่มีงานที่กำลังทำ</div>`; }).join('')
           + row('วันที่เสร็จ', dt(it.date));
       } else if (it.type === 'cancel') {
         if (it.which === 'watch') h = `<div class="ch-t">🗑️ ยกเลิกฝากดู</div>` + it.plots.map(pid => { const ws = chCancelWatch(pid, it.reason);
-          return ws.length ? ws.map(w => row(esc((chPlot(pid) || {}).plot_name || pid), w.reason + (w.note ? ' · ' + w.note : ''))).join('') : `<div class="ch-warn">${esc(chPlot(pid).plot_name)} ไม่มีฝากดู${it.reason ? 'เรื่อง' + esc(it.reason) : ''}</div>`; }).join('');
+          return ws.length ? ws.map(w => row(esc((chPlot(pid) || {}).plot_name || pid), w.reason + (w.note ? ' · ' + w.note : ''))).join('') : `<div class="ch-warn">${esc((chPlot(pid) || {}).plot_name || pid)} ไม่มีฝากดู${it.reason ? 'เรื่อง' + esc(it.reason) : ''}</div>`; }).join('');
         else h = `<div class="ch-t">🗑️ ยกเลิก (ลบออกจากประวัติ)</div>` + it.plots.map(pid => { const ls = chCancelLogs(pid, it.which, it);
           return ls.length ? ls.map(l => row(esc((chPlot(pid) || {}).plot_name || pid), `${l.activity_group} · ${l.activity_detail} (${l.timestamp})`)).join('')
-            : `<div class="ch-warn">${esc(chPlot(pid).plot_name)} ไม่มี${it.which === 'last' ? 'รายการ' : 'งานที่กำลังทำ'}ให้ยกเลิก</div>`; }).join('')
+            : `<div class="ch-warn">${esc((chPlot(pid) || {}).plot_name || pid)} ไม่มี${it.which === 'last' ? 'รายการ' : 'งานที่กำลังทำ'}ให้ยกเลิก</div>`; }).join('')
           + `<div class="ch-warn" style="background:#FDECEC;color:#8A1C1C">ลบแล้วกู้คืนไม่ได้ · ยาที่ตัดสต็อกไปจะคืนให้</div>`;
       } else if (it.type === 'damage') {
         const t = dmgT(it.kind);

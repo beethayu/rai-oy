@@ -53,6 +53,8 @@ async function openApp(opt = {}) {
     if (u.hostname === 'cdn.jsdelivr.net') return route.continue(); // Bootstrap (หน้าต่าง/Modal ต้องใช้)
     return route.abort(); // เว็บภายนอกอื่น (ฟอนต์ อากาศ แผนที่ ราคา) ไม่ใช้ในเทสต์ · ตัดทิ้งให้เร็วและไม่พังเพราะเว็บอื่นล่ม
   });
+  // opt.storage = {key: value} ใส่ localStorage ก่อนเปิดแอป (จำลองของที่ค้างในเครื่องจากครั้งก่อน)
+  if (opt.storage) await ctx.addInitScript((kv) => { if (!sessionStorage.getItem('__seeded')) { Object.entries(kv).forEach(([k, v]) => localStorage.setItem(k, v)); sessionStorage.setItem('__seeded', '1'); } }, opt.storage);
   await page.goto(APP);
   await page.waitForFunction(() => typeof gData !== 'undefined' && gData.plots && gData.plots.length === 2, null, { timeout: 15000 }); // โหลดข้อมูลจำลองเสร็จ
   return { be, ctx, page, errors, confirms };
@@ -204,6 +206,57 @@ test('แก้งานฉีดยาในปฏิทิน 3 → 5 ถั�
   expect(inApp[2] === 1, 'หลังแก้ ข้อมูลส่วนอื่น (บิล) หายจากแอป — รวมข้อมูลบางส่วนผิด');
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
 }, { setup: withSprayJob });
+
+// ===== แชตจดงาน (รีวิวก้อน 9) · AI จำลอง: chatParse คืนการ์ดตามที่เคสตั้ง =====
+const thIso = (n = 0) => new Date(Date.now() + 7 * 3600e3 - n * 86400e3).toISOString().slice(0, 10); // วันตามเวลาไทย (n วันก่อน)
+const todayIso = () => thIso(0);
+const chatReply = (items) => (s) => { s._chatReply = { reply: 'จดให้แล้ว', items, ask: [] }; };
+const waterItem = (extra = {}) => ({ type: 'activity', group: 'ขึ้นน้ำ', plots: ['P01'], detail: 'ราดร่อง', workers: ['สมชาย'], date: todayIso(), quantity: '', equipment: [], unsure: [], ...extra });
+async function chatSay(page, txt) {
+  await tap(page.locator('.tab-btn[data-tab="log"]'));
+  await page.locator('#chatIn').fill(txt);
+  await tap(page.locator('[onclick^="chatSend"]').first());
+  await page.locator('.chb-btn.is-go').waitFor({ timeout: 10000 });
+}
+const lastChat = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('raioy_chat')).msgs.filter((m) => m.ai).pop());
+
+test('แชต: บันทึกการ์ดแล้วเน็ตหลุด กดซ้ำ → ลงครั้งเดียว และบอกว่าชุดนี้ลงไปแล้ว (ไม่ขึ้นบันทึกหลอก)', async ({ page, be, errors }) => {
+  await chatSay(page, 'ขึ้นน้ำ ทดสอบ หน้าบ้าน สมชาย');
+  await Promise.all([page.waitForEvent('dialog', { timeout: 15000 }), tap(page.locator('.chb-btn.is-go'))]);
+  errors.length = 0;
+  await page.waitForFunction(() => !chatBusy, null, { timeout: 15000 });
+  await page.evaluate(() => { window.__toasts = []; const t0 = document.getElementById('planToast'); if (t0) t0.remove(); new MutationObserver(() => { const t = document.getElementById('planToast'); if (t) window.__toasts.push(t.textContent); }).observe(document.body, { childList: true, subtree: true, characterData: true }); });
+  await tap(page.locator('.chb-btn.is-go'));
+  await page.waitForFunction(() => (window.__toasts || []).some((s) => s.includes('บันทึกไปแล้วตอนเน็ตหลุด')), null, { timeout: 10000 })
+    .catch(() => { throw new Error('ไม่ได้บอกว่าชุดนี้บันทึกไปแล้ว (กดซ้ำหลังเน็ตหลุด)'); });
+  const rids = be.calls.filter((c) => c.fn === 'chatApply').map((c) => c.args[1]);
+  expect(rids.length === 2 && rids[0] === rids[1], `ส่ง rid ${JSON.stringify(rids)} (ต้อง 2 ครั้ง rid เดียวกัน)`);
+  expect(be.state.activities.length === 1, `ในชีตมี ${be.state.activities.length} แถว (ต้อง 1)`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, { dropFirst: 'chatApply', setup: chatReply([waterItem()]) });
+
+test('แชต: การ์ดค้าง "กำลังบันทึก…" จากครั้งก่อน (ปิดแอประหว่างรอ) → เปิดแอปใหม่ ปุ่มบันทึกต้องกดได้', async ({ page }) => {
+  await tap(page.locator('.tab-btn[data-tab="log"]'));
+  const btn = page.locator('.chb-btn.is-go');
+  await btn.waitFor({ timeout: 10000 });
+  expect(!(await btn.isDisabled()), 'ปุ่มบันทึกค้าง disabled ตลอด (saving: true ที่จำไว้ในเครื่อง)');
+}, { storage: { raioy_chat: JSON.stringify({ msgs: [{ me: true, t: 'ขึ้นน้ำ ทดสอบ หน้าบ้าน' }, { ai: true, t: 'จดให้แล้ว', items: [waterItem()], ask: [], state: 'draft', day: todayIso(), diff: [], saving: true, rid: 'rTEST' }], pics: null }) } });
+
+test('แชต: ข้อความพูดชื่อแปลงเดียว + งานเสร็จของอีกแปลง → งานเสร็จไม่ถูกย้ายไปแปลงที่พูดถึง', async ({ page }) => {
+  await chatSay(page, 'ฉีดยา ทดสอบ หน้าบ้าน 3 ถัง ส่วนที่ขึ้นน้ำอยู่เสร็จแล้ว');
+  const m = await lastChat(page), fin = m.items.find((it) => it.type === 'finish');
+  expect(fin && fin.plots.join() === 'P02', `งานเสร็จชี้แปลง ${fin && fin.plots} (ต้อง P02 = แปลงที่ขึ้นน้ำค้างอยู่)`);
+}, { setup: (s) => {
+  s.activities.unshift({ log_id: 'W1_0', timestamp: s.today, plot_id: 'P02', activity_group: 'ขึ้นน้ำ', activity_detail: 'ราดร่อง', equipment: '-', quantity: '-', operator: 'สมชาย', remark: '[⏳กำลังทำ] ' });
+  chatReply([{ ...waterItem({ group: 'ฉีดยา', detail: 'ฉีดยาคุมหญ้า', quantity: '3 ถัง' }) }, { type: 'finish', plots: ['P02'], date: todayIso(), unsure: [] }])(s);
+} });
+
+test('แชต: งานช่วงวันที่ลามถึงพรุ่งนี้ → ลงถึงวันนี้เท่านั้น ติดส้มให้ตรวจ', async ({ page }) => {
+  await chatSay(page, 'ขึ้นน้ำ ทดสอบ หน้าบ้าน วันนี้ถึงพรุ่งนี้');
+  const it = (await lastChat(page)).items[0];
+  expect(it.type === 'activity' && it.date_to === todayIso(), `ช่วงวันที่ถึง ${it.date_to} (ต้องตัดที่วันนี้ ${todayIso()})`);
+  expect(it.unsure.includes('date_to'), 'ไม่ได้ติดส้มให้ตรวจวันที่');
+}, { setup: chatReply([waterItem({ date_to: thIso(-1) })]) });
 
 // ===== สต็อก + รถจ้าง (รีวิวก้อน 8) =====
 async function openStockDialog(page, name, mode) {

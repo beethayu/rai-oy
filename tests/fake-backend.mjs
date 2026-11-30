@@ -130,6 +130,26 @@ export function createBackend(setup) {
       return { partial: true, version: state.version, today: state.today, plots: state.plots, activities: state.activities, inventory: state.inventory, stockLogs: state.stockLogs };
     },
 
+    // ===== แชต (gas/Chat.gs) · AI ตอบตามที่เคสตั้งไว้ใน state._chatReply (ไม่เรียก Gemini จริง) =====
+    chatParse: () => JSON.parse(JSON.stringify(state._chatReply || { reply: 'รับทราบ', items: [], ask: [] })),
+    // chatApply: rid เดิม = ไม่ลงซ้ำ (chatDup) · จำลองเฉพาะ op ที่เคสใช้ (act, remdone)
+    chatApply: ([ops, rid]) => {
+      if (rid && seen.has('chat:' + rid)) return { ...state, chatDone: 0, chatDup: true };
+      let done = 0;
+      (ops || []).forEach((op) => {
+        if (op.fn === 'act') {
+          const p = op.p, b = Date.now() + '' + seq++;
+          p.plotIds.forEach((pid, i) => state.activities.unshift({ log_id: `L${b}_${i}`, timestamp: p.custom_date || beDate(), plot_id: pid, activity_group: p.activity_group, activity_detail: p.activity_detail || '-', equipment: p.equipment || '-', quantity: p.quantity || '-', operator: p.operator || '-', remark: rmkOf(p) }));
+          applyUsage(p.usage, `L${b}_0`, p.plotIds[0], p.custom_date, p.activity_group);
+          done++;
+        } else if (op.fn === 'remdone') {
+          const r = state.reminders.find((x) => x.id === op.id); if (r) { r.done = beDate(); done++; }
+        } else throw new Error('fake-backend ยังไม่จำลอง chatApply op ' + op.fn);
+      });
+      if (rid) seen.set('chat:' + rid, Date.now());
+      return { ...state, chatDone: done };
+    },
+
     // ย้ายวันงาน = gas/Chat.gs moveActivities (วันในประวัติสต็อกตามไปด้วย)
     moveActivities: ([logIds, iso]) => {
       const ids = new Set((logIds || []).map(String));

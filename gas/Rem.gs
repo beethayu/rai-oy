@@ -168,9 +168,23 @@ function advSettle_(ss, ids, ref, onlyOpen) {
 }
 function advByRef_(ss, ref) { return readSheet_(ss, 'Advances').filter(a => a.settled_ref === String(ref)).map(a => a.adv_id); }
 function advOp(op) {
+  // แนบสลิปทีหลัง (2 ธ.ค. 69 รีวิว Gemini): อัปรูปก่อน (นอก lock) แล้วต่อท้าย photo_ids ของก้อนเดิม (สูงสุด 8 รูป)
+  const newIds = [];
+  if (op.fn === 'photo' && (op.pics || []).length) {
+    const folder = chatFolder_(), st = Date.now();
+    op.pics.slice(0, 4).forEach((p, i) => newIds.push(folder.createFile(Utilities.newBlob(Utilities.base64Decode(p), 'image/jpeg', 'tmp_' + st + '_adv' + (i + 1) + '.jpg')).getId()));
+  }
   return withLock_(() => {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    if (op.fn === 'settle') advSettle_(ss, [String(op.id)], 'หักแล้ว');
+    if (op.fn === 'photo') {
+      const sh = advSheet_(ss), d = sh.getDataRange().getDisplayValues(), r = d.findIndex((x, i) => i > 0 && x[0] === String(op.id)), C = k => ADV_H_.indexOf(k) + 1;
+      if (r < 1) { newIds.forEach(fid => { try { DriveApp.getFileById(fid).setTrashed(true); } catch (e) {} }); throw new Error('ไม่พบรายการเงินเบิกนี้ (อาจถูกลบจากอีกเครื่อง)'); }
+      const label = String(d[r][C('to') - 1] || d[r][C('asset') - 1] || 'เบิก').slice(0, 20);
+      try { if (newIds.length) nameChatPhotos_(newIds, 'เบิก_' + label, d[r][C('date') - 1] || getTodayStr(), 'เบิก', label); } catch (e) {}
+      const prev = String(d[r][C('photo_ids') - 1] || '').split(',').filter(Boolean);
+      sh.getRange(r + 1, C('photo_ids')).setNumberFormat('@').setValue([...new Set(prev.concat(newIds))].slice(0, 8).join(','));
+    }
+    else if (op.fn === 'settle') advSettle_(ss, [String(op.id)], 'หักแล้ว');
     else if (op.fn === 'reopen') advSettle_(ss, [String(op.id)], '');
     else if (op.fn === 'del') { const sh = advSheet_(ss), d = sh.getDataRange().getDisplayValues(), r = d.findIndex((x, i) => i > 0 && x[0] === String(op.id)); if (r > 0) sh.deleteRow(r + 1); }
     return { advances: readSheet_(ss, 'Advances') };

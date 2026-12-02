@@ -572,6 +572,52 @@ test('สรุปงานคนงาน: ขึ้นเงินเบิก
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
 });
 
+// ===== เงินเบิกล่วงหน้า (2 ธ.ค. 69 รีวิว Gemini): แนบสลิปทีหลัง · หักแล้วหาย · จับคู่บิลไม่ผิดร้าน · ไม่มียอดต้องเตือน =====
+const withAdv = (s) => { s.advances = [
+  { adv_id: 'AV1', created: s.today, date: s.today, to: 'จำปา', kind: 'ค่าแรง', asset: '', job: '', amount: '10,000', photo_ids: '', note: '', status: 'open', settled_at: '', settled_ref: '' },
+  { adv_id: 'AV2', created: s.today, date: s.today, to: 'ร้านช่างวุท', kind: 'ซ่อม/ต่อรถ', asset: 'สิบล้อคันที่ 1', job: 'ต่อกล่อง', amount: '50,000', photo_ids: '', note: '', status: 'open', settled_at: '', settled_ref: '' },
+]; };
+const openAdvCard = async (page) => { await tap(page.locator('.tab-btn[data-tab="stock"]')); await tap(page.getByText('ค่าใช้จ่าย / บิล')); await page.getByText('เงินเบิกล่วงหน้า').first().waitFor(); };
+const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
+
+test('เงินเบิก: แนบสลิปเข้าก้อนที่บันทึกแล้ว → หลังบ้านได้รูป · ปุ่มเปลี่ยนเป็น "ดูสลิป (1)"', async ({ page, be, errors }) => {
+  await openAdvCard(page);
+  const row = page.locator('.vh-row', { hasText: 'ต่อกล่อง' });
+  await row.locator('button', { hasText: 'แนบสลิป' }).waitFor();
+  await page.evaluate(() => { advPicId = 'AV2'; }); // = กด "📷 แนบสลิป" (กดจริงจะเปิดหน้าเลือกรูปของเครื่อง ซึ่งเทสต์ปิดไม่ได้)
+  await page.locator('#advFile').setInputFiles({ name: 'slip.png', mimeType: 'image/png', buffer: PNG1 });
+  await page.locator('.vh-row', { hasText: 'ต่อกล่อง' }).locator('button', { hasText: 'ดูสลิป (1)' }).waitFor();
+  const a = be.state.advances.find((x) => x.adv_id === 'AV2');
+  expect(be.count('advOp') === 1 && String(a.photo_ids).split(',').filter(Boolean).length === 1, `หลังบ้านไม่ได้รูป: advOp ${be.count('advOp')} ครั้ง photo_ids="${a.photo_ids}"`);
+  expect(!String(be.state.advances.find((x) => x.adv_id === 'AV1').photo_ids), 'รูปไปแนบผิดก้อน (จำปา)');
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, { setup: withAdv });
+
+test('เงินเบิก: กด "หักแล้ว" → ก้อนนั้นหายจากจอ หลังบ้านเป็น settled · ก้อนอื่นยังอยู่', async ({ page, be, confirms, errors }) => {
+  await openAdvCard(page);
+  await tap(page.locator('.vh-row', { hasText: 'ค่าแรง' }).locator('button', { hasText: 'หักแล้ว' }));
+  await page.waitForFunction(() => !document.body.innerText.includes('เบิกล่วงหน้า · ค่าแรง'));
+  expect(be.state.advances.find((a) => a.adv_id === 'AV1').status === 'settled', 'หลังบ้านยังไม่เปลี่ยน AV1 เป็น settled');
+  expect(await page.locator('.vh-row', { hasText: 'ต่อกล่อง' }).count() === 1, 'ก้อนร้านช่างวุทหายไปด้วย (ต้องเหลือ)');
+  expect(confirms.length === 1, 'ไม่ถามยืนยันก่อนหัก');
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, { setup: withAdv });
+
+test('เงินเบิก: จับคู่บิลกับก้อนเบิก — ร้าน/รถตรง = ใช่ · ร้านอื่นรถอื่น = ไม่ติ๊กผิด · ไม่มียอดกดบันทึกไม่ได้', async ({ page, be, errors }) => {
+  const r = await page.evaluate(() => {
+    const a = { to: 'ร้านช่างวุท', asset: 'สิบล้อคันที่ 1' };
+    let msg = ''; const al = window.alert; window.alert = (m) => { msg = m; };
+    chat.msgs.push({ ai: true, state: 'draft', items: [{ type: 'advance', to: 'จำปา', kind: 'ค่าแรง', amount: 0, date: todayISO() }] });
+    chatCommit(chat.msgs.length - 1); window.alert = al;
+    return { shop: advMatch(a, { shop: 'ช่างวุท', items: [] }), car: advMatch(a, { shop: 'ร้านอื่น', items: [{ asset: 'สิบล้อคันที่ 1' }] }),
+      other: advMatch(a, { shop: 'ร้านโชคงามยนตการ', items: [{ asset: 'รถไถ 1' }] }), msg };
+  });
+  expect(r.shop && r.car, `บิลร้าน/รถเดียวกันจับคู่ไม่ได้: ${JSON.stringify(r)}`);
+  expect(!r.other, 'บิลร้านอื่น รถอื่น ถูกจับคู่กับเงินเบิกร้านช่างวุท (ติ๊กผิดร้าน)');
+  expect(r.msg.includes('ยังไม่มียอดเงิน') && be.count('chatApply') === 0, `เบิกไม่มียอดต้องเตือนและไม่บันทึก: "${r.msg}" chatApply ${be.count('chatApply')} ครั้ง`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, { setup: withAdv });
+
 async function expectVisible(page, sel, msg) {
   expect(await page.locator(sel).isVisible(), msg);
 }

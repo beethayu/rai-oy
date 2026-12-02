@@ -3825,6 +3825,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 
   
   <input type="file" accept="image/*" multiple id="billFile" style="display:none" onchange="onBillFile(this)">
+  <input type="file" accept="image/*" multiple id="advFile" style="display:none" onchange="advPick(this)">
   <div class="modal fade v5h" id="billModal" tabindex="-1" data-bs-backdrop="static" data-back="สต็อก">
     <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
       <div class="modal-content">
@@ -4867,13 +4868,25 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       if (btn) btn.disabled = true;
       callApi('advOp', [{ fn, id }]).then(d => { gData.advances = d.advances || []; saveCache(gData); renderStock(); }).catch(e => { alert('❌ ' + e.message); renderStock(); });
     }
+    // แนบสลิปเข้าเงินเบิกที่บันทึกแล้ว (2 ธ.ค. 69 รีวิว Gemini · เดิมแนบได้แค่ตอนบันทึกในแชต)
+    let advPicId = '';
+    function advAddPic(id) { advPicId = String(id || ''); const f = $('advFile'); if (!f) return; f.value = ''; f.click(); }
+    function advPick(inp) {
+      const files = [...(inp.files || [])].slice(0, 4), id = advPicId;
+      if (!files.length || !id) return;
+      planToast('⏳ กำลังแนบสลิป…');
+      Promise.all(files.map(f => shrinkImage(f)))
+        .then(pics => callApi('advOp', [{ fn: 'photo', id, pics }]))
+        .then(d => { gData.advances = d.advances || []; saveCache(gData); renderStock(); planToast('✅ แนบสลิปแล้ว'); })
+        .catch(e => { alert('❌ แนบสลิปไม่สำเร็จ: ' + e.message); renderStock(); });
+    }
     function advHtml() {
       const L = advOpenList(); if (!L.length) return '';
       const by = {}; L.forEach(a => (by[advWho(a)] = by[advWho(a)] || []).push(a));
       const tot = L.reduce((t, a) => t + num(a.amount), 0);
       return `<div class="vh-cd" style="margin-bottom:14px"><div class="vh-k">💸 เงินเบิกล่วงหน้า (ยังไม่หัก · ไม่นับเป็นค่าใช้จ่าย)</div><div class="vh-ti">รวม ${baht(tot)} บาท · ${L.length} ก้อน</div>
         ${Object.keys(by).map(w => `<div class="db-sh"><b>${esc(w)}</b><span>${baht(by[w].reduce((t, a) => t + num(a.amount), 0))} บ.</span></div><div class="vh-rows" style="margin-top:0">${by[w].map(a => { const ph = String(a.photo_ids || '').split(',').filter(Boolean);
-          return `<div class="vh-row"><div class="vh-dt"><b>${dShort(beToISO(a.date))}</b><small>${vehYY(beToISO(a.date))}</small></div><div class="vh-tx"><div class="vh-main">${esc(['เบิกล่วงหน้า', a.kind, a.job].filter(Boolean).join(' · '))} ${baht(num(a.amount))} บ.</div><div class="vh-sub">${ph.length ? `<button type="button" class="linkbtn" style="min-height:44px;margin-right:14px" onclick="viewPhotos('สลิป ${qa(advWho(a))}','${qa(ph.join(','))}')">ดูสลิป (${ph.length})</button>` : 'ยังไม่มีสลิป'} · <button type="button" class="linkbtn" style="color:#B42318;min-height:44px;margin-left:8px" onclick="advDo('del','${qa(a.adv_id)}',this)">ลบ</button></div></div><button type="button" class="vh-pay" style="min-height:44px;padding:4px 10px" onclick="advDo('settle','${qa(a.adv_id)}',this)">หักแล้ว</button></div>`; }).join('')}</div>`).join('')}
+          return `<div class="vh-row"><div class="vh-dt"><b>${dShort(beToISO(a.date))}</b><small>${vehYY(beToISO(a.date))}</small></div><div class="vh-tx"><div class="vh-main">${esc(['เบิกล่วงหน้า', a.kind, a.job].filter(Boolean).join(' · '))} ${baht(num(a.amount))} บ.</div><div class="vh-sub">${ph.length ? `<button type="button" class="linkbtn" style="min-height:44px;margin-right:10px" onclick="viewPhotos('สลิป ${qa(advWho(a))}','${qa(ph.join(','))}')">ดูสลิป (${ph.length})</button><button type="button" class="linkbtn" style="min-height:44px;margin-right:10px" onclick="advAddPic('${qa(a.adv_id)}')">+ เพิ่มรูป</button>` : `<button type="button" class="linkbtn" style="min-height:44px;margin-right:10px" onclick="advAddPic('${qa(a.adv_id)}')">📷 แนบสลิป</button>`} · <button type="button" class="linkbtn" style="color:#B42318;min-height:44px;margin-left:8px" onclick="advDo('del','${qa(a.adv_id)}',this)">ลบ</button></div></div><button type="button" class="vh-pay" style="min-height:44px;padding:4px 10px" onclick="advDo('settle','${qa(a.adv_id)}',this)">หักแล้ว</button></div>`; }).join('')}</div>`).join('')}
         <div class="small text-muted mt-1">ลงบิลจริงของรถ/ร้านนั้น → ติ๊กหักในหน้าตรวจบิล · ค่าแรง → กด "หักแล้ว" ตอนจ่ายค่าแรง</div></div>`;
     }
     function expenseHtml() {

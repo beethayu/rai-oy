@@ -194,6 +194,19 @@ export function createBackend(setup) {
       seen.set(key, Date.now());
       return state;
     },
+    // = gas/Rem.gs advOp (2 ธ.ค. 69): หักแล้ว / เปิดคืน / ลบ / แนบสลิปทีหลัง (ต่อท้าย photo_ids สูงสุด 8)
+    advOp: ([op]) => {
+      state.advances = state.advances || [];
+      const a = state.advances.find((x) => String(x.adv_id) === String(op.id));
+      if (op.fn === 'photo') {
+        if (!a) throw new Error('ไม่พบรายการเงินเบิกนี้ (อาจถูกลบจากอีกเครื่อง)');
+        const prev = String(a.photo_ids || '').split(',').filter(Boolean);
+        a.photo_ids = [...prev, ...(op.pics || []).slice(0, 4).map((_, i) => `ADVPH${seq++}_${i}`)].slice(0, 8).join(',');
+      } else if (op.fn === 'settle' && a) Object.assign(a, { status: 'settled', settled_at: beDate(), settled_ref: 'หักแล้ว' });
+      else if (op.fn === 'reopen' && a) Object.assign(a, { status: 'open', settled_at: '', settled_ref: '' });
+      else if (op.fn === 'del') state.advances = state.advances.filter((x) => String(x.adv_id) !== String(op.id));
+      return { advances: state.advances };
+    },
     setBillPay: ([id, paid]) => {
       const rows = state.expenses.filter((e) => e.bill_id === id);
       if (!rows.length) throw new Error('ไม่พบบิล (อาจถูกลบจากอีกเครื่อง) — ดึงข้อมูลใหม่แล้วลองอีกครั้ง');

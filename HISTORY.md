@@ -1696,3 +1696,11 @@
 - ไม่ลง Expenses (กันนับซ้ำ) · saveBill รับ `adv_ids` → settled_ref = bill_id · deleteBill เปิดคืน · mergeBills ย้าย ref · ค่าแรง = ปุ่ม "หักแล้ว" (ref 'หักแล้ว')
 - แชต: type advance → op `adv` (สลิป = รูปในข้อความ ตั้งชื่อ เบิก_… โฟลเดอร์ เบิก/<ชื่อ>) · ctx.advances กันลงซ้ำ
 - หน้าเว็บ: advHtml (แท็บเงิน) · billAdvHtml/billAdvLine (หน้าตรวจบิล ติ๊กก้อนที่ตรงรถ/ร้านให้อัตโนมัติ) · [ไม่ต้องเทสต์: ผู้ใช้สั่งให้ใช้ได้ก่อน]
+
+## 2 ธ.ค. 69 ไมล์/สี (ห้อง OpenBot "ไร่อ้อย 2")
+- เงินเบิก: แนบสลิปทีหลัง advOp fn:'photo' (gas/Rem.gs อัปโหลดก่อน lock รวม photo_ids ≤8) · ปุ่ม advAddPic/#advFile · fake-backend advOp · e2e 3 เคส (52c023e) · สรุปคนงาน+ก๊อป LINE โชว์เบิกค่าแรงยังไม่หัก wsAdvs (bec08df)
+- แชต: NOT_SOIL กันคำถามดินจับเรื่องรถ/ร้าน/ทะเบียน · เบิกใช้ชื่อร้านที่ผู้ใช้เรียก (ไม่ใช่ชื่อบัญชีบนสลิป) · job ว่างถ้าผู้ใช้ไม่บอก · งานนอกไร่ระบุรถ (751b5df, 16becd8)
+- รถ: vehMaint อ่าน due_km หรือ "(ที่ X กม.)" · helpers remDueKm/remVeh/vehKmDate/vehKmStale/vehSaveKm/toArNum (เลขไทย) · td5TodoHtml รวม vehTodos (ค้างซ่อม) + บรรทัดไมล์ · กล่อง #tdKmIn · หน้ารถ #vhKmTile · vehSaveKm ส่ง chatApply asset {event:'บันทึก', current_mileage, kmOnly:true} → gas/Chat.gs ข้าม remTouch_ (ไม่ปิดนัด "อยู่ร้าน:") (c88127b โค้ด Coder-Gemini)
+- สี: urgDay/urgKm/urgCol · .u-* ตามผลวิจัย Research-Advisor (WCAG ≥7:1 กลางแดด) · #8A918C/#6D7B72/#7A867F → #4B5563 · --due #C2410C → #9A3412 · ป้าย 13px · สต็อก หมด/ติดลบ แดง ใกล้หมด/ค้างจ่าย ส้ม · แปลง ขาดน้ำ แดง kpi-box.is-crit · td5DqHtml แดงเมื่อสต็อกติดลบ/งานลงวันข้างหน้า (ed5aacf, e7106eb, 8e3367b)
+- deploy GAS: ข้อความ commit ตัด 60 ตัวด้วย python3 (เดิมตัดกลางตัวอักษรไทย) · Apps Script จำกัด 200 เวอร์ชัน ผู้ใช้ลบเก่าเอง (744d3e7)
+- สถานะเก่าที่ย้ายออกจาก PROJECT.md: รีวิว Gemini กลุ่ม 1 เสร็จก้อน 1, 2, 3, 5, 8, 9, 13 → ดู "1 ธ.ค. 69" · ยังไม่ทดสอบชีตจริง: saveBill/receiveStock กันซ้ำ (sb_/rs_), updateBill ติ๊กอะไหล่กลับ, mergeBills sync pay, editActivities คิดยาทีละแถว, chatParse finally · รอผู้ใช้เดิม: กดบันทึกการ์ดค้าง 27 พ.ย. · ลบไฟล์ plots-*/today-sugarcane-v5 ใน Drive · งานรถไถ ม.ค.–เม.ย. ตรวจครบ + บิลอะไหล่ TS6020 (30 พ.ย.) · ทดสอบแชตด้วย mock ก่อนยิง Gemini จริง ≤ ~10 ครั้ง/วัน · เช็กหนองบวบหอม 1 ฟื้นไหม

@@ -2318,7 +2318,7 @@
 .td5 .seg-btn.active{background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 46, 30, 0.1);}
 .td5 .seg-cnt{font-size: 13px; font-weight: 600; color: var(--ink-3);}
 .td5 .seg-btn.active .seg-cnt{color: var(--brand);}
-.td5 .appt-strip{width: 100%; padding: 10px 12px; margin-bottom: 9px; background: var(--surface-note); border: 1px solid #C6D8CC; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: left; transition: transform 0.1s, background 0.15s;}
+.td5 .appt-strip{width: 100%; padding: 9px 11px; margin-bottom: 0; background: var(--surface-note); border: 1px solid #C6D8CC; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; cursor: pointer; text-align: left; transition: transform 0.1s, background 0.15s;}
 .td5 .appt-strip:active{transform: scale(0.988); background: #E2EFE7;}
 .td5 .appt-strip.is-done{opacity: 0.65; border-style: dashed;}
 .td5 .appt-left{display: flex; align-items: center; gap: 9px; min-width: 0;}
@@ -2326,16 +2326,17 @@
 .td5 .appt-text{font-size: 15px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .td5 .appt-strip.is-done .appt-text{text-decoration: line-through; color: var(--ink-3);}
 .td5 .chev{color: var(--ink-3); flex-shrink: 0; display: inline-flex; align-items: center; transition: transform 0.2s ease;}
-.td5 .task-list{display: flex; flex-direction: column; gap: 8px;}
-.td5 .task-card{width: 100%; padding: 11px 12px 11px 13px; background: var(--surface); border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius); box-shadow: var(--shadow); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: transform 0.1s, background 0.15s, opacity 0.2s; position: relative;}
+.td5 .task-list{display: flex; flex-direction: column; gap: 6px;}
+.td5 .task-card{width: 100%; padding: 9px 10px 9px 12px; background: var(--surface); border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius); box-shadow: var(--shadow); text-align: left; cursor: pointer; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; transition: transform 0.1s, background 0.15s, opacity 0.2s; position: relative;}
 .td5 .task-card:active{transform: scale(0.992);}
 .td5 .task-card.st-doing{border-left-color: var(--brand);}
 .td5 .task-card.st-due{border-left-color: var(--due); background: #FFFEFC;}
 .td5 .task-card.st-watch{border-left-color: #B45309; background: #FFFDF8; border-color: #E7DCC2; border-left-width: 4px;}
 .td5 .task-card.is-completed{opacity: 0.58; border-left-color: var(--brand-mid); background: #F9FBF9;}
-.td5 .task-top{display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;}
+.td5 .task-main{flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px;}
+.td5 .task-top{display: flex; align-items: center; flex-wrap: wrap; gap: 5px 6px;}
 .td5 .task-title-line{display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0;}
-.td5 .task-title{font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.28;}
+.td5 .task-title{font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.28;}
 .td5 .task-card.is-completed .task-title{text-decoration: line-through; color: var(--ink-2);}
 .td5 .st-pill{font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0; line-height: 1.35;}
 .td5 .st-pill.doing{background: #FEF3C7; color: #78350F; border: 1px solid #FDE68A; font-weight: 700;}
@@ -5422,9 +5423,9 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         </div>`;
       }
       td5Open(r.text, 'รอทำ · ยังไม่มีวัน', kmBox + `<div class="grouped-card" style="padding:12px"><div class="sim-label" style="margin-bottom:6px">ได้วันแล้ว</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="task-inline-btn" style="min-height:44px" onclick="remDo('move','${qa(id)}',this,'${t1}').then(td5Close)">พรุ่งนี้</button><button type="button" class="task-inline-btn" style="min-height:44px" onclick="remDo('move','${qa(id)}',this,'${isoAdd(t1, 1)}').then(td5Close)">มะรืน</button>
-        <input type="date" class="km5-sel" style="flex:1 1 140px;min-height:44px;font-size:16px;border:1px solid var(--border);border-radius:10px;padding:0 8px" min="${todayISO()}" onchange="if(this.value)remDo('move','${qa(id)}',null,this.value).then(td5Close)" aria-label="เลือกวัน"></div></div>
-        <div class="plot-action-row" style="margin-top:10px"><button type="button" class="task-inline-btn" style="min-height:44px" onclick="td5Close();remToLog('${qa(id)}')">ทำแล้ว → จดเป็นงาน</button><button type="button" class="task-inline-btn" style="min-height:44px" onclick="remDo('del','${qa(id)}',this).then(td5Close)">ลบ</button></div>`);
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="task-inline-btn" style="min-height:44px" onclick="remDo('move','${esc(qa(id))}',this,'${t1}').then(ok=>{if(ok)td5Close()})">พรุ่งนี้</button><button type="button" class="task-inline-btn" style="min-height:44px" onclick="remDo('move','${esc(qa(id))}',this,'${isoAdd(t1, 1)}').then(ok=>{if(ok)td5Close()})">มะรืน</button>
+        <input type="date" class="km5-sel" style="flex:1 1 140px;min-height:44px;font-size:16px;border:1px solid var(--border);border-radius:10px;padding:0 8px" min="${todayISO()}" onchange="if(this.value)remDo('move','${esc(qa(id))}',null,this.value).then(ok=>{if(ok)td5Close()})" aria-label="เลือกวัน"></div></div>
+        <div class="plot-action-row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="task-inline-btn is-doing" style="min-height:44px;flex:1" onclick="remDo('done','${esc(qa(id))}',this).then(ok=>{if(ok)td5Close()})">✓ ทำแล้ว</button><button type="button" class="task-inline-btn" style="min-height:44px;flex:1" onclick="td5Close();remToLog('${esc(qa(id))}')">ทำแล้ว → จดเป็นงาน</button><button type="button" class="task-inline-btn" style="min-height:44px;color:#B42318;border-color:#FECACA;background:#FEF2F2" onclick="if(confirm('ลบรายการนี้?'))remDo('del','${esc(qa(id))}',this).then(ok=>{if(ok)td5Close()})">ลบ</button></div>`);
     }
     function logChems(logs) {
       const ids = new Set((logs || []).map(l => l.log_id)), sum = {};
@@ -6026,9 +6027,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const rd = regDue();
       const rdCrit = rd.some(i => { const r = regInfo(i.exp); return r && r.d <= 7; });
       if (rd.length) h += `<button type="button" class="reg-banner${rdCrit ? ' is-crit' : ''}" onclick="fleetPane='reg';switchTab('fleet');renderFleet();uiSave()"><span class="reg-banner-txt tabular">${rdCrit ? '🔴' : '🪪'} ใกล้หมดทะเบียน ${rd.length} คัน · ${(rd.length > 3 ? rd.slice(0, 2).map(i => esc(i.label)).join(', ') + ' และอีก ' + (rd.length - 2) + ' คัน' : rd.map(i => esc(i.label)).join(', '))} <span class="reg-sub">${[...new Set(rd.slice(0, 3).map(i => regInfo(i.exp).txt))].join(' · ')}</span></span><span class="chev" style="color:${rdCrit ? '#991B1B' : '#9A3412'}">${TD5_CHEV.replace('<span class="chev">', '').replace(/<\/span>$/, '')}</span></button>`;
-      // 2) ฝน + น้ำตาล
+      // 2) ฝนวันนี้ + ราคาน้ำตาล (+ การ์ด "ฝนตกจริงไหม" ถ้ามี)
       h += `<section>${td5Head('ฝนและราคาน้ำตาล')}<div class="telemetry-grid">${td5RainCard()}${td5SugarCard()}</div>${td5Detail()}</section>`;
-      // 3) ฝนตกจริงไหม
       wxRainAsk().forEach(a => {
         h += `<section><div class="rain-ask-card"><div class="rain-ask-top"><div class="rain-ask-ico" aria-hidden="true">${TD5_IC.rain}</div><div style="min-width:0;flex:1;">
           <div class="rain-ask-title">${a.lb}พยากรณ์ฝน ${r1x(a.max)} มม. แถว${esc(a.areas.map(x => x.loc).join(', '))} · ตกจริงไหม?</div>
@@ -6036,20 +6036,15 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           <div class="rain-ask-btns"><button type="button" class="rain-choice-btn is-yes" onclick="openRain(${JSON.stringify(a.ids).replace(/"/g, "'")},'${a.iso}','(ฝนจากพยากรณ์ ~${r1x(a.max)} มม.)')">ตกจริง</button>
           <button type="button" class="rain-choice-btn is-no" onclick="wxRainSkip('${a.iso}')">ไม่ตก</button></div></div></section>`;
       });
-      // 4) แอปถาม (ขั้นตอนรายแปลง + น้ำมันที่ยังไม่ได้จด)
-      h += td5AskHtml();
-      // 5) ต้องทำวันนี้
-      h += td5TasksHtml(rows, logsBy, byId);
-      h += td5EdgeHtml(); // ฉีดรอบไร่: เหลือแปลงไหน ยาพอไหม
-      // 6) ตรวจข้อมูล (พบจุด = ต่อจากงาน · ปกติ = ท้ายหน้า)
-      const dq = dqItems(), dqH = td5DqHtml(dq);
-      if (dq.length) h += dqH;
-      // 7) ปฏิทิน (ของเดิม แบบ A — ลากเปลี่ยนวัน/แก้ในที่ยังใช้ได้)
+      // 3) ปฏิทินงาน
       const offToday = calSel && calSel !== t0 || calYM && calYM !== t0.slice(0, 7);
       h += `<section>${td5Head('ปฏิทินงานเดือนนี้', '', (offToday ? `<button type="button" class="sec-mini-btn" onclick="calSel='';calYM='';render()">กลับวันนี้</button>` : '') + td5FoldBtn('cal'))}
         ${td5Fold('cal') ? '' : `<div class="td5-cal">${calHtml(() => '')}</div>`}</section>`;
-      h += td5TodoHtml(); // รอทำ ยังไม่มีวัน
-      // 8) เฝ้าไร่
+      // 4) ต้องทำวันนี้
+      h += td5TasksHtml(rows, logsBy, byId);
+      // 5) รอทำ
+      h += td5TodoHtml();
+      // 6) กลุ่มงานในไร่: เฝ้าไร่ → ฉีดรอบไร่ → รอตัดฤดูนี้
       const G = guardOpen();
       if (G.length) h += `<section>${td5Head('เฝ้าไร่')}<div class="grouped-card">${G.map(g => {
         const st = guardStat(g), P = guardPlots(g).map(id => gData.plots.find(p => p.plot_id === id)).filter(Boolean);
@@ -6058,13 +6053,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           s: cut ? 'แปลงตัดครบแล้ว — กดเลิกเฝ้าได้' : `${esc(g.workers || 'ไม่ระบุคน')} · เฝ้าจนกว่าจะตัด`, warn: cut,
           btn: `<button type="button" class="row-action-btn is-ghost" onclick="event.stopPropagation();guardEnd('${qa(g.guard_id)}',this)">เลิกเฝ้า</button>` });
       }).join('')}</div></section>`;
-      // 9) น้ำมัน
-      const B = fuelShown();
-      if (B.length) h += `<section>${td5Head('น้ำมัน', '<span class="sec-badge is-muted">ค่าประมาณ</span>')}<div class="grouped-card">${B.map((b, i) => {
-        const warn = b.pump && b.st === 'now' ? 'เครื่องสูบน้ำมันน่าจะใกล้หมด เติมก่อนผสมยารอบถัดไป' : b.pump && b.st === 'soon' ? 'เครื่องสูบ: พรุ่งนี้ต้องเติม' : b.st === 'now' ? 'ต้องให้น้ำมันก่อนฉีดรอบถัดไป' : b.st === 'soon' ? 'พอฉีดวันนี้ ถ้าพรุ่งนี้ฉีดต่อต้องเติม' : '';
-        return td5Row({ click: `td5Fuel(${i})`, icCls: warn ? 'is-fuel-low' : 'is-fuel', ic: TD5_IC.fuel, t: b.pump ? 'เบนซิน · เครื่องสูบน้ำ' : 'เบนซิน + 2T · ' + esc(b.team.join(' + ')), s: esc(warn || fuelShort(b)), warn: !!warn });
-      }).join('')}</div></section>`;
-      // 10) รอตัดฤดูนี้
+      h += td5EdgeHtml();
       const L = nearCutList();
       if (L.length) {
         const nr = L.filter(r => r.ripe).length, o = L[0];
@@ -6073,14 +6062,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           <span class="chev harvest-chev">${TD5_CHEV.replace('<span class="chev">', '').replace(/<\/span>$/, '')}</span></button>
           ${td5Cut ? `<div class="harvest-list">${L.map(r => `<button type="button" class="harvest-item tabular" onclick="openDossier('${r.p.plot_id}')"><span class="harvest-item-name">${esc(r.p.plot_name)}</span><span class="harvest-item-right"><span class="harvest-age">${esc(ageTxt(r.age))}</span><span class="harvest-pill ${r.ripe ? 'ready' : 'wait'}">${r.ripe ? 'ครบตัด' : 'รอตัด'}</span></span></button>`).join('')}</div>` : ''}</div></section>`;
       }
-      // 11) งานหินคลุก
-      const rk = (gData.rockPoints || []).filter(r => r.status !== 'ลงเสร็จ');
-      if (rk.length) {
-        const wait = rk.filter(r => r.status !== 'กำลังลง').length, doing = rk.length - wait;
-        h += `<section>${td5Head('งานหินคลุก')}<div class="grouped-card">${td5Row({ click: 'goRock()', icCls: 'is-gravel', ic: TD5_IC.gravel, t: `${[...new Set(rk.map(r => r.member))].length} สมาชิก · ${rk.length} จุด ยังไม่เสร็จ`,
-          s: [wait ? 'รอลง ' + wait : '', doing ? 'กำลังลง ' + doing : ''].filter(Boolean).join(' · '), btn: `<button type="button" class="row-action-btn is-brand" onclick="event.stopPropagation();goRock()">ดูงาน</button>` })}</div></section>`;
-      }
-      // 12) รถค้างซ่อม (จอด/อยู่ร้าน ตาม downMap เดียวกับแท็บรถ)
+      // 7) กลุ่มรถ & สต็อกหน้างาน: รถค้างซ่อม → น้ำมัน → หินคลุก
       const DM = downMap(), dn = Object.keys(DM).filter(n => (gData.assets || []).some(a => a.name === n));
       if (dn.length) h += `<section>${td5Head('รถค้างซ่อม')}<div class="grouped-card">${dn.map(n => {
         const lg = (gData.assetLogs || []).find(l => l.asset_name === n && isDown(l.event_type || '')) || {}, d0 = beToISO(DM[n]), days = d0 ? dayDiff(d0, t0) : 0;
@@ -6090,7 +6072,21 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           s: `${issue ? esc(issue) + ' · ' : ''}ตั้งแต่ ${d0 ? esc(dShort(d0)) : esc(DM[n])}`,
           btn: `<button type="button" class="row-action-btn ${call1 ? 'is-due' : 'is-ghost'}" onclick="event.stopPropagation();vehOpen('${qa(n)}')">${call1 ? TD5_IC.phone + '<span>โทรเช็ค</span>' : 'ดูรถ'}</button>` });
       }).join('')}</div></section>`;
-      if (!dq.length) h += dqH;
+      const B = fuelShown();
+      if (B.length) h += `<section>${td5Head('น้ำมัน', '<span class="sec-badge is-muted">ค่าประมาณ</span>')}<div class="grouped-card">${B.map((b, i) => {
+        const warn = b.pump && b.st === 'now' ? 'เครื่องสูบน้ำมันน่าจะใกล้หมด เติมก่อนผสมยารอบถัดไป' : b.pump && b.st === 'soon' ? 'เครื่องสูบ: พรุ่งนี้ต้องเติม' : b.st === 'now' ? 'ต้องให้น้ำมันก่อนฉีดรอบถัดไป' : b.st === 'soon' ? 'พอฉีดวันนี้ ถ้าพรุ่งนี้ฉีดต่อต้องเติม' : '';
+        return td5Row({ click: `td5Fuel(${i})`, icCls: warn ? 'is-fuel-low' : 'is-fuel', ic: TD5_IC.fuel, t: b.pump ? 'เบนซิน · เครื่องสูบน้ำ' : 'เบนซิน + 2T · ' + esc(b.team.join(' + ')), s: esc(warn || fuelShort(b)), warn: !!warn });
+      }).join('')}</div></section>`;
+      const rk = (gData.rockPoints || []).filter(r => r.status !== 'ลงเสร็จ');
+      if (rk.length) {
+        const wait = rk.filter(r => r.status !== 'กำลังลง').length, doing = rk.length - wait;
+        h += `<section>${td5Head('งานหินคลุก')}<div class="grouped-card">${td5Row({ click: 'goRock()', icCls: 'is-gravel', ic: TD5_IC.gravel, t: `${[...new Set(rk.map(r => r.member))].length} สมาชิก · ${rk.length} จุด ยังไม่เสร็จ`,
+          s: [wait ? 'รอลง ' + wait : '', doing ? 'กำลังลง ' + doing : ''].filter(Boolean).join(' · '), btn: `<button type="button" class="row-action-btn is-brand" onclick="event.stopPropagation();goRock()">ดูงาน</button>` })}</div></section>`;
+      }
+      // 8) ตรวจข้อมูลอัตโนมัติ (ตำแหน่งเดียวตรงนี้)
+      h += td5DqHtml(dqItems());
+      // 9) แอปถาม (ล่างสุดของหน้า)
+      h += td5AskHtml();
       return `<div class="td5-stack">${h}</div>`;
     }
 
@@ -6194,36 +6190,39 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const rems = (gData.reminders || []).filter(r => { const d = beToISO(r.date); return d && d <= t0 && dayDiff(d, t0) <= 30; });
       td5Ctx.rems = rems;
       const cnt = k => T.filter(g => g.st === k).length, n = T.length + rems.length;
-      if (!T.some(g => td5F === 'all' || g.st === td5F)) td5F = 'all';
+      if (td5F !== 'all' && !T.some(g => g.st === td5F)) td5F = 'all';
       const seg = (k, t, c) => `<button type="button" class="seg-btn${td5F === k ? ' active' : ''}" onclick="td5F='${k}';render()">${t} <span class="seg-cnt tabular">${c}</span></button>`;
-      let b = rems.map((r, i) => { const d = beToISO(r.date), late = d < t0 && r.repeat !== 'วัน';
-        return `<button type="button" class="appt-strip" onclick="td5Rem(${i})"><div class="appt-left"><span class="appt-tag">${late ? 'เลย ' + dayDiff(d, t0) + ' วัน' : 'นัดวันนี้'}</span><span class="appt-text">${esc(r.text)}</span></div>${TD5_CHEV}</button>`; }).join('');
-      if (T.length) b += `<div class="seg-bar">${seg('all', 'ทั้งหมด', T.length)}${seg('doing', 'กำลังทำ', cnt('doing'))}${seg('due', 'ถึงคิว', cnt('due'))}${seg('watch', 'ฝากดู', cnt('watch'))}</div>
-        <div class="task-list">${T.filter(g => td5F === 'all' || g.st === td5F).map(td5Card).join('')}</div>`;
+      const remHtml = td5F === 'all' ? rems.map((r, i) => { const d = beToISO(r.date), late = d < t0 && r.repeat !== 'วัน';
+        return `<button type="button" class="appt-strip" onclick="td5Rem(${i})"><div class="appt-left"><span class="appt-tag">${late ? 'เลย ' + dayDiff(d, t0) + ' วัน' : 'นัดวันนี้'}</span><span class="appt-text">${esc(r.text)}</span></div>${TD5_CHEV}</button>`; }).join('') : '';
+      let b = '';
+      if (T.length) b += `<div class="seg-bar">${seg('all', 'ทั้งหมด', n)}${seg('doing', 'กำลังทำ', cnt('doing'))}${seg('due', 'ถึงคิว', cnt('due'))}${seg('watch', 'ฝากดู', cnt('watch'))}</div>`;
+      if (n) b += `<div class="task-list">${remHtml}${T.filter(g => td5F === 'all' || g.st === td5F).map(td5Card).join('')}</div>`;
       if (!n) b += `<div class="td5-none">วันนี้ไม่มีแปลงถึงคิว ไม่มีงานค้าง ไม่มีฝากดู</div>`;
       return `<section>${td5Head('ต้องทำวันนี้', n ? `<span class="sec-badge tabular">${n} งาน</span>` : '', `<button type="button" class="sec-mini-btn" onclick="openWatch('')">+ ฝากดู</button>` + td5FoldBtn('tasks'))}${td5Fold('tasks') ? '' : b}</section>`;
     }
     function td5Card(g) {
       const W = td5Where(g.P), id = g.id;
       const btn = (cls, act, t) => `<button type="button" class="task-inline-btn ${cls}" onclick="event.stopPropagation();${act}">${t}</button>`;
-      let mid = '', pill = '';
+      let meta = '', pill = '', actBtn = '';
       if (g.st === 'doing') {
         const since = g.start ? dayDiff(g.start, todayISO()) : null;
         pill = `<span class="st-pill doing">⏳ กำลังทำ</span>`;
-        mid = `<div class="task-meta"><strong>${esc(W.zone)}${g.P.length > 1 ? ' ' + g.P.length + ' แปลง' : ''}</strong>${g.who ? `<span>· ${esc(g.who)}</span>` : ''}${g.start ? `<span>· ${g.start > todayISO() ? 'ลงวันล่วงหน้า ' + esc(dShort(g.start)) : 'เริ่ม ' + esc(dShort(g.start)) + (since ? ` (${since} วัน)` : '')}</span>` : ''}</div>
-          <div class="task-bottom-row">${W.chips.length ? td5Chips(W.chips) : '<span></span>'}${btn('is-doing', `td5Task('${id}')`, 'ลงเสร็จ')}</div>`;
+        meta = `<strong>${esc(W.zone)}${g.P.length > 1 ? ' ' + g.P.length + ' แปลง' : ''}</strong>${g.who ? `<span>· ${esc(g.who)}</span>` : ''}${g.start ? `<span>· ${g.start > todayISO() ? 'ลงวันล่วงหน้า ' + esc(dShort(g.start)) : 'เริ่ม ' + esc(dShort(g.start)) + (since ? ` (${since} วัน)` : '')}</span>` : ''}${W.chips.length ? `<span class="plot-chips">${W.chips.map(n => `<span class="plot-chip tabular">${esc(n)}</span>`).join('')}</span>` : ''}`;
+        actBtn = btn('is-doing', `td5Task('${id}')`, 'ลงเสร็จ');
       } else if (g.st === 'due') {
         pill = `<span class="st-pill due">ถึงคิว</span>`;
-        mid = (g.water ? `<div class="task-meta"><span style="color:var(--due);font-weight:600" class="tabular">${esc(g.sub)}</span></div>`
-          : `<div class="task-meta"><strong>${esc(W.zone)}${g.P.length > 1 ? ' ' + g.P.length + ' แปลง' : ''}</strong>${W.chips.length ? `<span class="plot-chips" style="display:inline-flex">${W.chips.map(n => `<span class="plot-chip tabular">${esc(n)}</span>`).join('')}</span>` : ''}</div>`)
-          + `<div class="task-bottom-row"><div class="task-bottom-left">${g.fl ? '📋 ' + esc(g.fl) : ''}${g.P.length === 1 ? g.hint : ''}</div>${btn('is-due', g.P.length === 1 ? `openAct('${g.P[0].plot_id}','${qa(g.P[0].plot_name)}','new')` : `td5Task('${id}')`, '+ บันทึก')}</div>`;
+        const extra = [g.fl ? '📋 ' + esc(g.fl) : '', g.P.length === 1 ? g.hint : ''].filter(Boolean).join(' · ');
+        meta = (g.water ? `<span style="color:var(--due);font-weight:600" class="tabular">${esc(g.sub)}</span>`
+          : `<strong>${esc(W.zone)}${g.P.length > 1 ? ' ' + g.P.length + ' แปลง' : ''}</strong>${W.chips.length ? `<span class="plot-chips">${W.chips.map(n => `<span class="plot-chip tabular">${esc(n)}</span>`).join('')}</span>` : ''}`)
+          + (extra ? `<span>${extra}</span>` : '');
+        actBtn = btn('is-due', g.P.length === 1 ? `openAct('${esc(qa(g.P[0].plot_id))}','${esc(qa(g.P[0].plot_name))}','new')` : `td5Task('${id}')`, '+ บันทึก');
       } else {
         const w = g.w, ago = calcDays(w.created);
         pill = `<span class="st-pill watch">ฝากดู</span>`;
-        mid = `<div class="task-meta">${w.note ? esc(w.note) + ' · ' : ''}ฝากไว้${ago ? ' ' + ago + ' วันก่อน' : 'วันนี้'}</div>
-          <div class="task-bottom-row"><div class="sat-callout">→ ${esc(w.reason)}</div>${btn('is-watch', `doneWatch('${qa(w.watch_id)}',this)`, 'ดูแล้ว')}</div>`;
+        meta = `${w.note ? `<span>${esc(w.note)} ·</span>` : ''}<span>ฝากไว้${ago ? ' ' + ago + ' วันก่อน' : 'วันนี้'}</span><span class="sat-callout">→ ${esc(w.reason)}</span>`;
+        actBtn = btn('is-watch', `doneWatch('${esc(qa(w.watch_id))}',this)`, 'ดูแล้ว');
       }
-      return `<div class="task-card st-${g.st}" role="button" tabindex="0" onclick="td5Task('${id}')"><div class="task-top"><div class="task-title-line"><span class="task-title">${esc(g.title)}</span></div>${pill}</div>${mid}</div>`;
+      return `<div class="task-card st-${g.st}" role="button" tabindex="0" onclick="td5Task('${id}')"><div class="task-main"><div class="task-top"><span class="task-title">${esc(g.title)}</span>${pill}</div><div class="task-meta">${meta}</div></div>${actBtn}</div>`;
     }
 
     // --- แผ่นล่าง (แบบ v5: เด้งขึ้นเนียน · ลากลงปิด · แตะพื้นหลังปิด)
@@ -6298,7 +6297,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     }
     function td5DqHtml(L) {
       const ok = !L.length, crit = !ok && L.some(o => o.stock || /ติดลบ|ข้างหน้า/.test(o.t || ''));
-      return `<section>${ok ? td5Head('ตรวจข้อมูล') : ''}<div class="grouped-card">${td5Row({ click: 'td5Dq()', icCls: ok ? 'is-ok' : crit ? 'is-car' : 'is-due', ic: ok ? TD5_IC.auditOk : TD5_IC.auditWarn, t: 'ตรวจข้อมูลอัตโนมัติ',
+      return `<section>${td5Head('ตรวจข้อมูล')}<div class="grouped-card">${td5Row({ click: 'td5Dq()', icCls: ok ? 'is-ok' : crit ? 'is-car' : 'is-due', ic: ok ? TD5_IC.auditOk : TD5_IC.auditWarn, t: 'ตรวจข้อมูลอัตโนมัติ',
         pill: ok ? '<span class="u-ok">✓ ไม่พบจุดผิด</span>' : crit ? `<span class="u-pill-crit">🔴 พบ ${L.length} จุด</span>` : `<span class="u-pill-warn">⚠️ พบ ${L.length} จุด</span>`,
         s: ok ? `<span class="u-sub">ตรวจ ${DQ_DAYS} วันล่าสุดเรียบร้อย</span>` : esc(L[0].t + (L[0].s ? ': ' + L[0].s : '')),
         btn: `<button type="button" class="row-action-btn ${ok ? 'is-ghost' : 'is-due'}" onclick="event.stopPropagation();td5Dq()">ดู</button>` })}</div></section>`;
@@ -10797,15 +10796,21 @@ Export.table.toDrive({
     function dTabGo(from, to) {
       if (from === to) return;
       const M = { sat: 'satModal', soil: 'soilModal', clim: 'climModal' };
+      const fromEl = $(M[from]), toEl = $(M[to]);
+      if (!fromEl || !toEl) return;
       const pid = from === 'sat' ? (satSelK && satSelK.startsWith('plot|') ? satSelK.slice(5) : '') : from === 'soil' ? soilOpen : climPlot || '';
-      const par = mPar[M[from]];
-      hideModal(M[from]);
+      const par = mPar[M[from]], own = bfOwn[M[from]];
+      fromEl.classList.remove('fade'); toEl.classList.remove('fade');
       mBackTo = M[to]; if (par) mPar[M[to]] = par; else delete mPar[M[to]];
-      setTimeout(() => {
-        if (to === 'sat') openSat(pid ? 'plot|' + pid : undefined);
-        else if (to === 'soil') openSoil(pid || undefined);
-        else { const l = pid && wxLocs().find(o => !o.isHome && (o.plots || []).includes(pid)); if (l) climArea = l.loc; if (pid) climPlot = pid; bootstrap.Modal.getOrCreateInstance($('climModal')).show(); climRender(); climLoad(); }
-      }, 320);
+      if (own) { bfOwn[M[to]] = own; delete bfOwn[M[from]]; }
+      if (to === 'sat') openSat(pid ? 'plot|' + pid : undefined);
+      else if (to === 'soil') openSoil(pid || undefined);
+      else { const l = pid && wxLocs().find(o => !o.isHome && (o.plots || []).includes(pid)); if (l) climArea = l.loc; if (pid) climPlot = pid; bootstrap.Modal.getOrCreateInstance(toEl).show(); climRender(); climLoad(); }
+      hideModal(M[from]);
+      document.body.classList.add('modal-open'); document.body.style.overflow = 'hidden';
+      const bds = [...document.querySelectorAll('.modal-backdrop')];
+      bds.slice(1).forEach(b => b.remove());
+      requestAnimationFrame(() => { fromEl.classList.add('fade'); toEl.classList.add('fade'); });
     }
     function openClim(area) {
       if (area) climArea = area;

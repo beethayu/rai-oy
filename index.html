@@ -15035,7 +15035,7 @@ Export.table.toDrive({
         H.innerHTML = `<b>${T.n}</b> · ${T.h || `แตะไล่ตามแนว${T.n}ทีละจุด (ลากจุดเพื่อขยับได้) แล้วกด เสร็จ`}${T.k !== 'pt' && wp.cur.length ? ` (${wp.cur.length} จุด)` : ''}`;
         P.innerHTML = `<div class="wp-drawing-hd">${wpSw(wp.tool)}<b>กำลังวาด: ${T.n}</b>${T.k !== 'pt' && wp.cur.length ? `<small class="text-muted ms-auto">${wp.cur.length} จุด</small>` : ''}</div>
           <div class="d-flex gap-2 wp-act" style="position:static;padding:0;margin:0">
-          ${T.k !== 'pt' ? `<button type="button" class="btn btn-outline-secondary" ${wp.cur.length ? '' : 'disabled'} onclick="wp.cur.pop();wpDraw();wpPanel()">ย้อน</button>` : ''}
+          ${T.k !== 'pt' ? `<button type="button" class="btn btn-outline-secondary" style="min-width:44px" ${wp.cur.length ? '' : 'disabled'} onclick="wp.cur.pop();wpDraw();wpPanel()">ย้อน</button>` : ''}
           <button type="button" class="btn btn-outline-secondary${T.k === 'ln' ? '' : ' flex-fill'}" onclick="wp.tool=null;wp.cur=[];wpDraw();wpPanel()">เลิกวาด</button>
           ${T.k === 'ln' ? `<button type="button" class="btn btn-success fw-bold flex-fill" ${wp.cur.length < 2 ? 'disabled' : ''} onclick="wpFinish()">เสร็จ</button>` : ''}</div>`;
         return;

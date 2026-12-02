@@ -567,11 +567,11 @@
     .dj-g { font-size: 13px; font-weight: 600; color: #78350F; background: #FEF3C7; border-radius: 999px; padding: 1px 8px; vertical-align: 2px; white-space: nowrap; }
     .dj-w { font-size: 14.5px; color: #4A524D; margin-top: 2px; } .dj-w b { color: #1F5E3B; font-weight: 700; } .dj-x { font-size: 13.5px; color: #6B736E; margin-top: 2px; line-height: 1.45; }
     .dj-ok { color: #1F5E3B; font-size: 13px; background: #E8F2EC; border-radius: 999px; padding: 1px 8px; white-space: nowrap; } .dj-og { color: #78350F; font-size: 13px; font-weight: 700; background: #FEF3C7; border: 1px solid #FDE68A; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
-    .fm-full .modal-footer, .fm-full .fm-top { display: none !important; } .fm-full #fmFullBtn { top: 62px !important; } .fm-full #fmLyBtn { display: none; } .fm-full .fm-rbar { bottom: calc(8px + env(safe-area-inset-bottom)); } /* เต็มจอไม่มี footer → ยกแถบฝน/ดาวเทียมพ้นแถบโฮม */
-    .burn-min { display: block; width: auto !important; margin: 4px auto 2px; border: 0; background: #E8EFEA; color: #1F5C3A; border-radius: 12px; padding: 3px 10px; font-size: 13px; font-weight: 600; }
+    .fm-full .modal-footer, .fm-full .fm-top { display: none !important; } .fm-full #fmLyBtn { top: 14px !important; } .fm-full #fmGoMeBtn { top: 124px !important; } .fm-full #fmFullBtn { top: 180px !important; } .fm-full .fm-rbar { bottom: calc(8px + env(safe-area-inset-bottom)); } /* เต็มจอไม่มี footer → คงปุ่มขวาและยกแถบฝน/ดาวเทียมพ้นแถบโฮม */
+    .burn-min { display: block; width: auto !important; margin: 4px auto 2px; border: 0; background: #E8EFEA; color: #1F5C3A; border-radius: 12px; padding: 3px 12px; min-height: 44px; font-size: 13px; font-weight: 600; }
     .dmg-rec { font-size: 13.5px; margin-top: 6px; padding: 6px 10px; background: #FFF6F2; border-radius: 10px; color: #1F2A23; } .dmg-rec small { color: #6B736E; font-size: 12px; }
     .burn-list { font-size: 14px; color: #1F2A23; max-height: 120px; overflow-y: auto; } .burn-list > div { padding: 3px 0; cursor: pointer; } .burn-list span, .burn-list small { color: #6B736E; }
-    .fm-dmgtg { display: block; border: 0; background: transparent; color: #9A2B1E; font-size: 13.5px; padding: 2px 0 4px; } .fm-dmgtg { display: flex; align-items: center; justify-content: space-between; width: 100%; color: #1F2A23; }
+    .fm-dmgtg { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; background: transparent; color: #1F2A23; font-size: 13.5px; min-height: 44px; padding: 4px 0; }
     .cal-add { display: block; width: 100%; margin-top: 10px; border: 1px solid #1F5E3B; background: #fff; color: #1F5E3B; border-radius: 10px; font-size: 15.5px; font-weight: 600; padding: 9px; }
     .ch-dt { display: inline-flex; align-items: center; gap: 6px; background: #E8F2EC; color: #1F5E3B; border: 0; border-radius: 999px; font-size: 14px; font-weight: 600; padding: 5px 12px; flex: 0 0 auto; }
     .rc-day + .rc-day { border-top: 1px solid #EEF1EF; }
@@ -850,7 +850,7 @@
     .fm-rain-img { filter: blur(5px); pointer-events: none; }
     .fm-rbar { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 1001; /* เหนือเข็มทิศ leaflet-rotate (เคยทับสวิตช์) */ background: #fff; border-radius: 14px; padding: 8px 10px; box-shadow: 0 2px 10px rgba(0,0,0,.25); display: grid; gap: 5px; }
     .fm-rseg { display: flex; gap: 3px; background: #E6ECE7; border-radius: 10px; padding: 3px; flex: none; }
-    .fm-rseg button { border: 0; border-radius: 8px; padding: 5px 10px; font-weight: 700; font-size: 14.5px; background: transparent; color: #5D6B60; }
+    .fm-rseg button { border: 0; border-radius: 8px; padding: 0 10px; min-height: 44px; font-weight: 700; font-size: 13.5px; background: transparent; color: #5D6B60; display: inline-flex; align-items: center; justify-content: center; }
     .fm-rseg button.on { background: #fff; color: #1F2A24; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
     .fm-rrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15.5px; }
     .fm-rrow small { color: #5D6B60; font-size: 13.5px; }
@@ -868,24 +868,29 @@
     .wp-lay::-webkit-scrollbar { display: none; }
     .wp-lay button { flex: none; border: 0; border-radius: 999px; padding: 7px 12px; font-size: 14px; font-weight: 600; background: rgba(255,255,255,.95); color: #1F2A24; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
     .wp-lay button.on { background: #1F5E3B; color: #fff; }
-    .wp-hint { position: absolute; left: 10px; right: 68px; top: 10px; z-index: 600; margin-top: 0; }
-    .wp-tools { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-    .wp-tools button { border: 1px solid #DDE3DE; background: #fff; color: inherit; border-radius: 10px; padding: 6px 7px; font-size: 13.5px; line-height: 1.25; display: flex; align-items: center; gap: 6px; text-align: left; min-height: 46px; }
+    .wp-hint { position: absolute; left: 10px; right: 10px; top: 62px; z-index: 600; margin-top: 0; }
+    .wp-lay-pill { position: absolute; right: 10px; top: 10px; z-index: 620; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: #fff; color: #1F5E3B; font-size: 13.5px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.25); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .wp-lay-pill.on { background: #1F5E3B; color: #fff; }
+    .wp-cat { font-size: 13px; font-weight: 700; color: #1F5E3B; margin: 8px 0 5px; }
+    .wp-cat:first-child { margin-top: 0; }
+    .wp-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .wp-tools button { border: 1px solid #DDE3DE; background: #fff; color: inherit; border-radius: 10px; padding: 6px 8px; font-size: 13px; line-height: 1.25; display: flex; align-items: center; gap: 6px; text-align: left; min-height: 44px; }
     .wp-tools button:active { background: var(--green-soft); }
+    .wp-drawing-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; }
     .wp-sw { flex: none; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; font-weight: 700; }
     .wp-sw.ln { width: 22px; height: 6px; border-radius: 3px; }
     .wp-card { background: #fff; border: 1px solid #E3E8E5; border-radius: 12px; padding: 10px 12px; margin-bottom: 4px; }
-    .wp-card .h { font-size: 12.5px; color: var(--muted); }
+    .wp-card .h { font-size: 13px; color: var(--muted); }
     .wp-card .t { font-size: 17px; font-weight: 700; margin: 1px 0 4px; }
     .wp-card .l { font-size: 14.5px; line-height: 1.45; color: #1F2A24; }
-    .wp-card .nt { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
-    .wp-dleg { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; margin-top: 6px; }
-    .wp-dleg i { width: 90px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #1D4ED8, #93C5FD, #FEF08A, #D97706); }
-    .wp-dleg small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+    .wp-card .nt { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+    .wp-dleg { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; margin-top: 6px; }
+    .wp-dleg i { width: 90px; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #1D4ED8, #93C5FD, #FEF08A, #D97706); }
+    .wp-dleg small { flex-basis: 100%; color: var(--muted); font-size: 13px; }
     .wp-act { position: sticky; bottom: -8px; background: #fff; padding: 8px 0; margin-top: 4px; }
-    .wp-act .btn { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
-    .wp-sec { font-size: 12.5px; color: var(--muted); margin: 8px 0 4px; }
-    .wp-row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #EEF1EF; background: none; color: inherit; padding: 9px 2px; font-size: 14.5px; }
+    .wp-act .btn { white-space: nowrap; padding-left: 8px; padding-right: 8px; min-height: 44px; font-size: 13.5px; }
+    .wp-sec { font-size: 13px; color: var(--muted); margin: 8px 0 4px; }
+    .wp-row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #EEF1EF; background: none; color: inherit; padding: 9px 2px; min-height: 44px; font-size: 14.5px; }
     .wp-pt { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; color: #fff; font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 5px rgba(0,0,0,.5); }
     .wp-pt.sel { outline: 3px solid #FFD23F; }
     .wp-hd { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 4px solid; box-shadow: 0 1px 5px rgba(0,0,0,.5); }
@@ -902,20 +907,20 @@
     .mp-btn { position: absolute; right: 10px; z-index: 550; width: 48px; height: 48px; border-radius: 50%; border: 0; background: #fff; color: #1F5E3B; box-shadow: 0 2px 8px rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; padding: 0; }
     .mp-btn.on { background: #D4ECE3; }
     #fmMap .leaflet-top.leaflet-right { top: calc(112px + var(--fmOff,0px)); }
-    #wpMap .leaflet-top.leaflet-right { top: 58px; }
-    .ly-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1100; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #fff; border-radius: 18px 18px 0 0; padding: 12px 16px 14px; box-shadow: 0 -4px 18px rgba(0,0,0,.2); animation: fmUp .2s ease-out; }
+    #wpMap .leaflet-top.leaflet-right { top: 62px; }
+    .ly-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1100; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #fff; border-radius: 18px 18px 0 0; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 18px rgba(0,0,0,.2); animation: fmUp .2s ease-out; }
     .ly-hd { display: flex; align-items: center; justify-content: space-between; }
     .ly-hd b { font-size: 18px; }
-    .ly-hd button { border: 0; background: none; color: inherit; font-size: 22px; width: 40px; height: 40px; }
+    .ly-hd button { border: 0; background: none; color: inherit; font-size: 22px; min-width: 44px; min-height: 44px; }
     .ly-sheet .ly-hd { position: sticky; top: -12px; background: #fff; z-index: 2; padding-top: 4px; } /* หัว + ✕ ติดบนเสมอ (เคยหลุดขอบบน 18 พ.ย.) */
     .ly-h { font-size: 15px; font-weight: 700; margin: 8px 0 8px; }
-    .ly-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; border-bottom: 1px solid #EEF1EF; padding-bottom: 10px; }
+    .ly-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-bottom: 1px solid #EEF1EF; padding-bottom: 10px; }
     .ly-grid:last-child { border-bottom: 0; }
-    .ly-it { border: 0; background: none; color: inherit; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 13px; line-height: 1.25; text-align: center; }
+    .ly-it { border: 0; background: none; color: inherit; padding: 4px 2px; min-height: 44px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 13px; line-height: 1.25; text-align: center; }
     .ly-th { width: 58px; height: 58px; border-radius: 14px; border: 3px solid transparent; box-shadow: 0 0 0 1px #DDE3DE; display: flex; align-items: center; justify-content: center; font-size: 26px; background: #F1F4F2; }
     .ly-it.on .ly-th { border-color: #0E7C86; box-shadow: none; }
     .ly-it.on .ly-l { color: #0E7C86; font-weight: 700; }
-    .ly-it small { font-size: 11.5px; color: var(--muted); margin-top: -3px; }
+    .ly-it small { font-size: 13px; color: var(--muted); margin-top: -2px; }
     .wx-strip { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: #fff; color: inherit; border: 1px solid #E1E6E2; border-radius: 14px; padding: 10px 14px; margin-bottom: 4px; }
     .wx-ic { font-size: 28px; line-height: 1; }
     .wx-strip .wx-l { flex: 1; min-width: 0; }
@@ -1099,11 +1104,11 @@
     .bl-new { display: block; width: 100%; margin-top: 6px; border: 1.5px dashed #1F5E3B; background: #F1F7F2; color: #1F5E3B; border-radius: 10px; padding: 7px; font-weight: 700; font-size: 14px; }
     .bl-newbox { margin-top: 8px; border: 1.5px solid #1F5E3B; background: #F7FBF8; border-radius: 12px; padding: 10px; }
     .bl-newbox label span { display: block; font-size: 12px; color: #5A625D; }
-    .sat-key1 { display: flex; justify-content: space-between; font-size: 12.5px; } .sat-key1 i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+    .sat-key1 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; font-size: 13px; } .sat-key1 i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
     .sat-top { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
     .sat-top b { display: block; font-size: 16px; } .sat-top small { color: var(--muted); }
     .sat-key { margin-bottom: 4px; } .sat-key small { color: var(--muted); font-size: 11.5px; }
-    .sat-legend { height: 10px; border-radius: 5px; margin-top: 10px; background: linear-gradient(90deg, #A0703A, #D9A23A, #F2D94D, #B9C64A, #62A045, #2E7D32); }
+    .sat-legend { height: 6px; border-radius: 999px; margin-top: 4px; background: linear-gradient(90deg, #A0703A, #D9A23A, #F2D94D, #B9C64A, #62A045, #2E7D32); }
     .sat-h { font-size: 13px; font-weight: 600; color: var(--muted); margin: 16px 0 6px; }
     .sat-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px 10px 10px; margin-bottom: 8px; }
     .sat-row:active { background: var(--green-soft); }
@@ -2820,9 +2825,9 @@
 .fm5{--brand:#1F5E3B;--brand-dark:#15452A;--brand-soft:#E8F3EC;--ink:#16241B;--ink-2:#4B5A51;--ink-3:#4B5563;--surface:#FFFFFF;--border:#DCE5DE;--shadow:0 1px 2px rgba(20,46,30,.06);--due:#9A3412;--due-soft:#FFF1E6;--due-border:#FBD3B5;--water:#0369A1;--water-soft:#E0F2FE;--radius:14px}
 .fm5 .fm5-back{display:inline-flex;align-items:center;border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:600;font-size:14px;border-radius:9px;padding:4px 10px 4px 6px;white-space:nowrap;min-width:70px}
 .fm5 .modal-header{justify-content:space-between}.fm5 .modal-header .modal-title{flex:1;text-align:center}
-.fm5 .fm-search{background:rgba(255,255,255,.97);border:1px solid rgba(22,36,27,.11);border-radius:12px;padding:4px 5px 4px 12px;box-shadow:0 4px 14px rgba(16,32,22,.16);gap:6px;align-items:center}
-.fm5 .fm-search input{height:36px;box-shadow:none;border-radius:0;padding:0;background:transparent;min-width:0}
-.fm5 .fm-search button{height:34px;padding:0 12px;border-radius:9px;font-size:13px;font-weight:600;box-shadow:none}
+.fm5 .fm-search{background:rgba(255,255,255,.97);border:1px solid rgba(22,36,27,.11);border-radius:12px;padding:3px 4px 3px 12px;box-shadow:0 4px 14px rgba(16,32,22,.16);gap:6px;align-items:center}
+.fm5 .fm-search input{height:44px;box-shadow:none;border-radius:0;padding:0;background:transparent;min-width:0;font-size:16px}
+.fm5 .fm-search button{height:44px;min-width:56px;padding:0 12px;border-radius:9px;font-size:13.5px;font-weight:600;box-shadow:none}
 .fm5 .fm-leg{display:flex;flex-wrap:nowrap;gap:6px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none;background:none;box-shadow:none;padding:2px 0}
 .fm5 .fm-leg::-webkit-scrollbar{display:none}
 .fm5 .fm-leg span{height:28px;padding:0 9px;border-radius:999px;border:1px solid rgba(22,36,27,.1);background:rgba(255,255,255,.94);color:#16241B;font-weight:600;flex-shrink:0;box-shadow:0 1px 4px rgba(16,32,22,.12)}
@@ -2917,8 +2922,18 @@
 .fm5 .sat-flag{margin:0;font-size:13px;color:var(--due);font-weight:600}
 .fm5 .fm5-note{font-size:13px;color:var(--ink);line-height:1.4;padding:0 2px}
 .fm5 .fm-rbar,.fm5 .fm-hint{background:rgba(255,255,255,.97);border:1px solid var(--border);border-radius:13px;box-shadow:0 4px 12px rgba(20,46,30,.12),0 1px 3px rgba(20,46,30,.06);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.fm-sat-ui .mp-btn:not(#fmLyBtn),.fm-sat-ui #fmMap .leaflet-control-rotate{display:none!important} /* แบบ map2: ดาวเทียมเปิด = ซ่อนปุ่มกลม เหลือปุ่มเลเยอร์ไว้ปิด/ตั้งค่า */
-.fm5 .fm-top .fm-satbar{position:static;margin-top:6px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch} /* ก้อน 4: แผ่นลอยดาวเทียมใต้ช่องค้นหา ตามแบบ map2 · ปุ่มกลมเลื่อนลงตาม --fmOff */
+#farmMapModal .modal-footer,#wpModal .modal-footer{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
+.fm5 .fm-satbar{position:absolute;left:8px;right:8px;bottom:8px;z-index:1001;max-height:50vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 10px 8px;gap:6px}
+.fm5 .fm-satbar.is-min{padding:4px 8px 6px;gap:4px}
+.fm5 .fm-sat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.fm5 .fm-sat-info{display:flex;align-items:center;gap:6px;min-width:0;flex:1;flex-wrap:wrap}
+.fm5 .fm-sat-mode{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
+.fm5 .fm-sat-date{font-size:13px;color:var(--ink-3);white-space:nowrap}
+.fm5 .fm-sat-tgl{min-height:44px;padding:0 12px;border-radius:9px;border:1px solid var(--border);background:#F4F7F5;color:var(--brand-dark);font-size:13px;font-weight:700;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.fm5 .fm-sat-mseg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+.fm5 .fm-sat-mseg button{padding:0 2px;font-size:13px;white-space:nowrap;min-width:0;min-height:44px}
+.fm5 .fm-sat-strip{height:5px;border-radius:999px;width:100%}
+.fm5 .fm-sat-note{color:#5D6B60;font-size:13px;line-height:1.38}
 .fm5 .fm-hint{padding:8px 11px;font-size:13.5px;color:var(--ink);line-height:1.38}
 .fm5 .fm-hint b{font-weight:700}
 .fm5 .fm-rbar .fm-rseg{background:#E6ECE7;border-radius:9px;padding:2px;gap:2px}
@@ -4082,13 +4097,13 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
             </form>
             <div class="fm-res" id="fmRes" style="display:none"></div>
             <div class="fm-hint" id="fmHint" style="display:none"></div>
-            <div class="fm-rbar fm-satbar" id="fmSatBar" style="display:none"></div>
           </div>
           <div style="display:none"><button type="button" id="fmLayerBtn"></button><button type="button" id="fmPoiBtn"></button><button type="button" id="fmLandBtn"></button><button type="button" id="fmRainBtn"></button><button type="button" id="fmSatBtn"></button></div>
-          <button type="button" class="mp-btn" style="top:calc(62px + var(--fmOff,0px))" id="fmLyBtn" onclick="lyToggle('fm')" aria-label="เลเยอร์"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3 2.5 8.2 12 13.4l9.5-5.2z" fill="#1F5E3B"/><path d="M4.6 11.6 2.5 12.8 12 18l9.5-5.2-2.1-1.2L12 15.7z" fill="#1F5E3B" opacity=".55"/></svg></button>
-          <button type="button" class="mp-btn" style="top:calc(180px + var(--fmOff,0px))" onclick="fmGoMe()" aria-label="ไปที่ฉัน"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="#1E6FD9" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="#1E6FD9"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke="#1E6FD9" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <button type="button" class="mp-btn" style="top:calc(68px + var(--fmOff,0px))" id="fmLyBtn" onclick="lyToggle('fm')" aria-label="เลเยอร์"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3 2.5 8.2 12 13.4l9.5-5.2z" fill="#1F5E3B"/><path d="M4.6 11.6 2.5 12.8 12 18l9.5-5.2-2.1-1.2L12 15.7z" fill="#1F5E3B" opacity=".55"/></svg></button>
+          <button type="button" class="mp-btn" style="top:calc(182px + var(--fmOff,0px))" id="fmGoMeBtn" onclick="fmGoMe()" aria-label="ไปที่ฉัน"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="#1E6FD9" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="#1E6FD9"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke="#1E6FD9" stroke-width="2" stroke-linecap="round"/></svg></button>
           <button type="button" class="mp-btn" style="top:calc(240px + var(--fmOff,0px))" id="fmFullBtn" onclick="fmFull()" aria-label="ดูแผนที่เต็มจอ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F5E3B" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
           <div class="ly-sheet" id="fmLy" style="display:none"></div>
+          <div class="fm-rbar fm-satbar is-min" id="fmSatBar" style="display:none"></div>
           <div class="fm-rbar" id="fmRainBar" style="display:none">
             <div class="fm-rrow"><div class="fm-rseg"><button type="button" id="fmRainH" onclick="fmRainMode('h')">รายชั่วโมง</button><button type="button" id="fmRainD" onclick="fmRainMode('d')">รายวัน</button></div><b id="fmRainLbl" class="text-end">…</b></div>
             <div class="fm-rsum" id="fmRainSum">กำลังโหลดพยากรณ์…</div>
@@ -4133,7 +4148,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         </div>
         <div class="modal-body">
           <div id="wpMap"></div>
-          <button type="button" class="mp-btn" style="top:10px" onclick="lyToggle('wp')" aria-label="เลเยอร์"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3 2.5 8.2 12 13.4l9.5-5.2z" fill="#1F5E3B"/><path d="M4.6 11.6 2.5 12.8 12 18l9.5-5.2-2.1-1.2L12 15.7z" fill="#1F5E3B" opacity=".55"/></svg></button>
+          <button type="button" class="wp-lay-pill" id="wpLayBtn" onclick="lyToggle('wp')" aria-label="ชั้นช่วยดู"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8.2 12 13.4l9.5-5.2z" fill="currentColor"/><path d="M4.6 11.6 2.5 12.8 12 18l9.5-5.2-2.1-1.2L12 15.7z" fill="currentColor" opacity=".65"/></svg><span id="wpLayTxt">ชั้นช่วยดู</span></button>
           <div class="ly-sheet" id="wpLy" style="display:none"></div>
           <div class="fm-hint wp-hint" id="wpHint" style="display:none"></div>
         </div>
@@ -13309,7 +13324,14 @@ Export.table.toDrive({
     // ดูภาพดาวเทียม (จุดอ่อน/น้ำขัง) = ซ่อนพื้นที่เสียหายที่วาดไว้ให้อัตโนมัติ (18 พ.ย. 69 ผู้ใช้: ปิดที่วาดไฟไหม้ไม่ได้ บังจุดอ่อน) · ปุ่มในแถบเปิดกลับได้
     let fmDmgShow = (() => { try { return localStorage.getItem('raioy_dmgshow') !== '0'; } catch (e) { return true; } })(); // จำค่าที่ผู้ใช้เลือกไว้ทุกแท็บ จนกว่าจะกดเปลี่ยน (18 พ.ย.)
     const fmDmgHidden = () => fmSatOn && !fmDmgShow; // สีปกติ = เริ่มแสดง · จุดอ่อน/น้ำขัง = เริ่มซ่อน · ทุกโหมดมีปุ่มเปิดปิด
-    let fmSatOn = false, fmSatMode = 'n', fmSatWant = false, fmSatLayer = null, fmSatDate = {}, fmSatOv = {};
+    let fmSatOn = false, fmSatMode = 'n', fmSatWant = false, fmSatExp = false, fmSatLayer = null, fmSatDate = {}, fmSatOv = {};
+    function fmSyncBars() {
+      const m = $('farmMapModal'), full = !!(m && m.classList.contains('fm-full'));
+      const hide = !full && !!(fmSel || fmSpot || fmEdit || kmItems || fmTools) && !fmSheetMin;
+      const sb = $('fmSatBar'), rb = $('fmRainBar');
+      if (sb) sb.style.display = fmSatOn && !hide ? '' : 'none';
+      if (rb) rb.style.display = fmRain && !hide ? '' : 'none';
+    }
     // ภาพ "ก่อน" ที่ใช้เทียบในแผงล่าง = ภาพใสก่อนหน้า (แห้งลง = คู่ภาพเดียวกับที่คำนวณ) · เทียบละเอียดอยู่ในโหมดเต็มจอ cmpOpen
     let fmSatBef = {};
     function fmBefOf(x) { const d = fmSatDate[x.key] || (x.last && x.last.d), b = fmSatBef[x.key]; if (!d) return null;
@@ -13317,19 +13339,30 @@ Export.table.toDrive({
       return (b && b < d && x.good.find(q => q.d === b)) || x.good.filter(q => q.d < d).pop() || null; }
     function fmSatToggle(on) {
       fmSatOn = on === undefined ? !fmSatOn : !!on;
-      $('fmSatBtn').classList.toggle('on', fmSatOn); $('fmSatBar').style.display = fmSatOn ? '' : 'none'; $('farmMapModal').classList.toggle('fm-sat-ui', fmSatOn); $('fmMap').classList.toggle('fm-saton', fmSatOn);
+      $('fmSatBtn').classList.toggle('on', fmSatOn); $('farmMapModal').classList.toggle('fm-sat-ui', fmSatOn); $('fmMap').classList.toggle('fm-saton', fmSatOn);
       if (fmSatOn && fmRain) fmRainToggle();
-      if (!fmSatOn) { fmSatDate = {}; if (fmSatLayer) fmSatLayer.clearLayers(); fmSatOv = {}; fmRender(); return; }
-      satEnsure(() => { fmSatBarHtml(); fmRender(); fmSatDraw(); });
+      if (!fmSatOn) { fmSatExp = false; fmSatDate = {}; if (fmSatLayer) fmSatLayer.clearLayers(); fmSatOv = {}; fmSyncBars(); fmRender(); return; }
+      fmSyncBars();
+      satEnsure(() => { fmSatBarHtml(); fmSyncBars(); fmRender(); fmSatDraw(); });
     }
     function fmSatSetMode(m) { fmSatMode = m; fmRender(); if (m === 'f') soilLoad(); fmSatBarHtml(); fmSatDraw(); fmPanel(true); }
     function fmSatBarHtml() {
-      const W = fmSatMode === 'w', F = fmSatMode === 'f', latest = (satData.sat || []).reduce((m, r) => r[0] > m ? r[0] : m, '');
-      $('fmSatBar').innerHTML = `<div class="fm-rrow"><div class="fm-rseg"><button type="button" class="${fmSatMode === 'n' ? 'on' : ''}" onclick="fmSatSetMode('n')">สีปกติ</button><button type="button" class="${W ? 'on' : ''}" onclick="fmSatSetMode('w')">จุดอ่อน</button><button type="button" class="${F ? 'on' : ''}" onclick="fmSatSetMode('f')">น้ำขัง</button><button type="button" class="${fmSatMode === 'b' ? 'on' : ''}" onclick="fmSatSetMode('b')">แห้งลง</button></div><small>${F ? (spotBusy ? 'กำลังสร้างภาพ…' : '2 ปีย้อนหลัง') : 'ภาพ ' + (latest ? satDs(latest) : '-')}</small></div>
+      const sb = $('fmSatBar'); if (!sb) return;
+      const W = fmSatMode === 'w', F = fmSatMode === 'f', B = fmSatMode === 'b', latest = (satData.sat || []).reduce((m, r) => r[0] > m ? r[0] : m, '');
+      const mLbl = B ? 'แห้งลง' : F ? 'น้ำขัง 2 ปี' : W ? 'จุดอ่อน' : 'สีปกติ';
+      const dTxt = F ? (spotBusy ? 'กำลังสร้างภาพ…' : '2 ปีย้อนหลัง') : 'ภาพ ' + (latest ? satDs(latest) : '-');
+      const strip = B ? 'linear-gradient(90deg,#9E100A,#F05A14,#E5E7EB)' : F ? 'linear-gradient(90deg,#9ECCFF,#5A9EF2,#1F6BD9,#0D3A9E)' : W ? 'linear-gradient(90deg,#CC261F,#F58C33,#EDE6B8,#2E8C38)' : 'linear-gradient(90deg,#A0703A,#D9A23A,#F2D94D,#B9C64A,#62A045,#2E7D32)';
+      sb.classList.toggle('is-min', !fmSatExp);
+      const head = `<div class="fm-sat-head"><div class="fm-sat-info"><span class="fm-sat-mode">🛰️ ${mLbl}</span><span class="fm-sat-date">${dTxt}</span></div><button type="button" class="fm-sat-tgl" aria-expanded="${fmSatExp ? 'true' : 'false'}" onclick="fmSatExp=!fmSatExp;fmSatBarHtml()">${fmSatExp ? '▾ ย่อ' : '▴ ตัวเลือก'}</button></div>`;
+      if (!fmSatExp) {
+        sb.innerHTML = `${head}<div class="fm-sat-strip" style="background:${strip}"></div>`;
+        return;
+      }
+      sb.innerHTML = `${head}<div class="fm-rseg fm-sat-mseg"><button type="button" class="${fmSatMode === 'n' ? 'on' : ''}" onclick="fmSatSetMode('n')">สีปกติ</button><button type="button" class="${W ? 'on' : ''}" onclick="fmSatSetMode('w')">จุดอ่อน</button><button type="button" class="${F ? 'on' : ''}" onclick="fmSatSetMode('f')">น้ำขัง 2 ปี</button><button type="button" class="${B ? 'on' : ''}" onclick="fmSatSetMode('b')">แห้งลง</button></div>
         ${(gData.damages || []).some(x => pPath(x.boundary).length >= 3) ? `<button type="button" class="fm-dmgtg" onclick="fmDmgShow=!fmDmgShow;try{localStorage.setItem('raioy_dmgshow',fmDmgShow?'1':'0')}catch(e){};fmRender();fmSatBarHtml()"><span>🔥 แสดงรอยเสียหายที่วาดไว้</span><span class="fm-sw ${fmDmgShow ? 'on' : ''}"></span></button>` : ''}
-        ${fmSatMode === 'b' ? burnBarHtml() : F ? `<div class="sat-key1"><span><i style="background:#9ECCFF"></i>เห็นน้ำ 1 ครั้ง</span><span><i style="background:#5A9EF2"></i>2</span><span><i style="background:#1F6BD9"></i>3–4</span><span><i style="background:#0D3A9E"></i>5+</span><span><i style="background:#8C8C8C"></i>ข้อมูลน้อย</span></div><small style="color:#6B736E;font-size:12px">นับเฉพาะตอนอ้อยเล็ก/หลังตัด (ใต้อ้อยสูงมองไม่เห็นน้ำ) · สีเข้ม = แอ่งน้ำขังบ่อย</small>`
-        : W ? `<div class="sat-key1"><span><i style="background:#CC261F"></i>อ่อนมาก</span><span><i style="background:#F58C33"></i>อ่อนกว่า</span><span><i style="background:#EDE6B8"></i>ปกติ</span><span><i style="background:#2E8C38"></i>ดีกว่า</span></div>`
-          : `<div><div class="sat-legend" style="margin-top:0"></div><div class="fm-rrow"><small>ดินโล่ง</small><small>กำลังโต</small><small>เขียวเต็ม</small></div><small style="color:#6B736E;font-size:12px">สีเลือกดัชนีตามอายุอ้อยให้เอง: อ้อยเล็ก &lt; 3 เดือน MSAVI (หักสีดิน) · โตกว่านั้น NDVI${satNextTxt()}</small></div>`}<div class="fm-attr">ภาพพื้นหลัง © Esri · Leaflet</div>`;
+        ${B ? burnBarHtml() : F ? `<div class="fm-sat-strip" style="background:${strip}"></div><div class="sat-key1"><span><i style="background:#9ECCFF"></i>1 ครั้ง</span><span><i style="background:#5A9EF2"></i>2</span><span><i style="background:#1F6BD9"></i>3–4</span><span><i style="background:#0D3A9E"></i>5+</span><span><i style="background:#8C8C8C"></i>ข้อมูลน้อย</span></div><div class="fm-sat-note">นับเฉพาะตอนอ้อยเล็ก/หลังตัด · สีเข้ม = แอ่งน้ำขังบ่อย</div>`
+        : W ? `<div class="fm-sat-strip" style="background:${strip}"></div><div class="sat-key1"><span><i style="background:#CC261F"></i>อ่อนมาก</span><span><i style="background:#F58C33"></i>อ่อนกว่า</span><span><i style="background:#EDE6B8"></i>ปกติ</span><span><i style="background:#2E8C38"></i>ดีกว่า</span></div>`
+          : `<div><div class="sat-legend"></div><div class="fm-rrow"><small>ดินโล่ง</small><small>กำลังโต</small><small>เขียวเต็ม</small></div><div class="fm-sat-note">เลือกดัชนีตามอายุอ้อยให้เอง: อ้อยเล็ก &lt; 3 เดือน MSAVI · โตกว่านั้น NDVI${satNextTxt()}</div></div>`}<div class="fm-attr">ภาพพื้นหลัง © Esri · Leaflet</div>`;
     }
     function fmSatDraw() {
       if (!fmMap || !fmSatOn || !satInfo) return;
@@ -13522,7 +13555,7 @@ Export.table.toDrive({
         else if (onGrab || fmSheetMin) { e.preventDefault(); fmSheetT = Date.now(); fmSheetSet(onGrab ? !fmSheetMin : false); } }, { passive: false });
       document.addEventListener('click', e => { if (Date.now() - fmSheetT < 600) return; const g = e.target.closest && e.target.closest('.fm-sheet .grab'); if (g) fmSheetSet(!fmSheetMin); else if (e.target.closest && e.target.closest('.fm-sheet.fm-min') && !e.target.closest('button,a')) fmSheetSet(false); });
     })();
-    function fmSheetSet(min) { fmSheetMin = min; document.querySelectorAll('.fm-sheet').forEach(el => el.classList.toggle('fm-min', min)); document.querySelectorAll('.fm-wp').forEach(el => el.style.display = min ? 'none' : ''); setTimeout(() => fmMap && fmMap.invalidateSize(), 50); }
+    function fmSheetSet(min) { fmSheetMin = min; document.querySelectorAll('.fm-sheet').forEach(el => el.classList.toggle('fm-min', min)); document.querySelectorAll('.fm-wp').forEach(el => el.style.display = min ? 'none' : ''); fmSyncBars(); setTimeout(() => fmMap && fmMap.invalidateSize(), 50); }
     function burnSheetLine(x) {
       const pr = burnPairOf(x), r = pr && burnRes[x.id + '|' + pr.A + '|' + pr.B];
       if (!pr) return '<div class="dmg-rec">🛰️ ยังไม่มีภาพใสสองภาพติดกันให้เทียบ</div>';
@@ -13537,7 +13570,7 @@ Export.table.toDrive({
       return `<div class="sat-key1"><span><i style="background:#9E100A"></i>แห้งตายแรง (ไฟ/ยา)</span><span><i style="background:#F05A14"></i>ใบแห้งลงชัด</span></div>`
         + `<button type="button" class="burn-min" onclick="burnMin=!burnMin;fmSatBarHtml()">${burnMin ? `▴ รายการ (${hit.length})` : '▾ ย่อ'}</button>`
         + (burnMin ? '' : `<div class="burn-list">${(() => { const tot = (satInfo ? satInfo.items : []).filter(x => !x.land && burnPairOf(x)).length; return L.length < tot ? `<div style="color:#6B736E;font-size:13px">⏳ กำลังเทียบภาพ ${L.length}/${tot} แปลง…</div>` : `<div style="color:#6B736E;font-size:13px">เทียบครบ ${tot} แปลง · ป้ายบนแผนที่บอกผลแต่ละแปลง</div>`; })()}${!L.length ? '' : !hit.length ? `ไม่เห็นจุดที่เขียวกลายเป็นแห้งในภาพล่าสุด (เทียบ ${L.length} แปลง)` : hit.map(o => `<div onclick="burnGo('${qa(o.x.key)}')"><b>${esc(o.x.name)}</b> เสียหาย ~${r1(o.r.dmg || o.r.rai)} ไร่ <span>(${satDs(o.r.A)} → ${satDs(o.r.B)})</span><br><small>${esc(o.r.cause)}</small></div>`).join('')}</div>`
-        + (burnMin ? '' : `<small style="color:#6B736E;font-size:12px">จุดที่เขียวกลายเป็นแห้ง (ไฟ ยาฆ่าหญ้า ตัด อ้อยล้ม ดาวเทียมแยกไม่ได้ ดูสาเหตุจากบันทึก) · เทียบภาพใสสองภาพล่าสุดของแต่ละแปลง · ไร่ = ก้อนสีแดงในจุดอ่อนที่ทับจุดที่เพิ่งแห้งลง (คลาด ~20–30%) · แตะชื่อแปลงเพื่อซูม · ต้องไปดูหน้างาน</small>`));
+        + (burnMin ? '' : `<small style="color:#6B736E;font-size:13px">จุดที่เขียวกลายเป็นแห้ง (ไฟ ยาฆ่าหญ้า ตัด อ้อยล้ม ดาวเทียมแยกไม่ได้ ดูสาเหตุจากบันทึก) · เทียบภาพใสสองภาพล่าสุดของแต่ละแปลง · ไร่ = ก้อนสีแดงในจุดอ่อนที่ทับจุดที่เพิ่งแห้งลง (คลาด ~20–30%) · แตะชื่อแปลงเพื่อซูม · ต้องไปดูหน้างาน</small>`));
     }
     const fmSatCur = x => x.good.find(q => q.d === fmSatDate[x.key]) || x.last;
     function fmSatPick(key, d) {
@@ -13749,6 +13782,7 @@ Export.table.toDrive({
     function fmFull(on) {
       const m = $('fmMap').closest('.modal'); on = on === undefined ? !m.classList.contains('fm-full') : on; m.classList.toggle('fm-full', on);
       $('fmFullBtn').innerHTML = on ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F5E3B" stroke-width="2.2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F5E3B" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+      fmSyncBars();
       setTimeout(() => { try { fmMap.invalidateSize(); } catch (e) {} }, 60);
     }
     function fmRender() {
@@ -13893,7 +13927,7 @@ Export.table.toDrive({
     }
     function fmRainToggle() {
       if (!fmRain && fmSatOn) fmSatToggle(false);
-      fmRain = !fmRain; $('fmRainBtn').classList.toggle('on', fmRain); $('fmRainBar').style.display = fmRain ? '' : 'none'; $('fmMap').classList.toggle('fm-raining', fmRain);
+      fmRain = !fmRain; $('fmRainBtn').classList.toggle('on', fmRain); $('fmMap').classList.toggle('fm-raining', fmRain); fmSyncBars();
       if (fmRain) { fmRainT = 0; fmRainMode(fmRainM); wxLoad();
         const all = gData.plots.flatMap(p => pPath(p.boundary)).concat(num(S('HOME_LAT')) ? [[num(S('HOME_LAT')), num(S('HOME_LNG'))]] : []);
         if (all.length) fmMap.fitBounds(L.latLngBounds(all), { paddingTopLeft: [30, 130], paddingBottomRight: [30, 200], maxZoom: 14 }); } else { if (fmRainOv) { fmMap.removeLayer(fmRainOv); fmRainOv = null; } fmLabels(); }
@@ -13988,6 +14022,7 @@ Export.table.toDrive({
     }
     function fmPanel(still) {
       const P = $('fmPanel'), H = $('fmHint');
+      fmSyncBars();
       if (fmEdit) { fmEditPanel(); return; }
       if (kmItems) { kmPanel(); return; }
       H.style.display = 'none';
@@ -14518,10 +14553,10 @@ Export.table.toDrive({
         if (!wp) return;
         const st = (on, s, ok) => !on ? '' : s === 'load' ? 'กำลังโหลด…' : s === 'err' ? 'โหลดไม่ได้' : ok || '';
         base = [{ on: wpUseSat, l: 'ดาวเทียม', th: LY_TH.sat, a: 'wpBaseT(true)' }, { on: !wpUseSat, l: 'แผนที่ถนน', th: LY_TH.street, a: 'wpBaseT(false)' }];
-        items = [{ on: wp.lay.spot, l: 'น้ำขัง 2 ปี', s: st(wp.lay.spot, wp.spotSt), th: LY_TH.spot, a: "wpLayT('spot')" },
-          { on: wp.lay.dem, l: 'ที่ลุ่ม–ที่ดอน', s: st(wp.lay.dem, wp.demSt, 'รอบแปลง 1 กม.'), th: LY_TH.dem, a: "wpLayT('dem')" },
-          { on: wp.lay.osm, l: 'ทางน้ำในแผนที่', s: st(wp.lay.osm, wp.osmSt, wp.osm ? wp.osm.length + ' เส้น' : ''), ic: '<svg width="34" height="20"><path d="M2 14c6-10 10 4 16-4s10 2 14-4" fill="none" stroke="#3BA7E0" stroke-width="3" stroke-dasharray="2 4" stroke-linecap="round"/></svg>', a: "wpLayT('osm')" },
-          { on: wp.lay.weak, l: 'จุดอ่อนอ้อย', s: st(wp.lay.weak, wp.weakSt, wp.weakD ? 'ภาพ ' + satDs(wp.weakD) : ''), th: 'background:linear-gradient(135deg,#F3E9C6 0 45%,#F08A2C 45% 62%,#D93A2B 62% 72%,#2F8F3A 72%)', a: "wpLayT('weak')" },
+        items = [{ on: wp.lay.spot, l: 'จุดน้ำขังดาวเทียม', s: st(wp.lay.spot, wp.spotSt, 'ย้อน 2 ปี'), th: LY_TH.spot, a: "wpLayT('spot')" },
+          { on: wp.lay.dem, l: 'ลูกศรลาด DEM / จุดต่ำสุด', s: st(wp.lay.dem, wp.demSt, 'รอบแปลง 1 กม.'), th: LY_TH.dem, a: "wpLayT('dem')" },
+          { on: wp.lay.osm, l: 'คลอง/แหล่งน้ำ OSM', s: st(wp.lay.osm, wp.osmSt, wp.osm ? wp.osm.length + ' เส้น' : ''), ic: '<svg width="34" height="20"><path d="M2 14c6-10 10 4 16-4s10 2 14-4" fill="none" stroke="#3BA7E0" stroke-width="3" stroke-dasharray="2 4" stroke-linecap="round"/></svg>', a: "wpLayT('osm')" },
+          { on: wp.lay.weak, l: 'จุดอ่อน', s: st(wp.lay.weak, wp.weakSt, wp.weakD ? 'ภาพ ' + satDs(wp.weakD) : ''), th: 'background:linear-gradient(135deg,#F3E9C6 0 45%,#F08A2C 45% 62%,#D93A2B 62% 72%,#2F8F3A 72%)', a: "wpLayT('weak')" },
           { on: wp.lay.lbl, l: 'ป้ายข้อความ', s: 'หมายเหตุ/ต่ำสุด', ic: '<span style="background:#fff;border-radius:5px;padding:0 4px;font:700 11px sans-serif;color:#1F2A24;box-shadow:0 1px 3px rgba(0,0,0,.3)">ลึก 50</span>', a: "wpLayT('lbl')" }];
       }
       if (m === 'fm') { // v5: แผ่นล่าง ภาพพื้น (ปุ่มแบ่งช่อง) + ชั้นข้อมูล (สวิตช์)
@@ -14537,9 +14572,9 @@ Export.table.toDrive({
         return;
       }
       const it = x => `<button type="button" class="ly-it${x.on ? ' on' : ''}" onclick="${x.a};lyRender('${m}')"><span class="ly-th" style="${x.th || ''}">${x.ic || ''}</span><span class="ly-l">${x.l}</span>${x.s ? `<small>${x.s}</small>` : ''}</button>`;
-      E.innerHTML = `<div class="ly-hd"><b>เลเยอร์</b><button type="button" onclick="lyToggle('${m}')" aria-label="ปิด">✕</button></div>
+      E.innerHTML = `<div class="ly-hd"><b>${m === 'wp' ? 'ชั้นช่วยดู' : 'เลเยอร์'}</b><button type="button" onclick="lyToggle('${m}')" aria-label="ปิด">✕</button></div>
         <div class="ly-h">ประเภทแผนที่</div><div class="ly-grid">${base.map(it).join('')}</div>
-        <div class="ly-h">บนแผนที่</div><div class="ly-grid">${items.map(it).join('')}</div>`;
+        <div class="ly-h">${m === 'wp' ? 'ชั้นช่วยดู 4 ชั้น + ป้าย' : 'บนแผนที่'}</div><div class="ly-grid">${items.map(it).join('')}</div>`;
     }
     // ===== 💧 แผนน้ำรายแปลง =====
     // วาดหัว/ท้ายแปลง คลอง คูที่จะขุด ทางลาด แนวร่อง จุดถม/ปาด + ซ้อนจุดน้ำขัง (ดาวเทียม 2 ปี) + ความสูงพื้น (Copernicus DEM 30 ม.) + ทางน้ำจาก OpenStreetMap
@@ -14657,7 +14692,15 @@ Export.table.toDrive({
     }
 
     // ---------- ชั้นซ้อน ----------
-    function wpLayBar() { if (lyOpen === 'wp') lyRender('wp'); }
+    function wpLayBar() {
+      const btn = $('wpLayBtn'), txt = $('wpLayTxt');
+      if (wp && btn && txt) {
+        const n = ['spot', 'dem', 'osm', 'weak'].filter(k => wp.lay[k]).length;
+        txt.textContent = n ? `ชั้นช่วยดู (${n})` : 'ชั้นช่วยดู';
+        btn.classList.toggle('on', n > 0);
+      }
+      if (lyOpen === 'wp') lyRender('wp');
+    }
     function wpLayT(k) {
       wp.lay[k] = !wp.lay[k];
       // จุดอ่อน กับ สีความสูง ทาทับทั้งแปลงทั้งคู่ → เปิดได้ทีละอย่าง
@@ -14990,9 +15033,10 @@ Export.table.toDrive({
         const T = WP_T[wp.tool];
         H.style.display = 'block';
         H.innerHTML = `<b>${T.n}</b> · ${T.h || `แตะไล่ตามแนว${T.n}ทีละจุด (ลากจุดเพื่อขยับได้) แล้วกด เสร็จ`}${T.k !== 'pt' && wp.cur.length ? ` (${wp.cur.length} จุด)` : ''}`;
-        P.innerHTML = `<div class="d-flex gap-2">
+        P.innerHTML = `<div class="wp-drawing-hd">${wpSw(wp.tool)}<b>กำลังวาด: ${T.n}</b>${T.k !== 'pt' && wp.cur.length ? `<small class="text-muted ms-auto">${wp.cur.length} จุด</small>` : ''}</div>
+          <div class="d-flex gap-2 wp-act" style="position:static;padding:0;margin:0">
           ${T.k !== 'pt' ? `<button type="button" class="btn btn-outline-secondary" ${wp.cur.length ? '' : 'disabled'} onclick="wp.cur.pop();wpDraw();wpPanel()">ย้อน</button>` : ''}
-          <button type="button" class="btn btn-outline-secondary${T.k === 'ln' ? '' : ' flex-fill'}" onclick="wp.tool=null;wp.cur=[];wpDraw();wpPanel()">ยกเลิก</button>
+          <button type="button" class="btn btn-outline-secondary${T.k === 'ln' ? '' : ' flex-fill'}" onclick="wp.tool=null;wp.cur=[];wpDraw();wpPanel()">เลิกวาด</button>
           ${T.k === 'ln' ? `<button type="button" class="btn btn-success fw-bold flex-fill" ${wp.cur.length < 2 ? 'disabled' : ''} onclick="wpFinish()">เสร็จ</button>` : ''}</div>`;
         return;
       }
@@ -15012,7 +15056,7 @@ Export.table.toDrive({
       const card = `<div class="wp-card"><div class="wp-sum" onclick="wp.more=!wp.more;wpPanel()"><div class="h">สรุปแผนน้ำ${wp.updated ? ' · บันทึก ' + esc(wp.updated) : ''}<span class="chev">${more ? 'ย่อ ▲' : 'รายละเอียด ▼'}</span></div>
         <div class="t" style="color:${bad ? '#B45309' : wp.feats.length ? '#1F5E3B' : '#1F2A24'}">${esc(S.title)}</div></div>
         ${S.warn.map(x => `<div class="l" style="color:#B45309;font-weight:600">${esc(x)}</div>`).join('')}
-        ${!wp.feats.length ? '<div class="l">กด <b>＋ วาด</b> แล้วเริ่มจาก <b>หัวแปลง</b> กับ <b>ท้ายแปลง</b> ต่อด้วย <b>ทางลาด</b> ที่รู้ (สูง → ต่ำ)</div>' : ''}
+        ${!wp.feats.length ? '<div class="l">กด <b>+ วาดแผนน้ำ</b> แล้วเริ่มจาก <b>หัวแปลง</b> กับ <b>ท้ายแปลง</b> ต่อด้วย <b>ทางลาด</b> ที่รู้ (สูง → ต่ำ)</div>' : ''}
         ${!more ? `${S.cmp ? `<div class="l fw-bold">${esc(S.cmp)}</div>` : ''}</div>` : `
         ${S.lines.map(x => `<div class="l">${esc(x)}</div>`).join('')}
         ${S.spot ? `<div class="l">${esc(S.spot)}</div>` : ''}
@@ -15022,11 +15066,16 @@ Export.table.toDrive({
 
         ${S.D ? `<div class="wp-dleg"><span>ต่ำ</span><i></i><span>สูง</span><small>สี = สูงต่ำของพื้นที่รอบแปลง (ต่างกัน ${S.D.span.toFixed(1)} ม.) · ละเอียดไม่พอดูทางลาดในแปลง (ปรับที่ลาดแค่ 20–60 ซม.) ใช้ดูว่าแปลงอยู่ที่ลุ่มหรือที่ดอน</small></div>` : ''}
         <div class="nt">${S.spot ? 'น้ำขัง: ภาพ Sentinel-2 ย้อน 2 ปี เห็นได้เฉพาะตอนอ้อยเล็ก/หลังตัด · ' : ''}${S.D || wp.lay.dem ? `ความสูง: ${S.D && S.D.src === 'srtm' ? 'SRTM 30 ม. (NASA ปี 2543 ผ่าน AWS Terrain Tiles)' : 'Copernicus DEM 30 ม. (ESA, เรดาร์ปี 2554–2558)'} เป็นความสูงผิวบนรวมต้นไม้ คลาดเคลื่อนได้ 1–2 ม. ดูได้แค่แนวโน้มทั้งแปลง แอ่งเล็กในแปลงมองไม่เห็น · ` : ''}ทางน้ำในแผนที่จาก OpenStreetMap มักไม่มีคลองดินเล็ก</div></div>`}`;
-      const tools = WP_ORDER.map(t => `<button type="button" onclick="wpTool('${t}')">${wpSw(t)}<span>${WP_T[t].n}</span></button>`).join('');
+      const wpCats = [
+        ['จุดน้ำ', ['in', 'out']],
+        ['เส้นทางน้ำ/ร่อง', ['slope', 'supply', 'drain', 'ditch', 'row']],
+        ['ระดับดิน', ['up', 'low']]
+      ];
+      const tools = wpCats.map(([lbl, ks]) => `<div class="wp-cat">${lbl}</div><div class="wp-tools">${ks.map(t => `<button type="button" onclick="wpTool('${t}')">${wpSw(t)}<span>${WP_T[t].n}</span></button>`).join('')}</div>`).join('');
       const list = wp.feats.map((x, i) => { const T = WP_T[x.t]; return `<button type="button" class="wp-row" onclick="wpSel(${i})">${wpSw(x.t)}<span class="flex-fill">${T.n}${x.n ? ` · <span class="text-muted">${esc(x.n)}</span>` : ''}</span><small class="text-muted">${T.k === 'pt' ? wpSide(G, x.p[0]) : '~' + Math.round(wpLen(G, x.p)) + ' ม.'}</small></button>`; }).join('');
-      P.innerHTML = `${wp.tools ? `<div class="wp-sec mt-0">เลือกสิ่งที่จะวาด แล้วแตะบนแผนที่</div><div class="wp-tools mb-2">${tools}</div>` : ''}${card}
+      P.innerHTML = `${wp.tools ? `<div class="wp-sec mt-0">เลือกเครื่องมือที่จะวาด แล้วแตะบนแผนที่</div><div class="mb-2">${tools}</div>` : ''}${card}
         ${list && more ? `<div class="wp-sec mt-2">ที่วาดไว้ (แตะเพื่อแก้/ลบ)</div><div class="wp-list">${list}</div>` : ''}
-        <div class="d-flex gap-2 wp-act"><button type="button" class="btn ${wp.tools ? 'btn-outline-secondary' : 'btn-primary'} fw-bold" style="flex:1.1" onclick="wp.tools=!wp.tools;wpPanel()">${wp.tools ? '✕ ปิด' : '＋ วาด'}</button><button type="button" class="btn btn-outline-success fw-bold flex-fill" onclick="wpExport()">📤 ภาพ</button>
+        <div class="d-flex gap-2 wp-act"><button type="button" class="btn ${wp.tools ? 'btn-outline-secondary' : 'btn-primary'} fw-bold" style="flex:1.25" onclick="wp.tools=!wp.tools;wpPanel()">${wp.tools ? '✕ ปิด' : '+ วาดแผนน้ำ'}</button><button type="button" class="btn btn-outline-success fw-bold flex-fill" onclick="wpExport()">📤 ภาพ</button>
           <button type="button" class="btn ${wp.dirty ? 'btn-success' : 'btn-outline-secondary'} fw-bold flex-fill" id="btnWpSave" ${wp.dirty ? '' : 'disabled'} onclick="wpSave()">${wp.dirty ? 'บันทึก' : wp.feats.length ? '✓ บันทึกแล้ว' : 'บันทึก'}</button></div>`;
     }
 

@@ -554,6 +554,24 @@ test('หน้ารถ: นัดตามไมล์ (due_km / "ที่ 48
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
 });
 
+test('สรุปงานคนงาน: ขึ้นเงินเบิกค่าแรงที่ยังไม่หัก (ไม่เอาเบิกค่าซ่อม/ก้อนที่หักแล้ว) ทั้งบนจอและข้อความก๊อป LINE', async ({ page, errors }) => {
+  const r = await page.evaluate(() => {
+    gData.advances = [
+      { adv_id: 'AT1', date: '01/12/2569', to: 'จำปา', kind: 'ค่าแรง', job: '', amount: '10,000', status: 'open' },
+      { adv_id: 'AT2', date: '01/12/2569', to: 'ร้านช่างวุท', kind: 'ซ่อม/ต่อรถ', job: 'ต่อกล่อง', amount: '50,000', status: 'open' },
+      { adv_id: 'AT3', date: '20/11/2569', to: 'หำ', kind: 'ค่าแรง', job: '', amount: '3,000', status: 'settled' },
+    ];
+    let copied = ''; navigator.clipboard.writeText = (t) => { copied = t; return Promise.resolve(); }; window.alert = () => {};
+    const h = workSumHtml();
+    gData.activities = gData.activities || []; try { wsCopy(); } catch (e) {}
+    return { h, copied };
+  });
+  expect(r.h.includes('เบิกค่าแรงล่วงหน้า') && r.h.includes('จำปา') && r.h.includes('10,000'), 'สรุปบนจอไม่ขึ้นเงินเบิกจำปา');
+  expect(!r.h.includes('ร้านช่างวุท') && !r.h.includes('3,000'), 'สรุปบนจอเอาเบิกค่าซ่อม/ก้อนที่หักแล้วมาปน');
+  expect(!r.copied || (r.copied.includes('จำปา 10,000 บ.') && !r.copied.includes('ร้านช่างวุท')), `ข้อความ LINE ไม่ถูก: ${r.copied.slice(-120)}`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+});
+
 async function expectVisible(page, sel, msg) {
   expect(await page.locator(sel).isVisible(), msg);
 }

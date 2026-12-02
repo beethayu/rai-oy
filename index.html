@@ -7630,6 +7630,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         <div class="seg-bar">${chip('half', 'ครึ่งเดือนนี้')}${chip('prevhalf', 'ครึ่งเดือนก่อน')}${chip('month', 'เดือนนี้')}${chip('prevmonth', 'เดือนก่อน')}</div>
         <div class="ws6-dt"><input type="date" id="ws_from" value="${wsFrom}" onchange="wsSetRange()"><span>ถึง</span><input type="date" id="ws_to" value="${wsTo}" onchange="wsSetRange()"></div>
         <div class="grouped-card">${list}</div>
+        ${(L => L.length ? `<div class="vh-cd" style="margin-top:10px;padding:10px"><div class="vh-k">💸 เบิกค่าแรงล่วงหน้า (ยังไม่หัก)</div>${L.map(a => `<div class="d-flex justify-content-between"><span>${esc(a.to)}${a.job ? ` <span class="text-muted small">(${esc(a.job)})</span>` : ''} <span class="text-muted small">โอน ${dShort(beToISO(a.date))}</span></span><b>${baht(num(a.amount))} บ.</b></div>`).join('')}<div class="small text-muted mt-1">ตอนจ่ายค่าแรง หักยอดนี้ออก แล้วกด "หักแล้ว" ในสต็อก → ค่าใช้จ่าย / บิล</div></div>` : '')(wsAdvs())}
         <div class="ws6-foot">นับวันจากงานที่บันทึก (${logs.length} รายการ) · งานหลายวันนับเฉพาะวันที่กดบันทึก ถ้าทำต่อเนื่องให้กด "+ บันทึก" ทุกวัน · กดชื่อเพื่อดูรายวัน</div>`;
     }
 
@@ -7650,6 +7651,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         return { ...g, sp, what: g.grp === 'งานนอกไร่' ? g.det + ' (นอกไร่)' : sp ? (g.det || 'ฉีดยา') : g.grp + (g.det ? ` (${g.det})` : ''), tank: sp ? tankOf(g.logs) : 0,
           doneTxt: g.done.length ? djWhere(g.done, pname).replace(/<[^>]+>/g, '') : '', doingTxt: g.doing.length ? djWhere(g.doing, pname).replace(/<[^>]+>/g, '') : '', ogW: sp ? 'กำลังฉีด' : 'กำลังทำ' }; });
     }
+    // เงินเบิกค่าแรงที่ยังไม่หัก (เบิกค่าซ่อม/ต่อรถ ไปหักในบิลร้าน ไม่ขึ้นที่นี่)
+    const wsAdvs = () => advOpenList().filter(a => a.kind === 'ค่าแรง');
     function wsCopy() {
       const { logs, rows } = workSumData();
       if (!logs.length) return alert('ช่วงนี้ยังไม่มีงานที่บันทึกชื่อคนงาน');
@@ -7676,6 +7679,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         if (r.gAt.length) parts.push(`เฝ้าไร่ ${r.gAt.join(', ')} ${r.gNight} คืน (นับถึงคืนนี้)`);
         return `• ${r.w} ${parts.join(' · ') || '0 วัน'}` + (ch ? `\n   ${ch}` : '');
       }).join('\n');
+      const adv = wsAdvs(); // 2 ธ.ค. 69 ผู้ใช้: สรุปส่ง LINE ต้องผูกเงินเบิกค่าแรงที่ยังไม่หักไว้ด้วย (ตอนจ่ายจะได้หักไม่ลืม)
+      if (adv.length) t += `\n\n💸 เบิกค่าแรงล่วงหน้า (ยังไม่หัก)\n` + adv.map(a => `• ${a.to} ${baht(num(a.amount))} บ. (โอน ${thDate(beToISO(a.date))})`).join('\n');
       const done = () => alert('ก๊อปแล้ว ไปวางใน LINE ได้เลย');
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => prompt('ก๊อปข้อความนี้', t));
       else prompt('ก๊อปข้อความนี้', t);

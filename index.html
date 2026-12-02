@@ -2341,7 +2341,8 @@
 .td5 .st-pill{font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0; line-height: 1.35;}
 .td5 .st-pill.doing{background: #FEF3C7; color: #78350F; border: 1px solid #FDE68A; font-weight: 700;}
 .td5 .st-pill.due{background: var(--due-soft); color: var(--due);}
-.td5 .st-pill.watch{background: #FEF3C7; color: #92400E;}
+.td5 .st-pill.crit{background: #FEECEC; color: #991B1B; font-weight: 700;}
+.td5 .st-pill.watch{background: #E9D5FF; color: #3B0764; border: 1px solid #C084FC; font-weight: 700;}
 .td5 .st-pill.done{background: var(--brand-soft); color: var(--brand-dark);}
 .td5 .pulse-dot{width: 7px; height: 7px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 0 rgba(31, 94, 59, 0.55); animation: livePulse 2s infinite;}
 @keyframes livePulse{
@@ -2381,11 +2382,21 @@
 .td5 .status-icon-box.is-fuel{background: #EDF2EE; color: var(--brand-dark);}
 .td5 .status-icon-box.is-fuel-low{background: #FEF3C7; color: #B45309;}
 .td5 .status-icon-box.is-gravel{background: #EFECE6; color: #57534E;}
+.td5 .status-icon-box.is-doing{background: #FEF3C7; color: #78350F;}
+.td5 .status-icon-box.is-watch{background: #E9D5FF; color: #3B0764; border: 1px solid #C084FC;}
 .td5 .status-info{min-width: 0; flex: 1;}
 .td5 .status-title-row{display: flex; align-items: center; gap: 6px; flex-wrap: wrap;}
 .td5 .status-title{font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.3;}
 .td5 .status-sub{font-size: 13px; color: var(--ink-2); margin-top: 2px; line-height: 1.35;}
 .td5 .status-sub.is-warn-txt{color: var(--nolog-ink); font-weight: 500;}
+.td5 .status-sub.is-due{color: var(--due); font-weight: 600;}
+.td5 .status-sub.is-crit{color: #991B1B; font-weight: 600;}
+.td5 .td5-rain-hint{color: #0369A1; font-weight: 600;}
+.td5 .td5-row-r{display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;}
+.td5 .td5-chk{width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid #BBF7D0; background: #F0FDF4; color: #166534; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.1s, background 0.15s;}
+.td5 .td5-chk:active{background: #DCFCE7; transform: scale(0.95);}
+.td5 .td5-more-row{width: 100%; min-height: 44px; border: 0; border-top: 1px solid #E9EFEA; background: #FAFBF9; color: var(--brand); font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;}
+.td5 .td5-more-row:active{background: #EEF3EF;}
 .td5 .mini-pill-amber{font-size: 13px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #FEF3C7; color: #92400E;}
 .td5 .mini-pill-purple{font-size: 13px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--ask-soft); color: var(--ask);}
 .td5 .row-action-btn{min-height: 44px; padding: 0 11px; border-radius: 10px; border: 1px solid var(--border); background: #F8FAF8; color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; transition: transform 0.1s, background 0.15s;}
@@ -2476,14 +2487,23 @@
 .td5 .detail-box.is-warn{background: #FFFBEB; border-color: #FCD34D;}
 .td5 .detail-box.is-ask{background: var(--ask-soft); border-color: var(--ask-border);}
 .td5 .detail-box.is-due{background: var(--due-soft); border-color: var(--due-border);}
+.td5 .detail-box.is-rain{background: #F0F9FF; border-color: #BAE6FD;}
+.td5 .detail-box.is-watch{background: #FAF5FF; border-color: #C084FC;}
 .td5 .detail-label{font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 5px;}
 .td5 .sheet-btn-stack{display: flex; flex-direction: column; gap: 8px; margin-top: 2px;}
-.td5 .sheet-btn{flex: 1; height: 42px; padding: 0 14px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.1s;}
+.td5 .sheet-btn-row{display: flex; gap: 8px; flex-wrap: wrap;}
+.td5 .sheet-btn-row .sheet-btn{min-height: 44px; flex: 1;}
+.td5 .sheet-btn{flex: 1; min-height: 44px; padding: 0 14px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.1s;}
 .td5 .sheet-btn:active{transform: scale(0.985);}
 .td5 .sheet-btn.primary{border-color: var(--brand); background: var(--brand); color: #FFFFFF;}
+.td5 .sheet-btn.due-main{border-color: #C2410C; background: #C2410C; color: #FFFFFF;}
 .td5 .sheet-btn.danger{border-color: #DC2626; background: #FEF2F2; color: #B91C1C;}
 .td5 .sheet-btn.danger-text{border-color: #FECACA; background: #FFFFFF; color: #DC2626;}
 .td5 .sheet-btn.ask{border-color: var(--ask); background: var(--ask); color: #FFFFFF;}
+.td5-snack{position: fixed; left: 12px; right: 12px; max-width: 536px; margin: 0 auto; bottom: calc(82px + env(safe-area-inset-bottom, 0px)); background: #111827; color: #FFFFFF; padding: 8px 10px 8px 14px; border-radius: 14px; font-size: 13.5px; z-index: 3050; display: none; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);}
+.td5-snack.show{display: flex;}
+.td5-snack-undo{min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #FDE68A; background: #FEF3C7; color: #78350F; font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;}
+.td5-snack-undo:active{background: #FDE68A;}
 .td5 .form-group{display: flex; flex-direction: column; gap: 5px;}
 .td5 .form-label{font-size: 13px; font-weight: 600; color: var(--ink-2);}
 .td5 .form-input,.td5 .form-select{width: 100%; height: 42px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface); color: var(--ink); font-size: 16px; outline: none;}
@@ -5994,12 +6014,19 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     // ===== หน้าวันนี้ v5 (Gemini today-sugarcane-v5 · 24 พ.ย. 69 ผู้ใช้ชอบ "สวยดี") — หน้าตาตามแบบ ข้อมูล/ปุ่มต่อฟังก์ชันจริงเดิม =====
     // CSS: .td5 ท้าย <style> (ตัดมาจากไฟล์แบบ ใส่ .td5 นำหน้าทุกตัว) · ปฏิทิน/รายชม.อากาศ ใช้ของแบบ A เดิม (#plot-list มีทั้ง .tdA และ .td5)
     // แตะการ์ด = แผ่นล่าง (td5Open) รายละเอียด + ปุ่มจริง · ปุ่มเล็กในแถว = ทำเลย (ดูแล้ว/บันทึก) หรือเปิดแผ่นล่างยืนยัน (ลงเสร็จ)
-    let td5F = 'all', td5Cut = false, td5Ctx = {};
+    let td5F = 'all', td5All = false, td5Cut = false, td5Ctx = {}, td5Undo = null;
+    const td5InFlight = new Set();
+    const td5IsHidden = (kind, id) => (td5Undo && !td5Undo.committed && td5Undo.kind === kind && td5Undo.id === id) || td5InFlight.has(kind + ':' + id);
     const td5Fold = k => { try { return !!JSON.parse(localStorage.getItem('raioy_td5fold') || '{}')[k]; } catch (e) { return false; } };
     function td5Tgl(k) { let o = {}; try { o = JSON.parse(localStorage.getItem('raioy_td5fold') || '{}'); } catch (e) {} o[k] = !o[k]; try { localStorage.setItem('raioy_td5fold', JSON.stringify(o)); } catch (e) {} render(); }
     const TD5_CHEV = '<span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>';
     const TD5_IC = {
       drop: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0369A1" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7l5.6 7.4a7 7 0 1 1-11.2 0L12 2.7z"/></svg>',
+      water: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7l5.6 7.4a7 7 0 1 1-11.2 0L12 2.7z"/></svg>',
+      bell: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+      clock: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h14M5 22h14M7 2v4.5a5 5 0 0 0 2.2 4.1L12 12l2.8-1.4A5 5 0 0 0 17 6.5V2M7 22v-4.5a5 5 0 0 1 2.2-4.1L12 12l2.8 1.4a5 5 0 0 1 2.2 4.1V22"/></svg>',
+      due: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>',
+      eye: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>',
       rain: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 13v8M8 13v8M12 15v8M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>',
       night: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
       fuel: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M14 11h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/><path d="M6 9h5v4H6z"/><path d="M2 22h13"/></svg>',
@@ -6012,7 +6039,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     const td5Head = (t, badge, right) => `<div class="sec-head"><div class="sec-title-wrap"><h2 class="sec-title">${t}</h2>${badge || ''}</div>${right ? `<div class="sec-head-right">${right}</div>` : ''}</div>`;
     const td5FoldBtn = k => { const f = td5Fold(k); return `<button type="button" class="sec-toggle-btn" aria-expanded="${!f}" onclick="td5Tgl('${k}')">${f ? '▴ ขยาย' : '▾ พับ'}</button>`; };
     const td5Row = (o) => `<div class="status-row${o.click ? ' is-clickable' : ''}${o.warn ? ' is-warn-bg' : ''}"${o.click ? ` onclick="${o.click}"` : ''}><div class="status-row-left"><div class="status-icon-box ${o.icCls}" aria-hidden="true">${o.ic}</div>
-      <div class="status-info"><div class="status-title-row"><span class="status-title">${o.t}</span>${o.pill || ''}</div>${o.s ? `<div class="status-sub tabular${o.warn ? ' is-warn-txt' : ''}">${o.s}</div>` : ''}${o.s2 || ''}</div></div>${o.btn || (o.click ? TD5_CHEV : '')}</div>`;
+      <div class="status-info"><div class="status-title-row"><span class="status-title">${o.t}</span>${o.pill || ''}</div>${o.s ? `<div class="status-sub tabular${o.warn ? ' is-warn-txt' : ''}${o.subCls ? ' ' + o.subCls : ''}">${o.s}</div>` : ''}${o.s2 || ''}</div></div>${o.btn || (o.click ? TD5_CHEV : '')}</div>`;
     const td5Chips = names => `<div class="plot-chips">${names.map(n => `<span class="plot-chip tabular">${esc(n)}</span>`).join('')}</div>`;
     // ชื่อแปลงในชิป: ตัดชื่อพื้นที่ออกเมื่อหัวการ์ดบอกพื้นที่แล้ว (ชื่อเต็มอยู่ในแผ่นล่าง)
     const td5Sub = (nm, loc) => { const s = String(nm).replace(loc, '').replace(/^\s*\(|\)\s*$/g, '').trim(); return s || nm; };
@@ -6163,10 +6190,18 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       call('chatApply', [[{ fn: 'fuel', id, p: { item: FUEL_ITEM, qty: q, team: x.who, date: isoToBE(todayISO()) } }], 'f' + id], d => { init(d); render(); }, btn);
     }
 
-    // --- ต้องทำวันนี้: นัด + การ์ดงาน (กำลังทำรวมตามงานชุดเดียวกัน · ถึงคิวรวมตามงาน+พื้นที่ · ฝากดูทีละแปลง)
+    // --- ต้องทำวันนี้: รวมทุกประเภทใน grouped-card แบบรอทำ (เรียง: นัดเลยกำหนด → นัดวันนี้ → ถึงคิว → กำลังทำ → ฝากดู)
     function td5TasksHtml(rows, logsBy, byId) {
       const t0 = todayISO(), T = [];
       const doing = rows.filter(r => r.st.isOngoing), urg = rows.filter(r => !r.st.isOngoing && r.st.isUrg);
+      const UG = {};
+      urg.forEach(({ p, st }) => {
+        const wc = waterChip(p, st, calcDays(p.plant_date), calcDays(p.last_water_date)), water = wc && wc.c === 'red';
+        const fl = (st.flow || []).length ? st.flow.map(s => s.n).join(', ') : '';
+        const txt = water ? wc.t : plain(st.next), k = water ? 'w' + p.plot_id : txt + '|' + plotLoc(p.plot_name);
+        (UG[k] = UG[k] || { st: 'due', title: water ? 'ให้น้ำ · ' + p.plot_name : txt, water, sub: water ? wc.t : '', fl, hint: wxHint(p, st), P: [] }).P.push(p);
+      });
+      Object.values(UG).forEach(g => T.push(g));
       const DG = {};
       doing.forEach(({ p }) => {
         const og = (logsBy[p.plot_id] || []).find(a => (a.remark || '').includes('[⏳กำลังทำ]'));
@@ -6177,52 +6212,174 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         if (og) DG[k].ogs.push(og);
       });
       Object.values(DG).forEach(g => T.push(g));
-      const UG = {};
-      urg.forEach(({ p, st }) => {
-        const wc = waterChip(p, st, calcDays(p.plant_date), calcDays(p.last_water_date)), water = wc && wc.c === 'red';
-        const fl = (st.flow || []).length ? st.flow.map(s => s.n).join(', ') : '';
-        const txt = water ? wc.t : plain(st.next), k = water ? 'w' + p.plot_id : txt + '|' + plotLoc(p.plot_name);
-        (UG[k] = UG[k] || { st: 'due', title: water ? 'ให้น้ำ · ' + p.plot_name : txt, water, sub: water ? wc.t : '', fl, hint: wxHint(p, st), P: [] }).P.push(p);
-      });
-      Object.values(UG).forEach(g => T.push(g));
-      (gData.watches || []).filter(w => byId[w.plot_id]).forEach(w => T.push({ st: 'watch', w, title: byId[w.plot_id].p.plot_name, P: [byId[w.plot_id].p] }));
+      (gData.watches || []).filter(w => byId[w.plot_id] && !td5IsHidden('watch', w.watch_id)).forEach(w => T.push({ st: 'watch', w, title: byId[w.plot_id].p.plot_name, P: [byId[w.plot_id].p] }));
       T.forEach((g, i) => { g.id = 't' + i; td5Ctx.tasks[g.id] = g; });
-      const rems = (gData.reminders || []).filter(r => { const d = beToISO(r.date); return d && d <= t0 && dayDiff(d, t0) <= 30; });
+      const rems = (gData.reminders || []).filter(r => {
+        if (r.status === 'done' || td5IsHidden('rem', r.rem_id)) return false;
+        const d = beToISO(r.date);
+        return d && d <= t0 && dayDiff(d, t0) <= 30;
+      }).sort((a, b) => {
+        const da = beToISO(a.date), db = beToISO(b.date);
+        const la = da < t0 && a.repeat !== 'วัน', lb = db < t0 && b.repeat !== 'วัน';
+        if (la !== lb) return la ? -1 : 1;
+        if (la && da !== db) return da.localeCompare(db);
+        return String(a.time || '99:99').localeCompare(String(b.time || '99:99'));
+      });
       td5Ctx.rems = rems;
       const cnt = k => T.filter(g => g.st === k).length, n = T.length + rems.length;
-      if (td5F !== 'all' && !T.some(g => g.st === td5F)) td5F = 'all';
-      const seg = (k, t, c) => `<button type="button" class="seg-btn${td5F === k ? ' active' : ''}" onclick="td5F='${k}';render()">${t} <span class="seg-cnt tabular">${c}</span></button>`;
-      const remHtml = td5F === 'all' ? rems.map((r, i) => { const d = beToISO(r.date), late = d < t0 && r.repeat !== 'วัน';
-        return `<button type="button" class="appt-strip" onclick="td5Rem(${i})"><div class="appt-left"><span class="appt-tag">${late ? 'เลย ' + dayDiff(d, t0) + ' วัน' : 'นัดวันนี้'}</span><span class="appt-text">${esc(r.text)}</span></div>${TD5_CHEV}</button>`; }).join('') : '';
+      if (td5F !== 'all' && !T.some(g => g.st === td5F)) { td5F = 'all'; td5All = false; }
+      const seg = (k, t, c) => `<button type="button" class="seg-btn${td5F === k ? ' active' : ''}" onclick="td5F='${k}';td5All=false;render()">${t} <span class="seg-cnt tabular">${c}</span></button>`;
+      const remRows = td5F === 'all' ? rems.map((r, i) => {
+        const d = beToISO(r.date), late = d < t0 && r.repeat !== 'วัน', days = late ? dayDiff(d, t0) : 0;
+        const cr = r.created ? beToISO(r.created) : '';
+        const sub = [late ? 'นัดเดิม ' + esc(thDate(d)) : '', r.time ? esc(r.time) + ' น.' : '', r.repeat ? esc(repTxt(r.repeat)) : ''].filter(Boolean).join(' · ')
+          || (cr ? 'จดไว้ ' + esc(thDate(cr)) : '');
+        return td5Row({
+          click: `td5Rem(${i})`,
+          icCls: late ? 'is-danger' : 'is-due',
+          ic: TD5_IC.bell,
+          t: esc(r.text),
+          pill: late ? `<span class="st-pill crit">เลย ${days} วัน</span>` : `<span class="st-pill due">นัดวันนี้</span>`,
+          s: sub,
+          subCls: late ? 'is-crit' : '',
+          btn: `<span class="td5-row-r"><button type="button" class="td5-chk" aria-label="ทำแล้ว" onclick="event.stopPropagation();td5QuickDone('rem','${esc(qa(r.rem_id))}','${esc(qa(r.text))}')">✓</button>${TD5_CHEV}</span>`
+        });
+      }) : [];
+      const taskRows = T.filter(g => td5F === 'all' || g.st === td5F).map(td5Card);
+      const allRows = remRows.concat(taskRows);
+      const shown = !td5All && allRows.length > 5 ? allRows.slice(0, 5) : allRows;
+      const moreBtn = allRows.length > 5
+        ? `<button type="button" class="td5-more-row" onclick="td5All=!td5All;render()">${td5All ? '▴ ย่อเหลือ 5 แถว' : `▾ ดูทั้งหมด (${allRows.length} งาน)`}</button>` : '';
       let b = '';
-      if (T.length) b += `<div class="seg-bar">${seg('all', 'ทั้งหมด', n)}${seg('doing', 'กำลังทำ', cnt('doing'))}${seg('due', 'ถึงคิว', cnt('due'))}${seg('watch', 'ฝากดู', cnt('watch'))}</div>`;
-      if (n) b += `<div class="task-list">${remHtml}${T.filter(g => td5F === 'all' || g.st === td5F).map(td5Card).join('')}</div>`;
-      if (!n) b += `<div class="td5-none">วันนี้ไม่มีแปลงถึงคิว ไม่มีงานค้าง ไม่มีฝากดู</div>`;
+      if (T.length) b += `<div class="seg-bar">${seg('all', 'ทั้งหมด', n)}${seg('due', 'ถึงคิว', cnt('due'))}${seg('doing', 'กำลังทำ', cnt('doing'))}${seg('watch', 'ฝากดู', cnt('watch'))}</div>`;
+      if (allRows.length) b += `<div class="grouped-card">${shown.join('')}${moreBtn}</div>`;
+      else b += `<div class="td5-none">วันนี้ไม่มีแปลงถึงคิว ไม่มีงานค้าง ไม่มีฝากดู</div>`;
       return `<section>${td5Head('ต้องทำวันนี้', n ? `<span class="sec-badge tabular">${n} งาน</span>` : '', `<button type="button" class="sec-mini-btn" onclick="openWatch('')">+ ฝากดู</button>` + td5FoldBtn('tasks'))}${td5Fold('tasks') ? '' : b}</section>`;
     }
     function td5Card(g) {
-      const W = td5Where(g.P), id = g.id;
-      const btn = (cls, act, t) => `<button type="button" class="task-inline-btn ${cls}" onclick="event.stopPropagation();${act}">${t}</button>`;
-      let meta = '', pill = '', actBtn = '';
-      if (g.st === 'doing') {
-        const since = g.start ? dayDiff(g.start, todayISO()) : null;
-        pill = `<span class="st-pill doing">⏳ กำลังทำ</span>`;
-        meta = `<strong>${esc(W.zone)}${g.P.length > 1 ? ' ' + g.P.length + ' แปลง' : ''}</strong>${g.who ? `<span>· ${esc(g.who)}</span>` : ''}${g.start ? `<span>· ${g.start > todayISO() ? 'ลงวันล่วงหน้า ' + esc(dShort(g.start)) : 'เริ่ม ' + esc(dShort(g.start)) + (since ? ` (${since} วัน)` : '')}</span>` : ''}${W.chips.length ? `<span class="plot-chips">${W.chips.map(n => `<span class="plot-chip tabular">${esc(n)}</span>`).join('')}</span>` : ''}`;
-        actBtn = btn('is-doing', `td5Task('${id}')`, 'ลงเสร็จ');
-      } else if (g.st === 'due') {
-        pill = `<span class="st-pill due">ถึงคิว</span>`;
-        const extra = [g.fl ? '📋 ' + esc(g.fl) : '', g.P.length === 1 ? g.hint : ''].filter(Boolean).join(' · ');
-        meta = (g.water ? `<span style="color:var(--due);font-weight:600" class="tabular">${esc(g.sub)}</span>`
-          : `<strong>${esc(W.zone)}${g.P.length > 1 ? ' ' + g.P.length + ' แปลง' : ''}</strong>${W.chips.length ? `<span class="plot-chips">${W.chips.map(n => `<span class="plot-chip tabular">${esc(n)}</span>`).join('')}</span>` : ''}`)
-          + (extra ? `<span>${extra}</span>` : '');
-        actBtn = btn('is-due', g.P.length === 1 ? `openAct('${esc(qa(g.P[0].plot_id))}','${esc(qa(g.P[0].plot_name))}','new')` : `td5Task('${id}')`, '+ บันทึก');
-      } else {
-        const w = g.w, ago = calcDays(w.created);
-        pill = `<span class="st-pill watch">ฝากดู</span>`;
-        meta = `${w.note ? `<span>${esc(w.note)} ·</span>` : ''}<span>ฝากไว้${ago ? ' ' + ago + ' วันก่อน' : 'วันนี้'}</span><span class="sat-callout">→ ${esc(w.reason)}</span>`;
-        actBtn = btn('is-watch', `doneWatch('${esc(qa(w.watch_id))}',this)`, 'ดูแล้ว');
+      const W = td5Where(g.P), id = g.id, t0 = todayISO();
+      if (g.st === 'due') {
+        const sub = g.water
+          ? `${esc(g.sub)}${g.hint ? `<span class="td5-rain-hint">${esc(g.hint)}</span>` : ''}`
+          : `<strong>${esc(W.zone)}${g.P.length > 1 ? ' ' + g.P.length + ' แปลง' : ''}</strong>${g.fl ? ` · 📋 ${esc(g.fl)}` : ''}${g.hint ? `<span class="td5-rain-hint">${esc(g.hint)}</span>` : ''}`;
+        return td5Row({
+          click: `td5Task('${id}')`,
+          icCls: g.water ? 'is-water' : 'is-due',
+          ic: g.water ? TD5_IC.water : TD5_IC.due,
+          t: esc(g.title),
+          pill: '<span class="st-pill due">ถึงคิว</span>',
+          s: sub,
+          subCls: g.water ? 'is-due' : '',
+          s2: !g.water && W.chips.length ? td5Chips(W.chips) : ''
+        });
       }
-      return `<div class="task-card st-${g.st}" role="button" tabindex="0" onclick="td5Task('${id}')"><div class="task-main"><div class="task-top"><span class="task-title">${esc(g.title)}</span>${pill}</div><div class="task-meta">${meta}</div></div>${actBtn}</div>`;
+      if (g.st === 'doing') {
+        const since = g.start ? dayDiff(g.start, t0) : null;
+        const sub = `<strong>${esc(W.zone)}${g.P.length > 1 ? ' ' + g.P.length + ' แปลง' : ''}</strong>${g.who ? ` · ${esc(g.who)}` : ''}${g.start ? ` · ${g.start > t0 ? 'ลงวันล่วงหน้า ' + esc(dShort(g.start)) : 'เริ่ม ' + esc(dShort(g.start)) + (since > 0 ? ` (${since} วัน)` : '')}` : ''}`;
+        return td5Row({
+          click: `td5Task('${id}')`,
+          icCls: 'is-doing',
+          ic: TD5_IC.clock,
+          t: esc(g.title),
+          pill: '<span class="st-pill doing">⏳ กำลังทำ</span>',
+          s: sub,
+          s2: W.chips.length ? td5Chips(W.chips) : ''
+        });
+      }
+      const w = g.w, ago = calcDays(w.created);
+      const parts = [];
+      if (w.reason) parts.push(esc(w.reason));
+      if (w.note && w.note !== w.reason) parts.push(esc(w.note));
+      parts.push('ฝากไว้' + (ago ? ' ' + ago + ' วันก่อน' : 'วันนี้'));
+      return td5Row({
+        click: `td5Task('${id}')`,
+        icCls: 'is-watch',
+        ic: TD5_IC.eye,
+        t: esc(g.title),
+        pill: '<span class="st-pill watch">ฝากดู</span>',
+        s: parts.join(' · '),
+        btn: `<span class="td5-row-r"><button type="button" class="td5-chk" aria-label="ดูแล้ว" onclick="event.stopPropagation();td5QuickDone('watch','${esc(qa(w.watch_id))}','${esc(qa(g.title))}')">✓</button>${TD5_CHEV}</span>`
+      });
+    }
+    // ปุ่มลัด ✓ พร้อมแถบยกเลิก 5 วิ (เฉพาะนัด/เตือน และฝากดู · ครบ 5 วิหรือกดอันอื่น/เปลี่ยนแท็บค่อยส่ง API จริง)
+    let td5SnackT = null;
+    function td5SnackEl() {
+      let el = $('td5Snack');
+      if (el) return el;
+      el = document.createElement('div'); el.id = 'td5Snack'; el.className = 'td5-snack'; el.setAttribute('role', 'status');
+      el.innerHTML = `<span id="td5SnackTxt"></span><button type="button" class="td5-snack-undo" id="td5SnackUndo" onclick="td5UndoCancel()">ยกเลิก</button>`;
+      document.body.appendChild(el);
+      return el;
+    }
+    function td5SnackHide() { clearTimeout(td5SnackT); const el = $('td5Snack'); if (el) el.classList.remove('show'); }
+    function td5SnackMsg(msg, ms) {
+      clearTimeout(td5SnackT);
+      const el = td5SnackEl();
+      $('td5SnackUndo').style.display = 'none';
+      $('td5SnackTxt').textContent = msg;
+      el.classList.add('show');
+      td5SnackT = setTimeout(() => el.classList.remove('show'), ms || 1800);
+    }
+    function td5FlushUndo(silent) {
+      const u = td5Undo;
+      if (!u || u.committed) return;
+      u.committed = true;
+      clearTimeout(u.timer); clearInterval(u.tick);
+      td5Undo = null;
+      const key = u.kind + ':' + u.id;
+      if (td5InFlight.has(key)) return;
+      td5InFlight.add(key);
+      if (!silent) td5SnackHide();
+      const done = () => { td5InFlight.delete(key); };
+      if (u.kind === 'rem') {
+        remDo('done', u.id).then(ok => {
+          done();
+          if (!ok) render();
+          else if (!silent) td5SnackMsg('✓ บันทึกแล้ว', 1500);
+        });
+      } else {
+        callApi('closeWatch', [u.id]).then(d => {
+          done(); init(d);
+          if (!silent) td5SnackMsg('✓ บันทึกแล้ว', 1500);
+        }).catch(e => { done(); alert('❌ ' + e.message); render(); });
+      }
+    }
+    function td5QuickDone(kind, id, label) {
+      if (td5Undo && !td5Undo.committed) td5FlushUndo(true);
+      if (td5InFlight.has(kind + ':' + id)) return;
+      clearTimeout(td5SnackT);
+      const shortLbl = String(label || '').length > 24 ? String(label).slice(0, 24) + '…' : String(label || '');
+      const u = { kind, id, label: shortLbl, left: 5, committed: false, timer: null, tick: null };
+      td5Undo = u;
+      render();
+      const el = td5SnackEl(), txt = $('td5SnackTxt'), ub = $('td5SnackUndo');
+      ub.style.display = 'inline-flex';
+      txt.textContent = `ทำแล้ว: ${shortLbl} (ส่งใน ${u.left} วิ)`;
+      el.classList.add('show');
+      u.tick = setInterval(() => {
+        if (u.committed || td5Undo !== u) { clearInterval(u.tick); return; }
+        u.left--;
+        if (u.left > 0) txt.textContent = `ทำแล้ว: ${shortLbl} (ส่งใน ${u.left} วิ)`;
+      }, 1000);
+      u.timer = setTimeout(() => { if (td5Undo === u) td5FlushUndo(false); }, 5000);
+    }
+    function td5UndoCancel() {
+      const u = td5Undo;
+      if (!u || u.committed) return;
+      u.committed = true;
+      clearTimeout(u.timer); clearInterval(u.tick);
+      td5Undo = null;
+      render();
+      td5SnackMsg(`ยกเลิกแล้ว · คืน "${u.label}"`, 1800);
+    }
+    function td5OpenDueAct(pid, pname, grp) {
+      openAct(pid, pname, 'new');
+      if (grp) selGrp(grp);
+    }
+    if (!window._td5UndoBound) {
+      window._td5UndoBound = true;
+      window.addEventListener('pagehide', () => { if (td5Undo && !td5Undo.committed) td5FlushUndo(true); });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && td5Undo && !td5Undo.committed) td5FlushUndo(true); });
     }
 
     // --- แผ่นล่าง (แบบ v5: เด้งขึ้นเนียน · ลากลงปิด · แตะพื้นหลังปิด)
@@ -6251,37 +6408,69 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 
     function td5Task(id) {
       const g = td5Ctx.tasks[id]; if (!g) return;
-      const W = td5Where(g.P), plots = td5Box(`แปลง (${g.P.length})`, `<div class="td5-pl">${g.P.map(p => `<div class="td5-pl-r"><span>${esc(p.plot_name)}</span><span class="td5-pl-b">${g.st === 'doing' && g.P.length > 1 ? `<button type="button" class="task-inline-btn is-doing" onclick="td5Close();openAct('${p.plot_id}','${qa(p.plot_name)}','finish')">เสร็จแปลงนี้</button>` : g.st === 'due' && g.P.length > 1 ? `<button type="button" class="task-inline-btn is-due" onclick="td5Close();openAct('${p.plot_id}','${qa(p.plot_name)}','new')">+ บันทึก</button>` : ''}<button type="button" class="task-inline-btn" onclick="td5Close();openDossier('${p.plot_id}')">ดูแปลง</button></span></div>`).join('')}</div>`);
+      const W = td5Where(g.P), t0 = todayISO();
+      const dueMeta = g.st === 'due'
+        ? (g.water || /ให้น้ำ|ขึ้นน้ำ/.test(g.title) ? { grp: 'ขึ้นน้ำ', lbl: '+ บันทึกให้น้ำ' }
+          : /ฉีดยา/.test(g.title + ' ' + g.fl) ? { grp: 'ฉีดยา', lbl: '+ บันทึกฉีดยา' }
+          : /ปุ๋ย/.test(g.title + ' ' + g.fl) ? { grp: 'ใส่ปุ๋ย', lbl: '+ บันทึกใส่ปุ๋ย' }
+          : { grp: '', lbl: '+ บันทึกงาน' })
+        : { grp: '', lbl: '+ บันทึกงาน' };
+      const plots = td5Box(`แปลง (${g.P.length})`, `<div class="td5-pl">${g.P.map(p => `<div class="td5-pl-r"><span>${esc(p.plot_name)}</span><span class="td5-pl-b">${g.st === 'doing' && g.P.length > 1 ? `<button type="button" class="task-inline-btn is-doing" onclick="td5Close();openAct('${esc(qa(p.plot_id))}','${esc(qa(p.plot_name))}','finish')">เสร็จแปลงนี้</button>` : g.st === 'due' && g.P.length > 1 ? `<button type="button" class="task-inline-btn is-due" onclick="td5Close();td5OpenDueAct('${esc(qa(p.plot_id))}','${esc(qa(p.plot_name))}','${dueMeta.grp}')">+ บันทึก</button>` : ''}<button type="button" class="task-inline-btn" onclick="td5Close();openDossier('${esc(qa(p.plot_id))}')">ดูแปลง</button></span></div>`).join('')}</div>`);
       if (g.st === 'doing') {
         const one = g.P.length === 1, canAll = g.ogs.length === g.P.length && g.ogs.length > 0;
-        td5Open(g.title, `กำลังทำ · ${W.zone}${g.who ? ' · ' + g.who : ''}`,
-          td5Box('รายละเอียดงาน', `<div>${esc(g.grp ? g.grp + (g.title !== g.grp ? ' · ' + g.title : '') : g.title)}</div>${g.start ? `<div class="td5-dim">เริ่ม ${esc(dShort(g.start))}${g.who ? ' · ' + esc(g.who) : ''}</div>` : ''}`) + plots
-          + `<div class="sheet-btn-stack">${one ? td5Btn('ลงเสร็จ (เปิดฟอร์มงานเสร็จ)', `openAct('${g.P[0].plot_id}','${qa(g.P[0].plot_name)}','finish')`, 'primary')
+        const eqs = [...new Set(g.ogs.map(o => o.equipment).filter(x => x && x !== '-'))].map(eqS).join(', ');
+        const rmks = [...new Set(g.ogs.map(o => cleanRmk(o.remark)).filter(Boolean))].join(' · ');
+        const since = g.start ? dayDiff(g.start, t0) : null;
+        const eqLine = [eqs ? `รถ/อุปกรณ์: <b>${esc(eqs)}</b>` : '', g.who ? `คนทำ: <b>${esc(g.who)}</b>` : ''].filter(Boolean).join(' · ');
+        const stLine = g.start ? (g.start > t0 ? `ลงวันล่วงหน้า ${esc(thDate(g.start))}` : `เริ่ม ${esc(thDate(g.start))}${since > 0 ? ` (ค้าง ${since} วัน)` : ' (วันนี้)'}`) : '';
+        td5Open(g.title, `⏳ กำลังทำ · ${W.zone}${g.who ? ' · ' + g.who : ''}`,
+          td5Box('รายละเอียดงาน', `<div><b>${esc(g.grp ? g.grp + (g.title !== g.grp ? ' · ' + g.title : '') : g.title)}</b></div>${eqLine ? `<div class="td5-dim">${eqLine}</div>` : ''}${stLine ? `<div class="td5-dim">${stLine}</div>` : ''}${rmks ? `<div class="td5-dim">หมายเหตุ: ${esc(rmks)}</div>` : ''}`) + plots
+          + `<div class="sheet-btn-stack">${one ? td5Btn('ลงเสร็จ (เปิดฟอร์มงานเสร็จ)', `openAct('${esc(qa(g.P[0].plot_id))}','${esc(qa(g.P[0].plot_name))}','finish')`, 'primary')
             : canAll ? `<button type="button" class="sheet-btn primary" onclick="td5FinishAll('${id}',this)">ลงเสร็จวันนี้ ทั้ง ${g.P.length} แปลง</button>` : ''}
-            ${one ? td5Btn('+ บันทึกงานอื่น', `openAct('${g.P[0].plot_id}','${qa(g.P[0].plot_name)}','new')`) : ''}</div>
+            ${one ? td5Btn('+ บันทึกงานอื่น', `openAct('${esc(qa(g.P[0].plot_id))}','${esc(qa(g.P[0].plot_name))}','new')`) : ''}</div>
             ${!one && canAll ? '<div class="td5-dim" style="margin-top:8px">เสร็จไม่พร้อมกัน = กด "เสร็จแปลงนี้" ทีละแปลงด้านบน</div>' : ''}`);
       } else if (g.st === 'due') {
-        const one = g.P.length === 1;
+        const one = g.P.length === 1, p0 = g.P[0];
+        const lw = p0 ? beToISO(p0.last_water_date) : '', rn = p0 ? lastRain(p0) : null;
+        const limit = p0 ? (p0.cane_type === 'อ้อยใหม่' ? (num(S('WATER_DAYS_NEW')) || 12) : (num(S('WATER_DAYS_RATOON')) || 15)) : null;
+        const pDays = p0 ? calcDays(p0.plant_date) : null;
+        const lwLine = one && lw
+          ? `ล่าสุด: <b>${esc(thDate(lw))}${rn ? ' (ฝนตก' + (rn.mm ? ' ~' + rn.mm + ' มม.' : '') + ')' : ' (ให้น้ำ)'}</b>${limit ? ` · รอบทุก ${limit} วัน` : ''}${p0.cane_type ? ' · ' + esc(p0.cane_type) : ''}${pDays !== null ? ' อายุ ' + esc(ageTxt(pDays)) : ''}`
+          : '';
+        const rainBox = g.hint ? td5Box(`พยากรณ์ฝนแถว${esc(W.zone)}`, `<div>${esc(g.hint.replace(/^\s*·\s*/, ''))}</div>`, 'is-rain') : '';
         td5Open(g.title, `ถึงคิว · ${W.zone}${one ? '' : ' · ' + g.P.length + ' แปลง'}`,
-          td5Box('ทำไมถึงคิว', `<div>${esc(g.water ? g.sub : g.title)}</div>${g.fl ? `<div class="td5-dim">📋 ขั้นตอน: ${esc(g.fl)}</div>` : ''}${one && g.hint ? `<div class="td5-dim">${g.hint}</div>` : ''}`, 'is-due') + plots
-          + (one ? `<div class="sheet-btn-stack">${td5Btn('+ บันทึกงาน', `openAct('${g.P[0].plot_id}','${qa(g.P[0].plot_name)}','new')`, 'primary')}</div>` : ''));
+          td5Box('ทำไมถึงคิว', `<div style="color:var(--due);font-weight:700">${esc(g.water ? g.sub : g.title)}</div>${lwLine ? `<div class="td5-dim">${lwLine}</div>` : ''}${g.fl ? `<div class="td5-dim">📋 ขั้นตอน: ${esc(g.fl)}</div>` : ''}`, 'is-due')
+          + rainBox + plots
+          + (one ? `<div class="sheet-btn-stack">${td5Btn(dueMeta.lbl, `td5OpenDueAct('${esc(qa(p0.plot_id))}','${esc(qa(p0.plot_name))}','${dueMeta.grp}')`, 'due-main')}</div>` : ''));
       } else {
         const w = g.w, p = g.P[0], ago = calcDays(w.created);
-        const act = w.reason !== 'ไปดูอาการ' ? td5Btn('+ บันทึก' + esc(w.reason === 'น้ำขัง สูบออก' ? 'สูบน้ำ' : w.reason), `actFromWatch('${p.plot_id}','${qa(w.reason)}')`, 'primary') : td5Btn('+ บันทึกงาน', `openAct('${p.plot_id}','${qa(p.plot_name)}','new')`, 'primary');
-        td5Open(p.plot_name, `ฝากดู · ${w.reason}`, td5Box('ข้อมูลฝากดู', `<div>${esc(w.note || w.reason)}</div><div class="td5-dim">ฝากไว้${ago ? ' ' + ago + ' วันก่อน' : 'วันนี้'}</div>`, 'is-warn')
-          + `<div class="sheet-btn-stack">${act}${td5Btn('ดูแล้ว', `doneWatch('${qa(w.watch_id)}')`)}${td5Btn('ดูแปลง', `openDossier('${p.plot_id}')`)}${td5Btn('ยกเลิกฝากดู', `cancelWatchUi('${qa(w.watch_id)}')`, 'danger-text')}</div>`);
+        const act = w.reason !== 'ไปดูอาการ'
+          ? td5Btn('+ บันทึก' + esc(w.reason === 'น้ำขัง สูบออก' ? 'สูบน้ำ' : w.reason), `actFromWatch('${esc(qa(p.plot_id))}','${esc(qa(w.reason))}')`, 'primary')
+          : td5Btn('+ บันทึกงาน', `openAct('${esc(qa(p.plot_id))}','${esc(qa(p.plot_name))}','new')`, 'primary');
+        td5Open(p.plot_name, `ฝากดู · ${w.reason}`,
+          td5Box('ข้อมูลฝากดู', `<div><b>เหตุผล:</b> ${esc(w.reason || '-')}</div>${w.note ? `<div class="td5-dim"><b>โน้ต:</b> ${esc(w.note)}</div>` : ''}<div class="td5-dim">ฝากไว้${ago ? ' ' + ago + ' วันก่อน' : 'วันนี้'}</div>`, 'is-watch')
+          + plots
+          + `<div class="sheet-btn-stack">${act}<div class="sheet-btn-row">${td5Btn('✓ ดูแล้ว', `td5QuickDone('watch','${esc(qa(w.watch_id))}','${esc(qa(p.plot_name))}')`)}${td5Btn('ยกเลิกฝากดู', `cancelWatchUi('${esc(qa(w.watch_id))}')`, 'danger')}</div></div>`);
       }
     }
     function td5FinishAll(id, btn) {
       const g = td5Ctx.tasks[id]; if (!g) return;
+      if (!confirm(`ลงเสร็จวันนี้ ทั้ง ${g.P.length} แปลง (${g.title}) ใช่ไหม?`)) return;
       const ops = g.ogs.map(og => ({ fn: 'finish', log_id: og.log_id, keep: og.activity_group === 'ฉีดยา', date: isoToBE(todayISO()) }));
       call('chatApply', [ops, 'fin' + Date.now()], d => { td5Close(); init(d); render(); }, btn);
     }
     function td5Rem(i) {
       const r = (td5Ctx.rems || [])[i]; if (!r) return;
-      const d = beToISO(r.date), t0 = todayISO();
-      const sub = [d < t0 && r.repeat !== 'วัน' ? `เลยมา ${dayDiff(d, t0)} วัน` : 'นัดวันนี้', r.time ? r.time + ' น.' : '', r.repeat ? repTxt(r.repeat) : ''].filter(Boolean).join(' · ');
-      td5Open(r.text, sub, `<div class="sheet-btn-stack">${td5Btn('ทำแล้ว → จดเป็นงาน', `remToLog('${qa(r.rem_id)}')`, 'primary')}${td5Btn('ทำแล้ว', `remDo('done','${qa(r.rem_id)}')`)}${td5Btn('ลบนัดนี้', `remDo('del','${qa(r.rem_id)}')`, 'danger-text')}</div>`);
+      const d = beToISO(r.date), t0 = todayISO(), t1 = isoAdd(t0, 1);
+      const late = d && d < t0 && r.repeat !== 'วัน', days = late ? dayDiff(d, t0) : 0;
+      const cr = r.created ? beToISO(r.created) : '';
+      const sub = [late ? `เลยมา ${days} วัน` : 'นัดวันนี้', r.time ? r.time + ' น.' : '', r.repeat ? repTxt(r.repeat) : ''].filter(Boolean).join(' · ');
+      const infoLine2 = [r.time ? `เวลา ${esc(r.time)} น.` : '', r.repeat ? `รอบซ้ำ: ${esc(repTxt(r.repeat))}` : ''].filter(Boolean).join(' · ');
+      const rid = esc(qa(r.rem_id));
+      td5Open(r.text, `นัด/เตือน · ${sub}`,
+        td5Box('ข้อมูลนัด', `<div>นัดเดิม <b>${d ? esc(thDate(d)) : '-'}</b>${late ? ` <span style="color:#991B1B;font-weight:700">(เลยมา ${days} วัน)</span>` : ''}</div>${infoLine2 ? `<div class="td5-dim">${infoLine2}</div>` : ''}${cr ? `<div class="td5-dim">จดไว้ ${esc(thDate(cr))}</div>` : ''}`)
+        + td5Box('เลื่อนนัด', `<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="task-inline-btn" style="min-height:44px" onclick="remDo('move','${rid}',this,'${t1}').then(ok=>{if(ok)td5Close()})">พรุ่งนี้</button><button type="button" class="task-inline-btn" style="min-height:44px" onclick="remDo('move','${rid}',this,'${isoAdd(t1, 1)}').then(ok=>{if(ok)td5Close()})">มะรืน</button><input type="date" style="flex:1 1 140px;min-height:44px;font-size:16px;border:1px solid var(--border);border-radius:10px;padding:0 10px;background:#fff;color:var(--ink)" min="${t0}" onchange="if(this.value)remDo('move','${rid}',null,this.value).then(ok=>{if(ok)td5Close()})" aria-label="เลือกวัน"></div>`)
+        + `<div class="sheet-btn-stack"><div class="sheet-btn-row">${td5Btn('✓ ทำแล้ว', `td5QuickDone('rem','${rid}','${esc(qa(r.text))}')`, 'primary')}${td5Btn('ทำแล้ว → จดเป็นงาน', `remToLog('${rid}')`)}</div><button type="button" class="sheet-btn danger" onclick="if(confirm('ลบนัดนี้?'))remDo('del','${rid}',this).then(ok=>{if(ok)td5Close()})">ลบนัดนี้</button></div>`);
     }
     function td5Guard(id) {
       const g = (gData.guards || []).find(x => x.guard_id === id); if (!g) return;
@@ -6579,6 +6768,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     }
     function hdBkSet(inp) { const v = inp.value; if (!v) return; if (v > todayISO()) { inp.value = ''; return alert('เลือกวันที่ผ่านมาแล้ว (วันข้างหน้าใช้ "+ นัด/เตือน" ในปฏิทิน)'); } chatDate = v === todayISO() ? '' : v; chatRemId = ''; chatPvRender(); inp.value = ''; }
     function switchTab(t, keep) {
+      if (t !== 'urgent' && td5Undo && !td5Undo.committed) td5FlushUndo(true);
       document.body.classList.toggle('tdA-on', t === 'urgent'); // หัว/ขอบมนแบบ A เฉพาะหน้าวันนี้
       if (t !== curTab) {
         const st = (new Error().stack || '').split('\n').slice(2, 4).map(x => x.trim().replace(/^at /, '').replace(/\(.*\)|@.*$/, '').trim()).filter(Boolean).join(' < ');

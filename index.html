@@ -4457,6 +4457,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           let lastLog = gData.activities.find(a => a.plot_id === p.plot_id && (a.remark || '').includes('[⏳กำลังทำ]'));
           if (lastLog) {
             (lastLog.equipment || '').split(',').map(s => s.trim()).forEach(e => { if (e && e !== '-') map[e] = `${p.plot_id} (${p.plot_name}) โดย ${lastLog.operator}`; });
+            // 2 ธ.ค. 69 Tester-UX: พรขับรถไถ P10 กำลังทำ แต่หน้าคนงานขึ้น "ว่าง" → คนทำงานก็นับว่าไม่ว่าง
+            String(lastLog.operator || '').split(/s*[,+/]s*/).map(s => s.trim()).forEach(w => { if (w && w !== '-' && !map[w]) map[w] = `${p.plot_id} (${p.plot_name})`; });
           }
         }
       });
@@ -5522,8 +5524,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       Object.keys(o.veh || {}).forEach(nm => { const a = (gData.assets || []).find(x => x.name === nm) || {}, ls = o.veh[nm].slice().reverse();
         const ICON = { Truck: '🚛', Tractor: '🚜', Car: '🚚', Home: '🚗', Moto: '🛵', Pump: '🐍', Worker: '👷' };
         const txt = l => { const t = vehClean(l.detail), e = String(l.event_type || ''); return /🛒/.test(e) ? (/^ซื้อแล้ว/.test(l.parts_or_battery || '') ? 'ซื้อ ' : 'ต้องซื้อ ') + t : /รับรถกลับ|ซ่อมเสร็จ/.test(e) ? 'รับรถกลับ' : isDown(e) ? 'อยู่ร้าน' + (t ? ': ' + t : '') : t || e.replace(/^[^\p{L}]+/u, ''); };
-        const shop = ls.map(l => vehShop(l.detail)).find(Boolean);
-        out.push(djRow({ icon: ICON[a.category] || '🔧', what: esc(eqS(nm)), where: shop ? 'ร้าน' + esc(shop.replace(/^ร้าน/, '')) : '', extra: ls.map(l => esc(txt(l))).filter(Boolean).join(' · '),
+        const shops = ls.map(l => vehShop(l.detail) || ''), one = shops.every(x => x === shops[0]), shop = one ? shops[0] : '', shN = x => 'ร้าน' + x.replace(/^ร้าน/, ''); // 2 ธ.ค. 69: ซ่อมเบรก + ตรอ. วันเดียวกันคนละร้าน เดิมรวมใต้ร้านเดียว
+        out.push(djRow({ icon: ICON[a.category] || '🔧', what: esc(eqS(nm)), where: shop ? esc(shN(shop)) : '', extra: ls.map((l, i) => { const t = txt(l); return t ? esc(t) + (!one && shops[i] ? ' (' + esc(shN(shops[i])) + ')' : '') : ''; }).filter(Boolean).join(' · '),
           attrs: a.category && a.category !== 'Worker' ? ` onclick="openAssetHist('${qa(nm)}')" style="cursor:pointer"` : '' })); });
       (o.fuel || []).forEach(f => { const pump = f.team.length === 1 && f.team[0] === PUMP;
         let ex = '';
@@ -5881,7 +5883,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       let h = wxStripHtml() + sugarStripHtml() + wxRainAskHtml();
       try { h += flAskHtml(); } catch (e) {}
       const rd = regDue();
-      if (rd.length) h += `<button type="button" class="srow-main" style="background:#FFF4E0;border-radius:12px;margin-bottom:8px;width:100%" onclick="fleetPane='reg';switchTab('fleet');renderFleet();uiSave()"><span class="srow-l"><span class="srow-n">🪪 ใกล้หมดทะเบียน ${rd.length} คัน</span><span class="srow-s">${rd.slice(0, 3).map(i => esc(i.label) + ' ' + regInfo(i.exp).txt).join(' · ')}</span></span></button>`;
+      if (rd.length) h += `<button type="button" class="srow-main" style="background:#FFF4E0;border-radius:12px;margin-bottom:8px;width:100%" onclick="fleetPane='reg';switchTab('fleet');renderFleet();uiSave()"><span class="srow-l"><span class="srow-n">🪪 ใกล้หมดทะเบียน ${rd.length} คัน</span><span class="srow-s">${[...new Set(rd.map(i => regInfo(i.exp).txt))].length === 1 ? (rd.length > 3 ? rd.slice(0, 2).map(i => esc(i.label)).join(', ') + ' และอีก ' + (rd.length - 2) + ' คัน' : rd.map(i => esc(i.label)).join(', ')) + ' ' + regInfo(rd[0].exp).txt : rd.slice(0, 3).map(i => esc(i.label) + ' ' + regInfo(i.exp).txt).join(' · ')}</span></span></button>`;
       const top = h; h = '';
       h += head('ฝากดู', ws.length, `<button type="button" class="wbtn" onclick="openWatch('')">+ ฝากดู</button>`);
       const wsRows = ws.map(w => {
@@ -5978,7 +5980,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       // 1) ใกล้หมดทะเบียน
       const rd = regDue();
       const rdCrit = rd.some(i => { const r = regInfo(i.exp); return r && r.d <= 7; });
-      if (rd.length) h += `<button type="button" class="reg-banner${rdCrit ? ' is-crit' : ''}" onclick="fleetPane='reg';switchTab('fleet');renderFleet();uiSave()"><span class="reg-banner-txt tabular">${rdCrit ? '🔴' : '🪪'} ใกล้หมดทะเบียน ${rd.length} คัน · ${rd.slice(0, 2).map(i => esc(i.label)).join(', ')} <span class="reg-sub">${rd.slice(0, 2).map(i => regInfo(i.exp).txt).join(' · ')}</span></span><span class="chev" style="color:${rdCrit ? '#991B1B' : '#9A3412'}">${TD5_CHEV.replace('<span class="chev">', '').replace(/<\/span>$/, '')}</span></button>`;
+      if (rd.length) h += `<button type="button" class="reg-banner${rdCrit ? ' is-crit' : ''}" onclick="fleetPane='reg';switchTab('fleet');renderFleet();uiSave()"><span class="reg-banner-txt tabular">${rdCrit ? '🔴' : '🪪'} ใกล้หมดทะเบียน ${rd.length} คัน · ${(rd.length > 3 ? rd.slice(0, 2).map(i => esc(i.label)).join(', ') + ' และอีก ' + (rd.length - 2) + ' คัน' : rd.map(i => esc(i.label)).join(', '))} <span class="reg-sub">${[...new Set(rd.slice(0, 3).map(i => regInfo(i.exp).txt))].join(' · ')}</span></span><span class="chev" style="color:${rdCrit ? '#991B1B' : '#9A3412'}">${TD5_CHEV.replace('<span class="chev">', '').replace(/<\/span>$/, '')}</span></button>`;
       // 2) ฝน + น้ำตาล
       h += `<section>${td5Head('ฝนและราคาน้ำตาล')}<div class="telemetry-grid">${td5RainCard()}${td5SugarCard()}</div>${td5Detail()}</section>`;
       // 3) ฝนตกจริงไหม
@@ -7686,7 +7688,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         const open = wsOpen === r.w;
         const allL = r.days.flatMap(d => r.by[d]);
         const detail = open ? `<div class="ws6-det">${r.days.map(d => wsDayGroups(r.by[d], d, allL).map(g =>
-          `<div class="py-1"><b>${thDate(d)}</b> · ${esc(g.what)}${g.tank ? ` <b style="color:#B42318">${r1(g.tank)} ถัง</b>` : ''}${g.tags.size ? ' · <b class="text-danger">' + [...g.tags].join(' ') + '</b>' : ''}`
+          `<div class="py-1"><b>${thDate(d)}</b> · ${esc(g.what)}${g.tank ? ` <b style="color:#B42318">${r1(g.tank)} ถัง</b>` : ''}${(tg => tg.length ? ' · <b class="text-danger">' + tg.join(' ') + '</b>' : '')([...g.tags].filter(t => !g.what.includes(t)))}`
           + (g.doneTxt ? `<br>${esc(g.doneTxt)} <b style="color:#1E7B3C">เสร็จ</b>` : '') + (g.doingTxt ? `<br>${esc(g.doingTxt)} <b style="color:#B26A00">${g.ogW}</b>` : '') + `</div>`).join('')).join('')}</div>` : '';
         return `<div class="ws6-r" onclick="wsToggle('${qa(r.w)}')">
             <div class="ws6-t"><b>${esc(r.w)}</b><span class="ws6-ar">${open ? '▴' : '▾'}</span></div>

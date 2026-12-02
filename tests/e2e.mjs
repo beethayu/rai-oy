@@ -525,6 +525,35 @@ test('หน้ารถ → แตะบิลในประวัติ → �
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
 });
 
+// ===== 2 ธ.ค. 69 รีวิว Gemini: คำถามดินจับผิด + นัดตามไมล์ไม่ขึ้นแถบบำรุง =====
+test('แชต: ประโยคเรื่องรถเข้าร้าน/ทะเบียน/รถพร้อมใช้ยัง ไม่ถูกตอบเป็นเรื่องดิน · คำถามดินจริงยังจับได้', async ({ page, errors }) => {
+  const r = await page.evaluate(() => ({
+    yes: ['รถเข้าแปลงได้ไหม', 'หนองจิกเข้าได้ไหม', 'ดินแห้งยัง', 'รถลุยได้ไหม'].filter((t) => !isSoilQ(t)),
+    no: ['รถเข้าร้านยัง', 'สิบล้อต่อทะเบียนยัง', 'Fortuner รถเข้าศูนย์ได้ไหม', 'รถพร้อมใช้ยัง', 'เงินเข้ายัง'].filter((t) => isSoilQ(t)),
+  }));
+  expect(!r.yes.length, `คำถามดินจริงจับไม่ได้: ${r.yes.join(', ')}`);
+  expect(!r.no.length, `ประโยคเรื่องอื่นโดนตอบเป็นเรื่องดิน: ${r.no.join(', ')}`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+});
+
+test('หน้ารถ: นัดตามไมล์ (due_km / "ที่ 486,335 กม." ในข้อความ) ขึ้นแถบบำรุงตามระยะ พร้อม กม. ที่เหลือ', async ({ page, errors }) => {
+  await page.evaluate(() => {
+    const a = gData.assets.find((x) => x.name === 'รถไถ 1'); a.odometer = '478200';
+    gData.reminders = (gData.reminders || []).concat([
+      { rem_id: 'RT1', date: '', text: 'เช็กเบรค รถไถ 1', repeat: '', lead_days: '7', status: 'open', on_event: '', due_km: '486335' },
+      { rem_id: 'RT2', date: '24/05/2570', text: 'เปลี่ยนถ่ายน้ำมันเครื่อง รถไถ 1 (ที่ 486,335 กม.)', repeat: '', lead_days: '7', status: 'open', on_event: '', due_km: '' },
+    ]);
+  });
+  await tap(page.locator('.tab-btn[data-tab="fleet"]'));
+  await tap(page.locator('.srow-main', { hasText: 'รถไถ 1' }));
+  await page.locator('#assetHistModal.show').waitFor();
+  const box = await page.locator('#assetHistModal .vh-cd', { hasText: 'บำรุงตามระยะ' }).innerText();
+  expect(!box.includes('ยังไม่ได้ตั้งรอบ\n') && !/^บำรุงตามระยะ\s*ยังไม่ได้ตั้งรอบ/.test(box), `แถบบำรุงยังขึ้น "ยังไม่ได้ตั้งรอบ": ${box.slice(0, 120)}`);
+  expect(box.includes('เช็กเบรค') && box.includes('น้ำมันเครื่อง'), `นัดตามไมล์ไม่ขึ้นในแถบบำรุง: ${box.slice(0, 200)}`);
+  expect(box.includes('486,335 กม.') && box.includes('อีก 8,135 กม.'), `ไม่บอก กม. ที่เหลือ: ${box.slice(0, 200)}`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+});
+
 async function expectVisible(page, sel, msg) {
   expect(await page.locator(sel).isVisible(), msg);
 }

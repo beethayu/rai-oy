@@ -7776,14 +7776,19 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     }
     function vehMaint(a) {
       const keys = [String(a.name).toLowerCase(), eqS(a.name).toLowerCase()];
-      const t0 = todayISO();
-      return vehRems(a).filter(r => r.repeat && !/^อยู่ร้าน:/.test(r.on_event || '')).map(r => {
+      const t0 = todayISO(), curKm = vehKm(a);
+      // นัดตามไมล์ (2 ธ.ค. 69 รีวิว Gemini): due_km หรือ "(ที่ 486,335 กม.)" ในข้อความนัดเก่า = นับเป็นบำรุงตามระยะด้วย (เดิมเฉพาะนัดที่มีรอบซ้ำ → Fortuner ขึ้น "ยังไม่ได้ตั้งรอบ")
+      const kmOf = r => num(r.due_km) || num((/([\d,]{5,})\s*กม/.exec(String(r.text || '')) || [])[1]);
+      return vehRems(a).filter(r => (r.repeat || kmOf(r) > 0) && !/^(อยู่ร้าน|รับรถ):/.test(r.on_event || '')).map(r => {
         const next = beToISO(r.date), nm = /^(\d{1,2}) เดือน$/.exec(r.repeat || ''), mo = nm ? Number(nm[1]) : r.repeat === 'เดือน' ? 1 : r.repeat === 'ปี' ? 12 : 0;
+        const dueKm = kmOf(r), kmLeft = dueKm > 0 && curKm > 0 ? dueKm - curKm : null;
         let last = '';
         if (mo && next) { const d = new Date(next + 'T00:00:00'); d.setMonth(d.getMonth() - mo); last = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-        const left = next ? dayDiff(t0, next) : 0, span = last ? dayDiff(last, next) : 0;
+        const dl = next ? dayDiff(t0, next) : null; // วันที่เหลือ (ไม่มีวัน = null)
+        const left = dl !== null ? dl : kmLeft !== null ? Math.round(kmLeft / 30) : 9999, span = last ? dayDiff(last, next) : 0; // left ใช้เรียงลำดับ · นัดไมล์ล้วน ≈ 30 กม./วัน
         const item = String(r.text || '').replace(new RegExp('\\s*(' + keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\s*', 'i'), ' ').trim();
-        return { r, item: item || r.text, next, last, left, mo, pct: span ? Math.max(0, Math.min(100, (1 - left / span) * 100)) : 0, st: left < 0 ? 'late' : left <= Math.max(14, Number(r.lead_days) || 0) ? 'soon' : 'ok' };
+        const late = (dl !== null && dl < 0) || (kmLeft !== null && kmLeft <= 0), soon = (dl !== null && dl <= Math.max(14, Number(r.lead_days) || 0)) || (kmLeft !== null && kmLeft <= 1000);
+        return { r, item: item || r.text, next, last, left, dl, mo, dueKm, kmLeft, pct: span ? Math.max(0, Math.min(100, (1 - left / span) * 100)) : 0, st: late ? 'late' : soon ? 'soon' : 'ok' };
       });
     }
     let vehCur = '', vehRowOpen = '', vehRowEdit = '', vehDraft = '', vehQDate = '', vehQShop = false, vehPics = [];
@@ -7949,7 +7954,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       h += `<div class="cd vh-cd${worst === 'late' ? ' bad' : worst === 'soon' ? ' warn' : ''}"><div class="vh-k">บำรุงตามระยะ</div>
         <div class="vh-ti ${worst === 'late' ? 'r' : worst === 'soon' ? 'o' : 'g'}">${!mt.length ? 'ยังไม่ได้ตั้งรอบ' : worst === 'late' ? 'เลยรอบแล้ว' : worst === 'soon' ? 'ใกล้ถึงรอบ' : 'ยังไม่ถึงรอบ'}</div>
         ${mt.sort((x, y) => x.left - y.left).map(m => `<div class="vh-mi"><div class="vh-ic">${/น้ำมันเครื่อง/.test(m.item) ? '🛢️' : /กรอง/.test(m.item) ? '🧽' : /ยาง/.test(m.item) ? '🛞' : /แบต/.test(m.item) ? '🔋' : '🔧'}</div><div class="vh-x"><b>${esc(m.item)}${m.r.repeat ? ' · ' + repTxt(m.r.repeat) : ''}</b>
-          <div>${m.last ? `เปลี่ยน ${dShort(m.last)} → ` : ''}ครั้งหน้า <b style="color:${m.st === 'late' ? '#A3271B' : m.st === 'soon' ? '#B35C00' : '#1F2A23'}">${dShort(m.next)}</b> (${m.left < 0 ? 'เลยมา ' + regMD(isoToBE(m.next)) : m.left === 0 ? 'วันนี้' : 'อีก ' + regMD(isoToBE(m.next))})</div>
+          <div>${(c => `${m.next ? `${m.last ? `เปลี่ยน ${dShort(m.last)} → ` : ''}ครั้งหน้า <b style="color:${c}">${dShort(m.next)}</b> (${m.dl < 0 ? 'เลยมา ' + regMD(isoToBE(m.next)) : m.dl === 0 ? 'วันนี้' : 'อีก ' + regMD(isoToBE(m.next))})` : 'ครบที่'}${m.dueKm > 0 ? `${m.next ? ' · หรือ ' : ' '}<b style="color:${c}">${m.dueKm.toLocaleString('en-US')} กม.</b>${m.kmLeft !== null ? ` (${m.kmLeft <= 0 ? 'เลยมา ' + (-m.kmLeft).toLocaleString('en-US') : 'อีก ' + m.kmLeft.toLocaleString('en-US')} กม.)` : ''}` : ''}`)(m.st === 'late' ? '#A3271B' : m.st === 'soon' ? '#B35C00' : '#1F2A23')}</div>
           ${m.last ? `<div class="vh-bar"><i style="width:${Math.max(3, m.pct)}%;background:${m.st === 'late' ? '#C0392B' : m.st === 'soon' ? '#E07B24' : '#2E8B57'}"></i></div>` : ''}</div></div>`).join('')}
         ${sug.map(k => { const l = lastOf(k); return `<div class="vh-mi"><div class="vh-ic" style="background:#EEE">🛢️</div><div class="vh-x"><b style="color:#6B736E">${k}</b><div>${l ? `จดล่าสุด ${dShort(beToISO(l.timestamp))} · ยังไม่ได้ตั้งรอบ` : 'ยังไม่เคยจด'} · พิมพ์ในแชต "${esc(eqS(a.name))} เปลี่ยน${k} ไมล์ … ทุก 6 เดือน เตือนด้วย"</div></div></div>`; }).join('')}
       </div>`;
@@ -8986,8 +8991,10 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       if (ck && !rainAfter) { v = /เข้าไม่ได้|แฉะ|ขัง/.test(ck.state) ? 'ยังไม่ควรเข้า' : /เข้าได้|แห้ง|หมาด/.test(ck.state) ? 'น่าจะเข้าได้' : v; why.unshift(`หน้างาน ${dShort(beToISO(ck.date))}: ${ck.state}`); }
       return { v, why, age, cov, wait: Math.max(0, needD - dr) };
     }
-    const SOIL_Q = /(รถ|ไถ|เข้า).*(ได้|ยัง|ไหม|มั้ย)|แห้ง(แล้ว)?(หรือ)?(ยัง|ไหม|มั้ย)|แฉะ(ไหม|มั้ย|อยู่ไหม)|ดิน.*(ยัง|ไหม|มั้ย|\?)/;
-    const isSoilQ = t => SOIL_Q.test(t) && /ยัง|ไหม|มั้ย|\?|หรือเปล่า|ได้หรือ/.test(t) && !/^(หน้างาน|ดูแล้ว)/.test(t.trim()) && !t.includes(' → '); // คำตอบชิป ("เอารถสับ … ทำวันไหน? → ยังไม่กำหนด") ไม่ใช่คำถามดิน (26 พ.ย. 69)
+    // 2 ธ.ค. 69 (รีวิว Gemini): เดิม "รถ…ยัง/ไหม" ทุกประโยค (เช่น ถามเรื่องรถเข้าร้าน/ทะเบียน) โดนตอบเป็นเรื่องดิน → ต้องมี เข้า/ลง/ลุย หลังรถ หรือ ไถ/เข้าแปลง และไม่ใช่เรื่องร้าน/ซ่อม/ทะเบียน
+    const SOIL_Q = /(รถ|ไถ).{0,15}(เข้า|ลง|ลุย).{0,20}(แปลง|ไร่|ดิน|ได้|ยัง|ไหม|มั้ย)|ไถ.{0,12}(ได้|ยัง|ไหม|มั้ย)|เข้า(แปลง|ไร่|ไป|ได้).{0,15}(ได้|ยัง|ไหม|มั้ย)|แห้ง(แล้ว)?(หรือ)?(ยัง|ไหม|มั้ย)|แฉะ(ไหม|มั้ย|อยู่ไหม)|ดิน.*(ยัง|ไหม|มั้ย|\?)/;
+    const NOT_SOIL = /ร้าน|อู่|ช่าง|ซ่อม|ทะเบียน|ภาษี|ศูนย์|ไมล์|เบิก|โอน|บิล/;
+    const isSoilQ = t => SOIL_Q.test(t) && /ยัง|ไหม|มั้ย|\?|หรือเปล่า|ได้หรือ/.test(t) && !/^(หน้างาน|ดูแล้ว)/.test(t.trim()) && !NOT_SOIL.test(t) && !t.includes(' → '); // คำตอบชิป ("เอารถสับ … ทำวันไหน? → ยังไม่กำหนด") ไม่ใช่คำถามดิน (26 พ.ย. 69)
     function soilAnswer(txt) {
       if (!soilWx) return 'ยังโหลดข้อมูลฝนไม่ได้ ลองถามใหม่อีกครั้งครับ (หรือเดินดูหน้างาน)';
       const P = gData.plots || [], areas = [...new Set(P.map(p => plotLoc(p.plot_name)))];

@@ -4873,7 +4873,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const tot = L.reduce((t, a) => t + num(a.amount), 0);
       return `<div class="vh-cd" style="margin-bottom:14px"><div class="vh-k">💸 เงินเบิกล่วงหน้า (ยังไม่หัก · ไม่นับเป็นค่าใช้จ่าย)</div><div class="vh-ti">รวม ${baht(tot)} บาท · ${L.length} ก้อน</div>
         ${Object.keys(by).map(w => `<div class="db-sh"><b>${esc(w)}</b><span>${baht(by[w].reduce((t, a) => t + num(a.amount), 0))} บ.</span></div><div class="vh-rows" style="margin-top:0">${by[w].map(a => { const ph = String(a.photo_ids || '').split(',').filter(Boolean);
-          return `<div class="vh-row"><div class="vh-dt"><b>${dShort(beToISO(a.date))}</b><small>${vehYY(beToISO(a.date))}</small></div><div class="vh-tx"><div class="vh-main">${esc([a.kind, a.job].filter(Boolean).join(' · ') || 'เบิก')} ${baht(num(a.amount))} บ.</div><div class="vh-sub">${ph.length ? `<button type="button" class="linkbtn" style="min-height:44px;margin-right:14px" onclick="viewPhotos('สลิป ${qa(advWho(a))}','${qa(ph.join(','))}')">ดูสลิป (${ph.length})</button>` : 'ยังไม่มีสลิป'} · <button type="button" class="linkbtn" style="color:#B42318;min-height:44px;margin-left:8px" onclick="advDo('del','${qa(a.adv_id)}',this)">ลบ</button></div></div><button type="button" class="vh-pay" style="min-height:44px;padding:4px 10px" onclick="advDo('settle','${qa(a.adv_id)}',this)">หักแล้ว</button></div>`; }).join('')}</div>`).join('')}
+          return `<div class="vh-row"><div class="vh-dt"><b>${dShort(beToISO(a.date))}</b><small>${vehYY(beToISO(a.date))}</small></div><div class="vh-tx"><div class="vh-main">${esc(['เบิกล่วงหน้า', a.kind, a.job].filter(Boolean).join(' · '))} ${baht(num(a.amount))} บ.</div><div class="vh-sub">${ph.length ? `<button type="button" class="linkbtn" style="min-height:44px;margin-right:14px" onclick="viewPhotos('สลิป ${qa(advWho(a))}','${qa(ph.join(','))}')">ดูสลิป (${ph.length})</button>` : 'ยังไม่มีสลิป'} · <button type="button" class="linkbtn" style="color:#B42318;min-height:44px;margin-left:8px" onclick="advDo('del','${qa(a.adv_id)}',this)">ลบ</button></div></div><button type="button" class="vh-pay" style="min-height:44px;padding:4px 10px" onclick="advDo('settle','${qa(a.adv_id)}',this)">หักแล้ว</button></div>`; }).join('')}</div>`).join('')}
         <div class="small text-muted mt-1">ลงบิลจริงของรถ/ร้านนั้น → ติ๊กหักในหน้าตรวจบิล · ค่าแรง → กด "หักแล้ว" ตอนจ่ายค่าแรง</div></div>`;
     }
     function expenseHtml() {
@@ -9712,7 +9712,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           + row('วันที่', it.date_to ? `${dt(it.date)} – ${dt(it.date_to)} (${dayDiff(it.date, it.date_to) + 1} วัน)` : dt(it.date)) + (it.replace ? `<div class="ch-cn" style="color:#B26A00">แทนบันทึกเดิมวันเดียวกัน: "${esc(it.replace_text)}" (ไม่ลงซ้ำ)</div>` : '') + (it.workers.length ? '<div class="ch-cn">นับวันทำงานในสรุปคนงาน (ก๊อปส่ง LINE)</div>' : '');
       } else if (it.type === 'advance') {
         const th = ((chat.msgs[mi] || {}).th || []), shown = (it.photos || []).map(k => th[k]).filter(Boolean);
-        h = `<div class="ch-t">💸 เงินเบิกล่วงหน้า</div>` + thImgs(shown) + row('เบิกให้', it.to, 'to') + row('รถ', it.asset ? eqS(it.asset) : '', 'asset') + row('งาน', [it.kind, it.job].filter(Boolean).join(' · '), 'job')
+        h = `<div class="ch-t">💸 เงินเบิกล่วงหน้า</div>` + thImgs(shown) + row('เบิกให้', it.to, 'to') + row('รถ', it.asset ? eqS(it.asset) : '', 'asset') + row('ประเภท', ['เบิกล่วงหน้า', it.kind].filter(Boolean).join(' · '), 'kind') + row('งาน', it.job, 'job')
           + (it.amount > 0 ? row('จำนวน', baht(it.amount) + ' บาท', 'amount') : `<div class="ch-row"><span>จำนวน</span><b class="ch-miss">ยังไม่รู้</b></div>`) + row('วันที่โอน', dt(it.date), 'date')
           + `<div class="ch-cn">${shown.length ? 'แนบสลิปแล้ว' : 'ยังไม่มีสลิป — แนบรูปสลิปมาตอนนี้ได้เลย (บันทึกแล้วแนบเพิ่มทีหลังยังไม่ได้)'} · ยังไม่ลงค่าใช้จ่าย (กันนับซ้ำ) · ลงบิลจริงแล้วติ๊กหัก หรือกด "หักแล้ว" ในแท็บเงิน</div>`;
       } else if (it.type === 'rem_done') {
@@ -9846,7 +9846,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       if (it.type === 'activity') return `${it.group === 'รถไถเตรียมดิน/บำรุง' ? 'รถไถ' : it.group}${it.detail && it.detail !== '-' && it.group !== 'ฝนตก' ? ' · ' + it.detail : ''}`;
       if (it.type === 'reminder') return it.todo ? `รอทำ · ${it.text}` : it.due_km > 0 && !it.date ? `นัดที่ ${it.due_km.toLocaleString('en-US')} กม. · ${it.text}` : `นัด ${chDayLbl(it.date)} · ${it.text}`;
       if (it.type === 'rem_done') return `ปิดนัด "${it.text}"`;
-      if (it.type === 'advance') return `เบิก ${it.to || it.asset} ${it.amount ? baht(it.amount) + ' บ.' : ''}`;
+      if (it.type === 'advance') return `เบิกล่วงหน้า ${it.to || it.asset} ${it.amount ? baht(it.amount) + ' บ.' : ''}`;
       return it.text || it.detail || it.name || it.asset || it.type;
     }
     function chDiff(prev, cur) {

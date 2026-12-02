@@ -440,8 +440,8 @@
     .ghd .gl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
     .ghd .gl b { font-size: 17px; color: #1F5E3B; } .ghd .gl > span { font-size: 13.5px; color: #6B736E; }
     .ghd .gps { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-    .gpill { font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 2px 8px; background: var(--urg-soft); color: var(--urg-ink); }
-    .ghd .pill { font-size: 12.5px; padding: 2px 8px; }
+    .gpill { font-size: 13px; font-weight: 600; border-radius: 999px; padding: 2px 8px; background: var(--urg-soft); color: var(--urg-ink); }
+    .ghd .pill { font-size: 13px; padding: 2px 8px; }
     .ghd .gch { font-size: 20px; color: #8A8F8B; flex: none; }
     .ghd.open { border-bottom: 1px solid #E1E6E2; background: #F7FAF8; }
     .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
@@ -472,6 +472,7 @@
     .pc-name h2 { font-size: 20px; font-weight: 700; line-height: 1.3; margin: 0; }
     .pill { flex-shrink: 0; font-size: 15px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
     .pill-doing { background: var(--doing-soft); color: var(--doing-ink); }
+    .st-pill.doing { background: #FEF3C7; color: #78350F; border: 1px solid #FDE68A; font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0; line-height: 1.35; }
     .pill-urgent { background: var(--urg-soft); color: var(--urg-ink); }
     .pill-done { background: var(--done-soft); color: #3E4742; }
     .pill-normal { background: var(--green-soft); color: var(--green-d); }
@@ -563,9 +564,9 @@
     .dj { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; } .dj + .dj { border-top: 1px solid #F0F2F1; }
     .dj-i { flex: 0 0 22px; text-align: center; font-size: 17px; line-height: 22px; } .dj-i i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: 1px; }
     .dj-b { flex: 1; min-width: 0; } .dj-t { font-size: 16px; font-weight: 700; color: #1F2A23; line-height: 22px; } .dj-a { color: #1F2A23; white-space: nowrap; } .dj-a.r { color: #B42318; }
-    .dj-g { font-size: 12.5px; font-weight: 600; color: #8A5A0B; background: #FFF4E0; border-radius: 999px; padding: 1px 8px; vertical-align: 2px; white-space: nowrap; }
+    .dj-g { font-size: 13px; font-weight: 600; color: #78350F; background: #FEF3C7; border-radius: 999px; padding: 1px 8px; vertical-align: 2px; white-space: nowrap; }
     .dj-w { font-size: 14.5px; color: #4A524D; margin-top: 2px; } .dj-w b { color: #1F5E3B; font-weight: 700; } .dj-x { font-size: 13.5px; color: #6B736E; margin-top: 2px; line-height: 1.45; }
-    .dj-ok { color: #1F5E3B; font-size: 13px; background: #E8F2EC; border-radius: 999px; padding: 1px 8px; white-space: nowrap; } .dj-og { color: #8A5A0B; font-size: 13px; background: #FFF4E0; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+    .dj-ok { color: #1F5E3B; font-size: 13px; background: #E8F2EC; border-radius: 999px; padding: 1px 8px; white-space: nowrap; } .dj-og { color: #78350F; font-size: 13px; font-weight: 700; background: #FEF3C7; border: 1px solid #FDE68A; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
     .fm-full .modal-footer, .fm-full .fm-top { display: none !important; } .fm-full #fmFullBtn { top: 62px !important; } .fm-full #fmLyBtn { display: none; } .fm-full .fm-rbar { bottom: calc(8px + env(safe-area-inset-bottom)); } /* เต็มจอไม่มี footer → ยกแถบฝน/ดาวเทียมพ้นแถบโฮม */
     .burn-min { display: block; width: auto !important; margin: 4px auto 2px; border: 0; background: #E8EFEA; color: #1F5C3A; border-radius: 12px; padding: 3px 10px; font-size: 13px; font-weight: 600; }
     .dmg-rec { font-size: 13.5px; margin-top: 6px; padding: 6px 10px; background: #FFF6F2; border-radius: 10px; color: #1F2A23; } .dmg-rec small { color: #6B736E; font-size: 12px; }
@@ -2291,14 +2292,14 @@
 .td5 .sec-title-wrap{display: flex; align-items: center; gap: 7px; min-width: 0;}
 .td5 .sec-title{margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em;}
 .td5 .sec-head-right{display: flex; align-items: center; gap: 6px; flex-shrink: 0;}
-.td5 .sec-badge{font-size: 12.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: #E5ECE6; color: var(--brand-dark); line-height: 1.45; white-space: nowrap;}
+.td5 .sec-badge{font-size: 13px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: #E5ECE6; color: var(--brand-dark); line-height: 1.45; white-space: nowrap;}
 .td5 .sec-badge.is-ask{background: var(--ask-soft); color: var(--ask);}
 .td5 .sec-badge.is-due{background: var(--due-soft); color: var(--due);}
 .td5 .sec-badge.is-ok{background: var(--brand-soft); color: var(--brand-dark);}
 .td5 .sec-badge.is-muted{background: #EAEFE9; color: var(--ink-2); font-weight: 500;}
-.td5 .sec-mini-btn{height: 28px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--nolog-border); background: var(--nolog-bg); color: var(--nolog-ink); font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; transition: transform 0.1s;}
+.td5 .sec-mini-btn{min-height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--nolog-border); background: var(--nolog-bg); color: var(--nolog-ink); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; transition: transform 0.1s;}
 .td5 .sec-mini-btn:active{transform: scale(0.96);}
-.td5 .sec-toggle-btn{height: 28px; padding: 0 7px; border: none; background: transparent; color: var(--ink-2); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 3px; border-radius: 8px; cursor: pointer;}
+.td5 .sec-toggle-btn{min-height: 44px; padding: 0 8px; border: none; background: transparent; color: var(--ink-2); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 3px; border-radius: 8px; cursor: pointer;}
 .td5 .sec-toggle-btn:active{background: rgba(31, 94, 59, 0.08);}
 .td5 .reg-banner{width: 100%; padding: 9px 11px; background: #FFEDD5; border: 1px solid #FDBA74; border-radius: 12px; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; transition: transform 0.1s, background 0.15s;}
 .td5 .reg-banner:active{transform: scale(0.988); background: #FED7AA;}
@@ -2308,15 +2309,15 @@
 .td5 .reg-banner.is-crit:active{background: #FECACA;}
 .td5 .reg-banner.is-crit .reg-banner-txt,.td5 .reg-banner.is-crit .reg-sub{color: #991B1B;}
 .td5 .seg-bar{display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; padding: 3px; background: #E5EBE6; border-radius: 11px; margin-bottom: 10px;}
-.td5 .seg-btn{height: 34px; border: none; border-radius: 8px; background: transparent; color: var(--ink-2); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; transition: background 0.16s, color 0.16s, box-shadow 0.16s; white-space: nowrap; padding: 0 4px;}
+.td5 .seg-btn{min-height: 44px; border: none; border-radius: 8px; background: transparent; color: var(--ink-2); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; transition: background 0.16s, color 0.16s, box-shadow 0.16s; white-space: nowrap; padding: 0 2px; min-width: 0;}
 .td5 .seg-btn.active{background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 46, 30, 0.1);}
-.td5 .seg-cnt{font-size: 11.5px; font-weight: 600; color: var(--ink-3);}
+.td5 .seg-cnt{font-size: 13px; font-weight: 600; color: var(--ink-3);}
 .td5 .seg-btn.active .seg-cnt{color: var(--brand);}
 .td5 .appt-strip{width: 100%; padding: 10px 12px; margin-bottom: 9px; background: var(--surface-note); border: 1px solid #C6D8CC; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: left; transition: transform 0.1s, background 0.15s;}
 .td5 .appt-strip:active{transform: scale(0.988); background: #E2EFE7;}
 .td5 .appt-strip.is-done{opacity: 0.65; border-style: dashed;}
 .td5 .appt-left{display: flex; align-items: center; gap: 9px; min-width: 0;}
-.td5 .appt-tag{font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 7px; background: var(--brand); color: #FFFFFF; flex-shrink: 0;}
+.td5 .appt-tag{font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 7px; background: var(--brand); color: #FFFFFF; flex-shrink: 0;}
 .td5 .appt-text{font-size: 15px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .td5 .appt-strip.is-done .appt-text{text-decoration: line-through; color: var(--ink-3);}
 .td5 .chev{color: var(--ink-3); flex-shrink: 0; display: inline-flex; align-items: center; transition: transform 0.2s ease;}
@@ -2331,8 +2332,8 @@
 .td5 .task-title-line{display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0;}
 .td5 .task-title{font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.28;}
 .td5 .task-card.is-completed .task-title{text-decoration: line-through; color: var(--ink-2);}
-.td5 .st-pill{font-size: 12.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0; line-height: 1.35;}
-.td5 .st-pill.doing{background: var(--brand-soft); color: var(--brand-dark);}
+.td5 .st-pill{font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0; line-height: 1.35;}
+.td5 .st-pill.doing{background: #FEF3C7; color: #78350F; border: 1px solid #FDE68A; font-weight: 700;}
 .td5 .st-pill.due{background: var(--due-soft); color: var(--due);}
 .td5 .st-pill.watch{background: #FEF3C7; color: #92400E;}
 .td5 .st-pill.done{background: var(--brand-soft); color: var(--brand-dark);}
@@ -2345,10 +2346,10 @@
 .td5 .task-meta{font-size: 13.5px; color: var(--ink-2); line-height: 1.38; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;}
 .td5 .task-meta strong{font-weight: 600; color: var(--ink);}
 .td5 .plot-chips{display: flex; flex-wrap: wrap; align-items: center; gap: 5px;}
-.td5 .plot-chip{font-size: 12.5px; font-weight: 600; padding: 1px 7px; border-radius: 6px; background: #EDF2EE; color: var(--brand-dark); border: 1px solid #D9E5DC; line-height: 1.45;}
+.td5 .plot-chip{font-size: 13px; font-weight: 600; padding: 1px 7px; border-radius: 6px; background: #EDF2EE; color: var(--brand-dark); border: 1px solid #D9E5DC; line-height: 1.45;}
 .td5 .task-bottom-row{display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px;}
 .td5 .task-bottom-left{min-width: 0; flex: 1; font-size: 13px; color: var(--ink-2);}
-.td5 .task-inline-btn{height: 31px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: #F6F8F6; color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 3px; transition: transform 0.1s, background 0.15s;}
+.td5 .task-inline-btn{min-height: 44px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--border); background: #F6F8F6; color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 3px; transition: transform 0.1s, background 0.15s;}
 .td5 .task-inline-btn:active{transform: scale(0.95);}
 .td5 .task-inline-btn.is-doing{border-color: var(--brand-mid); background: var(--brand-soft); color: var(--brand-dark);}
 .td5 .task-inline-btn.is-due{border-color: var(--due-border); background: var(--due-soft); color: var(--due);}
@@ -2379,9 +2380,9 @@
 .td5 .status-title{font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.3;}
 .td5 .status-sub{font-size: 13px; color: var(--ink-2); margin-top: 2px; line-height: 1.35;}
 .td5 .status-sub.is-warn-txt{color: var(--nolog-ink); font-weight: 500;}
-.td5 .mini-pill-amber{font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #FEF3C7; color: #92400E;}
-.td5 .mini-pill-purple{font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--ask-soft); color: var(--ask);}
-.td5 .row-action-btn{height: 36px; padding: 0 11px; border-radius: 10px; border: 1px solid var(--border); background: #F8FAF8; color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; transition: transform 0.1s, background 0.15s;}
+.td5 .mini-pill-amber{font-size: 13px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #FEF3C7; color: #92400E;}
+.td5 .mini-pill-purple{font-size: 13px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--ask-soft); color: var(--ask);}
+.td5 .row-action-btn{min-height: 44px; padding: 0 11px; border-radius: 10px; border: 1px solid var(--border); background: #F8FAF8; color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; transition: transform 0.1s, background 0.15s;}
 .td5 .row-action-btn:active{transform: scale(0.96);}
 .td5 .row-action-btn.is-due{border-color: var(--due-border); background: var(--due-soft); color: var(--due);}
 .td5 .row-action-btn.is-ask{border-color: var(--ask-border); background: var(--ask-soft); color: var(--ask);}
@@ -2449,7 +2450,7 @@
 .td5 .harvest-item-name{font-weight: 600; color: var(--ink);}
 .td5 .harvest-item-right{display: flex; align-items: center; gap: 7px; flex-shrink: 0;}
 .td5 .harvest-age{font-size: 13px; color: var(--ink-2); font-weight: 500;}
-.td5 .harvest-pill{font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px;}
+.td5 .harvest-pill{font-size: 13px; font-weight: 700; padding: 1px 8px; border-radius: 999px;}
 .td5 .harvest-pill.ready{background: #F4E6D8; color: var(--brown-ink);}
 .td5 .harvest-pill.wait{background: #EDF2EE; color: var(--ink-2); font-weight: 500;}
 .td5 .sheet-backdrop{position: fixed; inset: 0; z-index: 2100; background: rgba(16, 32, 22, 0.45); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; display: flex; justify-content: center; align-items: flex-end;}
@@ -2528,28 +2529,28 @@
 .pl5 .sec-title-wrap{display: flex; align-items: center; gap: 7px; min-width: 0;}
 .pl5 .sec-title{margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em;}
 .pl5 .sec-head-right{display: flex; align-items: center; gap: 6px; flex-shrink: 0;}
-.pl5 .sec-badge{font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: #E5ECE6; color: var(--brand-dark); line-height: 1.45; white-space: nowrap;}
+.pl5 .sec-badge{font-size: 13px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: #E5ECE6; color: var(--brand-dark); line-height: 1.45; white-space: nowrap;}
 .pl5 .sec-badge.is-ask{background: var(--ask-soft); color: var(--ask);}
 .pl5 .sec-badge.is-due{background: var(--due-soft); color: var(--due);}
 .pl5 .sec-badge.is-ok{background: var(--brand-soft); color: var(--brand-dark);}
 .pl5 .sec-badge.is-muted{background: #EAEFE9; color: var(--ink-2); font-weight: 500;}
-.pl5 .sec-toggle-btn{height: 28px; padding: 0 7px; border: none; background: transparent; color: var(--ink-2); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 3px; border-radius: 8px; cursor: pointer;}
+.pl5 .sec-toggle-btn{min-height: 44px; padding: 0 8px; border: none; background: transparent; color: var(--ink-2); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 3px; border-radius: 8px; cursor: pointer;}
 .pl5 .sec-toggle-btn:active{background: rgba(31, 94, 59, 0.08);}
 .pl5 .farm-strip{background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;}
 .pl5 .farm-strip-top{display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;}
 .pl5 .farm-strip-main{font-size: 14px; font-weight: 700; color: var(--ink); display: inline-flex; align-items: center; gap: 6px;}
 .pl5 .farm-strip-sub{font-size: 13px; font-weight: 500; color: var(--ink-2);}
 .pl5 .farm-strip-pills{display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-top: 7px; border-top: 1px solid #EEF2EE;}
-.pl5 .stat-mini-chip{border: 1px solid var(--border); background: #F7F9F7; color: var(--ink-2); font-size: 12.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; line-height: 1.4; transition: transform 0.1s, border-color 0.15s;}
+.pl5 .stat-mini-chip{border: 1px solid var(--border); background: #F7F9F7; color: var(--ink-2); font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; line-height: 1.4; transition: transform 0.1s, border-color 0.15s;}
 .pl5 .stat-mini-chip:active{transform: scale(0.96);}
 .pl5 .stat-mini-chip.is-due{background: var(--due-soft); border-color: var(--due-border); color: var(--due);}
-.pl5 .stat-mini-chip.is-doing{background: var(--brand-soft); border-color: var(--brand-mid); color: var(--brand-dark);}
+.pl5 .stat-mini-chip.is-doing{background: #FEF3C7; border-color: #FDE68A; color: #78350F;}
 .pl5 .stat-mini-chip.is-active-filter{box-shadow: 0 0 0 1.5px var(--brand);}
 .pl5 .seg-bar{display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 3px; background: #E5EBE6; border-radius: 11px;}
 .pl5 .seg-bar.is-3col{grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px;}
-.pl5 .seg-btn{height: 34px; border: none; border-radius: 8px; background: transparent; color: var(--ink-2); font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; transition: background 0.16s, color 0.16s, box-shadow 0.16s; white-space: nowrap; padding: 0 3px;}
+.pl5 .seg-btn{min-height: 44px; border: none; border-radius: 8px; background: transparent; color: var(--ink-2); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 2px; transition: background 0.16s, color 0.16s, box-shadow 0.16s; white-space: nowrap; padding: 0 2px; min-width: 0; letter-spacing: -0.01em;}
 .pl5 .seg-btn.active{background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 46, 30, 0.1);}
-.pl5 .seg-cnt{font-size: 11px; font-weight: 600; color: var(--ink-3);}
+.pl5 .seg-cnt{font-size: 13px; font-weight: 600; color: var(--ink-3);}
 .pl5 .seg-btn.active .seg-cnt{color: var(--brand);}
 .pl5 .tools-wrap{display: flex; flex-direction: column; gap: 8px;}
 .pl5 .tools-top-grid{display: grid; grid-template-columns: 1fr 1fr; gap: 8px;}
@@ -2587,8 +2588,8 @@
 .pl5 .soil-bar-dry{height: 100%; background: var(--due);}
 .pl5 .tool-pills-row{display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 4px;}
 .pl5 .chev{color: var(--ink-3); flex-shrink: 0; display: inline-flex; align-items: center; transition: transform 0.2s ease;}
-.pl5 .st-pill{font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0; line-height: 1.35;}
-.pl5 .st-pill.doing{background: var(--brand-soft); color: var(--brand-dark);}
+.pl5 .st-pill{font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0; line-height: 1.35;}
+.pl5 .st-pill.doing{background: #FEF3C7; color: #78350F; border: 1px solid #FDE68A; font-weight: 700;}
 .pl5 .st-pill.due{background: var(--due-soft); color: var(--due);}
 .pl5 .st-pill.watch{background: #FEF3C7; color: #92400E;}
 .pl5 .st-pill.done{background: var(--brand-soft); color: var(--brand-dark);}
@@ -2615,10 +2616,10 @@
 .pl5 .plot-name{font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.3;}
 .pl5 .plot-meta-line{margin-top: 3px; font-size: 13px; color: var(--ink-2); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; line-height: 1.32;}
 .pl5 .plot-rai{font-weight: 700; color: var(--ink);}
-.pl5 .crop-tag{font-size: 12px; font-weight: 600; padding: 0 6px; border-radius: 5px; line-height: 1.5;}
+.pl5 .crop-tag{font-size: 13px; font-weight: 600; padding: 0 6px; border-radius: 5px; line-height: 1.5;}
 .pl5 .crop-tag.is-ratoon{background: #F4ECE1; color: var(--brown-ink);}
 .pl5 .crop-tag.is-new{background: var(--brand-soft); color: var(--brand-dark);}
-.pl5 .water-ago{font-size: 12.5px; color: var(--ink-2);}
+.pl5 .water-ago{font-size: 13px; color: var(--ink-2);}
 .pl5 .water-ago.is-dry{color: var(--due); font-weight: 600;}
 .pl5 .plot-row-right{display: flex; align-items: center; gap: 6px; flex-shrink: 0;}
 .pl5 .empty-filter-box{background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); padding: 20px 14px; text-align: center; color: var(--ink-2); font-size: 14px;}
@@ -2643,7 +2644,7 @@
 .pl5 .next-card-row{display: flex; align-items: center; justify-content: space-between; gap: 10px;}
 .pl5 .next-kicker{font-size: 12px; font-weight: 700; color: var(--ink-3);}
 .pl5 .next-text{font-size: 14.5px; font-weight: 700; color: var(--brand-dark); line-height: 1.34; margin-top: 2px;}
-.pl5 .task-inline-btn{height: 31px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: #F6F8F6; color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 3px; transition: transform 0.1s, background 0.15s;}
+.pl5 .task-inline-btn{min-height: 44px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--border); background: #F6F8F6; color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 3px; transition: transform 0.1s, background 0.15s;}
 .pl5 .task-inline-btn:active{transform: scale(0.95);}
 .pl5 .task-inline-btn.is-doing{border-color: var(--brand-mid); background: var(--brand-soft); color: var(--brand-dark);}
 .pl5 .task-inline-btn.is-solid{border-color: var(--brand); background: var(--brand); color: #FFFFFF;}
@@ -2703,10 +2704,10 @@
 .pl5 .tl-date-col{display: flex; flex-direction: column; align-items: flex-start; gap: 1px;}
 .pl5 .tl-date-main{font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.25;}
 .pl5 .tl-date-year{font-size: 11.5px; color: var(--ink-3); line-height: 1.2;}
-.pl5 .tl-span-pill{margin-top: 3px; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 999px; background: #EDF2EE; color: var(--ink-2); line-height: 1.5;}
+.pl5 .tl-span-pill{margin-top: 3px; font-size: 13px; font-weight: 600; padding: 0 6px; border-radius: 999px; background: #EDF2EE; color: var(--ink-2); line-height: 1.5;}
 .pl5 .tl-work-col{min-width: 0; display: flex; flex-direction: column; gap: 2px;}
 .pl5 .tl-tag-line{display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-bottom: 1px;}
-.pl5 .work-tag{font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 6px; line-height: 1.45; white-space: nowrap;}
+.pl5 .work-tag{font-size: 13px; font-weight: 700; padding: 1px 7px; border-radius: 6px; line-height: 1.45; white-space: nowrap;}
 .pl5 .work-tag.spray{background: var(--brand-soft); color: var(--brand-dark);}
 .pl5 .work-tag.water{background: var(--water-soft); color: var(--water);}
 .pl5 .work-tag.tractor{background: #FEF3C7; color: #92400E;}
@@ -2835,7 +2836,7 @@
 .fm5 .drawer-title{font-size:16.5px;font-weight:700;color:var(--ink);line-height:1.28}
 .fm5 .drawer-sub{font-size:12.5px;color:var(--ink-2);margin-top:1px;line-height:1.32}
 .fm5 .drawer-head-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
-.fm5 .sec-toggle-btn{height:30px;padding:0 9px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--ink-2);font-size:13px;font-weight:600}
+.fm5 .sec-toggle-btn{min-height:44px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--ink-2);font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
 .fm5 .fm-sheet .g-min{display:none}.fm5 .fm-sheet.fm-min .g-min{display:inline}.fm5 .fm-sheet.fm-min .g-max{display:none}
 .fm5 .fm5-bd{display:flex;flex-direction:column;gap:9px}
 .fm5 .kpi-3-grid{display:grid;grid-template-columns:1.32fr .84fr .84fr;gap:7px}
@@ -2849,11 +2850,11 @@
 .fm5 .an-l3{font-size:13.5px;color:var(--ink);line-height:1.36}
 .fm5 .an-l4{font-size:12px;color:var(--ink-3);line-height:1.35}
 .fm5 .watch-link-cue{font-size:12.5px;font-weight:700;color:var(--due);white-space:nowrap}
-.fm5 .st-pill{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}.fm5 .st-pill.watch{background:#FEF3C7;color:#92400E}
+.fm5 .st-pill{font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}.fm5 .st-pill.watch{background:#FEF3C7;color:#92400E}
 .fm5 .plot-action-row{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
 .fm5 .plot-action-row::-webkit-scrollbar{display:none}
 .fm5 .plot-action-row .task-inline-btn{flex:1 0 auto;justify-content:center;text-decoration:none;display:inline-flex;align-items:center}
-.fm5 .task-inline-btn{height:34px;padding:0 11px;border-radius:9px;border:1px solid var(--border);background:#fff;color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap}
+.fm5 .task-inline-btn{min-height:44px;padding:0 11px;border-radius:9px;border:1px solid var(--border);background:#fff;color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap}
 .fm5 .task-inline-btn.is-due{border-color:var(--due-border);background:var(--due-soft);color:var(--due)}
 .fm5 .task-inline-btn.is-doing{border-color:#A8CBB5;background:var(--brand-soft);color:var(--brand-dark)}
 .fm5 .grouped-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
@@ -2865,7 +2866,7 @@
 .fm5 .status-icon-box.is-ok{background:var(--brand-soft);color:var(--brand)}
 .fm5 .chev{color:var(--ink-3);display:inline-flex}
 .fm5 .sec-head{display:flex;align-items:center}.fm5 .sec-title-wrap{display:flex;gap:7px;align-items:center}.fm5 .sec-title{margin:0;font-size:14px;font-weight:700;color:var(--ink)}
-.fm5 .sec-badge{font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:999px;background:#E5ECE6;color:var(--brand-dark)}.fm5 .sec-badge.is-due{background:var(--due-soft);color:var(--due)}
+.fm5 .sec-badge{font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;background:#E5ECE6;color:var(--brand-dark)}.fm5 .sec-badge.is-due{background:var(--due-soft);color:var(--due)}
 .fm5 .status-icon-box.is-water,.td5 .status-icon-box.is-water{background:#E0F2FE;color:#0369A1}
 .fm5 .status-icon-box.is-muted,.td5 .status-icon-box.is-muted{background:#EEF2EE;color:#4B5A51}
 .fm5 .status-icon-box.is-due,.td5 .status-icon-box.is-due{background:var(--due-soft);color:var(--due)}
@@ -2893,9 +2894,9 @@
 .fm5 .an-l2.is-danger{color:var(--danger)}.fm5 .an-l2.is-ok{color:var(--brand-dark)}
 .fm5 .reason-list{margin:2px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--ink);line-height:1.36}
 .fm5 .st-pill.danger{background:var(--danger-soft);color:var(--danger)}.fm5 .st-pill.muted{background:#EDF2EE;color:var(--ink-2)}.fm5 .st-pill.done{background:var(--brand-soft);color:var(--brand-dark)}.fm5 .st-pill.amber{background:var(--due-soft);color:var(--due)}
-.fm5 .drawer-title .st-pill{font-size:11.5px;font-weight:700}
+.fm5 .drawer-title .st-pill{font-size:13px;font-weight:700}
 .fm5 .spot-feedback-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.fm5 .spot-feedback-grid .task-inline-btn{height:38px;width:100%}
+.fm5 .spot-feedback-grid .task-inline-btn{min-height:44px;width:100%}
 .fm5 .task-inline-btn.is-solid{border-color:var(--brand);background:var(--brand);color:#fff}
 .fm5 .task-inline-btn.is-danger{border-color:var(--danger-border);background:var(--danger-soft);color:var(--danger)}
 .fm5 .task-inline-btn.is-water{border-color:#BAE6FD;background:#E0F2FE;color:#0369A1}
@@ -2977,7 +2978,7 @@
 .v5d .strack{width:100%;max-width:175px;height:6px;border-radius:999px;background:#E8EDE9;overflow:hidden}.v5d .strack i{display:block;height:100%;border-radius:999px}
 .v5d .sright{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .v5d .smm{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.v5d .smm small{font-size:12px;font-weight:700;color:var(--ink-2)}
-.v5d .smm .st-pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.v5d .smm .st-pill{font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px}
 .v5d .schev{color:var(--ink-3);display:inline-flex;transition:transform .15s}.v5d .sacc.is-open .schev{transform:rotate(180deg)}
 .v5d .sbody{border-top:1px solid #EAEFEA;background:#FAFBF9;padding:11px 12px 12px}
 .v5d .sbody .sw-det{margin:0;padding:0;border:0;background:none;font-size:13.5px;line-height:1.45;display:flex;flex-direction:column;gap:4px}
@@ -3012,20 +3013,20 @@
 /* ===== รอบ 3 (ก้อน 6–14) แบบ v5 ทั้งแอป · drafts บนคอมผู้ใช้ D:\Antigravity\web giffarine\drafts\*-v1.html · ชุด .v6 = ชิ้นร่วม ===== */
 .v6{--brand:#1F5E3B;--brand-dark:#15452A;--brand-soft:#E8F3EC;--bg:#F4F5F1;--surface:#FFFFFF;--ink:#16241B;--ink-2:#46594E;--ink-3:#4B5563;--border:#DCE3DC;--due:#9A3412;--due-soft:#FFF1E6;--due-border:#FDBA74;--water:#0369A1;--water-soft:#E0F2FE;--danger:#B91C1C;--danger-soft:#FDECEC;--radius:14px;--shadow:0 1px 3px rgba(20,46,30,.06),0 1px 1px rgba(20,46,30,.03);color:var(--ink);font-variant-numeric:tabular-nums}
 .v6 .seg-bar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:3px;background:#E5EBE6;border-radius:11px;margin-bottom:10px}
-.v6 .seg-btn{height:36px;border:0;border-radius:8px;background:transparent;color:var(--ink-2);font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;padding:0 4px;min-width:0}
+.v6 .seg-btn{min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--ink-2);font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;padding:0 4px;min-width:0}
 .v6 .seg-btn.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,46,30,.1)}
-.v6 .seg-cnt{font-size:11.5px;color:var(--ink-3)}.v6 .seg-btn.active .seg-cnt{color:var(--brand)}
+.v6 .seg-cnt{font-size:13px;color:var(--ink-3)}.v6 .seg-btn.active .seg-cnt{color:var(--brand)}
 .v6 .seg-badge{min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--due);color:#fff;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .v6 .grouped-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px}
 .v6 .setting-row{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;min-height:46px}
 .v6 .setting-row+.setting-row{border-top:1px solid #EEF2EE}
 .v6 .setting-label{color:var(--ink-2);flex-shrink:0;font-weight:600}.v6 .setting-val{color:var(--ink);font-weight:700;text-align:right;min-width:0}
-.v6 .st-pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;line-height:1.4;background:#EDF2EE;color:var(--ink-2)}
-.v6 .st-pill.doing,.v6 .st-pill.ok{background:var(--brand-soft);color:var(--brand-dark)}.v6 .st-pill.due{background:var(--due-soft);color:var(--due)}.v6 .st-pill.water{background:var(--water-soft);color:var(--water)}.v6 .st-pill.spray{background:#FEF3C7;color:#92400E}.v6 .st-pill.danger{background:var(--danger-soft);color:var(--danger)}.v6 .st-pill.ask{background:#F3EEFF;color:#6D28D9}
+.v6 .st-pill{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;line-height:1.4;background:#EDF2EE;color:var(--ink-2)}
+.v6 .st-pill.doing{background:#FEF3C7;color:#78350F;border:1px solid #FDE68A;font-weight:700}.v6 .st-pill.ok{background:var(--brand-soft);color:var(--brand-dark)}.v6 .st-pill.due{background:var(--due-soft);color:var(--due)}.v6 .st-pill.water{background:var(--water-soft);color:var(--water)}.v6 .st-pill.spray{background:#FEF3C7;color:#92400E}.v6 .st-pill.danger{background:var(--danger-soft);color:var(--danger)}.v6 .st-pill.ask{background:#F3EEFF;color:#6D28D9}
 .v6 .sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 7px}
 .v6 .sec-head h2{font-size:15px;font-weight:700;margin:0;color:var(--ink);display:flex;align-items:center;gap:7px}
-.v6 .sec-badge{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:#E5EBE6;color:var(--ink-2)}
-.v6 .sec-btn{height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--border);background:#fff;font-size:13px;font-weight:600;color:var(--ink-2)}
+.v6 .sec-badge{font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;background:#E5EBE6;color:var(--ink-2)}
+.v6 .sec-btn{min-height:44px;padding:0 10px;border-radius:9px;border:1px solid var(--border);background:#fff;font-size:13px;font-weight:600;color:var(--ink-2)}
 .v6 .hint{font-size:12.5px;color:var(--ink-3);line-height:1.4}
 /* หัวแท็บเตี้ย (ทุกแท็บยกเว้นวันนี้) */
 .hd-s{display:none}
@@ -3035,9 +3036,9 @@ body.tabS .hd-s{display:block;min-width:0}
 .hd-sk{font-size:12px;color:rgba(255,255,255,.82);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd-st{margin:1px 0 0;font-size:20px;font-weight:700;letter-spacing:-.01em;color:#fff;line-height:1.2}
 body.tabS .hd-btns{gap:6px}
-body.tabS .hd-btns .ibtn{height:38px;min-width:38px;border-radius:10px;font-size:14px;padding:0 10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff}
+body.tabS .hd-btns .ibtn{min-height:44px;min-width:44px;border-radius:10px;font-size:14px;padding:0 10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff}
 body.tabS .hd-btns .ibtn-rain svg{display:none}
-body.tabS .hd-btns .ibtn-add{background:#fff;border-color:#fff;color:#15452A;font-size:14px!important;font-weight:700;min-width:0!important}
+body.tabS .hd-btns .ibtn-add{background:#fff;border-color:#fff;color:#15452A;font-size:14px!important;font-weight:700;min-width:44px!important}
 body.tabS .tiles,body.tabS .t-none{display:none!important}
 body.tabS .sec-hd h1{display:none}
 body.tabS.tdA-on .wrap{margin-top:0;border-radius:0;padding-top:12px}
@@ -3131,8 +3132,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 #fleet-view.v6 .seg-bar,#stock-view.v6 .seg-bar{margin-bottom:4px}
 .v6 .f6-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 2px 7px}
 .v6 .f6-h b{font-size:15px;color:var(--ink);display:flex;align-items:center;gap:7px}
-.v6 .f6-free{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand-dark)}.v6 .f6-free.is-0{background:var(--due-soft);color:var(--due)}
-.v6 .f6-fold{height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--border);background:#fff;font-size:13px;font-weight:600;color:var(--ink-2)}
+.v6 .f6-free{font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand-dark)}.v6 .f6-free.is-0{background:var(--due-soft);color:var(--due)}
+.v6 .f6-fold{min-height:44px;padding:0 10px;border-radius:9px;border:1px solid var(--border);background:#fff;font-size:13px;font-weight:600;color:var(--ink-2)}
 .v6 .srow-box{border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);background:#fff}
 .v6 .srow-box>.srow+.srow{border-top:1px solid #EEF2EE}
 .v6 .srow-main{align-items:flex-start;padding:11px 12px;min-height:52px}
@@ -3140,7 +3141,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 .v6 .srow-s{font-size:13px;color:var(--ink-3);line-height:1.4}
 #fleet-view.v6 .srow-l>.srow-s:nth-child(2){color:var(--ink);font-weight:600;font-size:13.5px}
 .v6 .srow-bad{box-shadow:inset 4px 0 0 #C0392B;background:#FFFBFA}
-.v6 .srow-main .pill{font-size:12.5px;font-weight:700;padding:2px 9px;margin-top:1px}
+.v6 .srow-main .pill{font-size:13px;font-weight:700;padding:2px 9px;margin-top:1px;max-width:72%;white-space:normal;text-align:right;line-height:1.3}
 .v6 .pill-urgent{background:#FDECEC;color:#B91C1C}
 .v6 .srow-act{padding:0 12px 12px}
 .v6 .srow-act .btn{border-radius:10px;min-height:40px}
@@ -5501,7 +5502,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           const lt = new Set(Object.values(later).flat()), dn = g.ps.filter(id => !og.has(id) && !lt.has(id)), dg = g.ps.filter(id => og.has(id) || lt.has(id)); // วันนั้นยังไม่เสร็จ = กำลังฉีด (ผู้ใช้ 17 พ.ย.: ไม่ต้องเติมวันเสร็จ)
           const showSt = g.spray || og.size || g.cont || g.logs.some(l => /เสร็จ \d/.test(l.remark || '')), ogW = g.spray ? 'กำลังฉีด' : 'กำลังทำ';
           const plotsH = !showSt ? `<div class="dj-w">${djWhere(g.ps, pname)}</div>`
-            : (dn.length ? `<div class="dj-w">${djWhere(dn, pname)} <b class="dj-ok">เสร็จ</b></div>` : '') + (dg.length ? `<div class="dj-w">${djWhere(dg, pname)} <b class="dj-og">${ogW}</b></div>` : '');
+            : (dn.length ? `<div class="dj-w">${djWhere(dn, pname)} <b class="dj-ok">เสร็จ</b></div>` : '') + (dg.length ? `<div class="dj-w">${djWhere(dg, pname)} <b class="dj-og">⏳ ${ogW}</b></div>` : '');
           const contH = g.cont ? `<div class="dj-x">${g.cont.map(a => `${esc(pname(a.plot_id).replace(plotLoc(pname(a.plot_id)), '').replace(/[()]/g, '').trim())} ทำต่อจาก ${dShort(beToISO(String(a.timestamp).split(' ')[0]))}${g.spray ? ' (ถังนับวันนั้น)' : ''}`).join(' · ')}</div>` : '';
           out.push(djRow({ dot: DS_COL[g.grp] || '#4A524D', what: esc(g.lb), attrs: drg,
             inner0: (ch ? `<div class="dj-x" style="margin-top:0">${esc(ch)}</div>` : '') + `<div class="dj-w"><b>${esc(g.who || 'ไม่ระบุคน')}</b>${t ? ` <b class="dj-a r">${r1(t)} ถัง</b>` : ''}</div>` + plotsH + contH,
@@ -6164,7 +6165,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       let mid = '', pill = '';
       if (g.st === 'doing') {
         const since = g.start ? dayDiff(g.start, todayISO()) : null;
-        pill = `<span class="st-pill doing"><span class="pulse-dot"></span>กำลังทำ</span>`;
+        pill = `<span class="st-pill doing">⏳ กำลังทำ</span>`;
         mid = `<div class="task-meta"><strong>${esc(W.zone)}${g.P.length > 1 ? ' ' + g.P.length + ' แปลง' : ''}</strong>${g.who ? `<span>· ${esc(g.who)}</span>` : ''}${g.start ? `<span>· ${g.start > todayISO() ? 'ลงวันล่วงหน้า ' + esc(dShort(g.start)) : 'เริ่ม ' + esc(dShort(g.start)) + (since ? ` (${since} วัน)` : '')}</span>` : ''}</div>
           <div class="task-bottom-row">${W.chips.length ? td5Chips(W.chips) : '<span></span>'}${btn('is-doing', `td5Task('${id}')`, 'ลงเสร็จ')}</div>`;
       } else if (g.st === 'due') {
@@ -6421,7 +6422,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         const nS = satInfo ? g.rows.filter(r => { const x = satInfo.items.find(i => i.key === 'plot|' + r.p.plot_id); return x && x.st === 'bad'; }).length : 0;
         const ages = {}; g.rows.forEach(({ p }) => { const d = calcDays(p.plant_date), t = p.cane_type === 'อ้อยใหม่' ? 'อ้อยใหม่' : 'ตอ'; if (d !== null) (ages[t] = ages[t] || []).push(Math.floor(d / 30)); });
         const ageTxt = Object.keys(ages).map(t => { const a = ages[t], lo = Math.min(...a), hi = Math.max(...a); return `${t} ${lo === hi ? lo : lo + '–' + hi} ด.`; }).join(' · ');
-        const pills = (nU ? `<span class="pill pill-urgent">ถึงคิว ${nU}</span>` : '') + (nD ? `<span class="pill pill-doing">กำลังทำ ${nD}</span>` : '') + (nS ? `<span class="gpill">🛰️ ควรดู ${nS}</span>` : '');
+        const pills = (nU ? `<span class="pill pill-urgent">ถึงคิว ${nU}</span>` : '') + (nD ? `<span class="st-pill doing">⏳ กำลังทำ ${nD}</span>` : '') + (nS ? `<span class="gpill">🛰️ ควรดู ${nS}</span>` : '');
         const hd = `<button type="button" class="ghd${open ? ' open' : ''}${nU || nS ? ' warn' : ''}" onclick="tglGrp('${qa(g.l)}')"><span class="gl"><b>${esc(g.l)}</b><span>${g.rows.length} แปลง · ${Math.round(rai * 10) / 10} ไร่${ageTxt ? ' · ' + ageTxt : ''}</span>${pills ? `<span class="gps">${pills}</span>` : ''}</span><span class="gch">${open ? '⌃' : '⌄'}</span></button>`;
         return `<div class="gbox${open ? ' open' : ''}">${hd}${open ? `<div class="gin">${g.rows.map(({ p, st }) => plotRow(p, st, logsBy[p.plot_id] || [])).join('')}</div>` : ''}</div>`;
       }).join('');
@@ -6497,7 +6498,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     }
     function tb6Next(st) {
       const k = pl5St(st), t = plain(st.next || '').replace(/!+/g, '').trim();
-      if (k === 'doing') return '<span class="st-pill doing">กำลังทำ</span>';
+      if (k === 'doing') return '<span class="st-pill doing">⏳ กำลังทำ</span>';
       if (/ช่วงใกล้ตัด/.test(t)) return '<span class="st-pill">งดน้ำก่อนตัด</span>';
       return `<span class="st-pill${k === 'due' ? ' due' : ''}">${esc(t.replace(/^ถึงคิว:?\s*/, k === 'due' ? 'ถึงคิว ' : '').slice(0, 30) || '–')}</span>`;
     }
@@ -6618,7 +6619,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         const w = watchesOf(p.plot_id).find(x => x.reason === pkTask.watch);
         if (w) return `<span class="pill pill-watch">ฝากดู</span>`;
         const og = st.isOngoing && (gData.activities || []).find(a => a.plot_id === p.plot_id && (a.remark || '').includes('[⏳กำลังทำ]'));
-        if (og && og.activity_group === pkTask.g) return `<span class="pill pill-doing">กำลังทำ</span>`;
+        if (og && og.activity_group === pkTask.g) return `<span class="st-pill doing">⏳ กำลังทำ</span>`;
         if (st.isUrg && !st.isOngoing && (pkTask.k === 'water' || pkTask.k === 'chem')) return `<span class="pill pill-urgent">ถึงคิว</span>`;
         return '';
       };
@@ -6928,7 +6929,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const card = (k, ti, col, body, cls) => `<div class="vh-cd ${cls || ''}"><div class="vh-k">${k}</div>${ti ? `<div class="vh-ti" style="color:${body ? col || '#1F2A23' : '#4B5563'};${body ? '' : 'font-size:15px;margin:0'}">${ti}</div>` : ''}${body ? `<div class="vh-rows">${body}</div>` : ''}</div>`;
       const tile = (k, v, col) => `<div class="vh-t"><i>${k}</i><b${col ? ` style="color:${col}"` : ''}>${v}</b></div>`;
       const lastD = arr => arr.length ? arr[arr.length - 1].d : '';
-      let html = `<div class="vh-top"><div class="vh-pl">${p.cane_type === 'อ้อยใหม่' ? '🌱' : '🌿'} ${esc(p.cane_type || '')}${p.cane_variety && p.cane_variety !== 'nan' ? ' · พันธุ์ ' + esc(p.cane_variety) : ''}</div>${an.isHarvested ? '<span class="pill pill-normal">ตัดแล้ว</span>' : an.isOngoing ? '<span class="pill pill-normal">กำลังทำ</span>' : an.isUrg ? '<span class="pill pill-urgent">ถึงคิว</span>' : '<span class="pill pill-normal">ปกติ</span>'}</div>`;
+      let html = `<div class="vh-top"><div class="vh-pl">${p.cane_type === 'อ้อยใหม่' ? '🌱' : '🌿'} ${esc(p.cane_type || '')}${p.cane_variety && p.cane_variety !== 'nan' ? ' · พันธุ์ ' + esc(p.cane_variety) : ''}</div>${an.isHarvested ? '<span class="pill pill-normal">ตัดแล้ว</span>' : an.isOngoing ? '<span class="st-pill doing">⏳ กำลังทำ</span>' : an.isUrg ? '<span class="pill pill-urgent">ถึงคิว</span>' : '<span class="pill pill-normal">ปกติ</span>'}</div>`;
       if (tags.length) html += `<div class="vh-note">${tags.includes(TAG_SAND) ? '<span class="chip chip-sand">ดินทราย แห้งง่าย</span> ' : ''}${tags.includes('น้ำขังง่าย') ? '<span class="sw-pr" style="font-size:13px">💧 น้ำขังง่าย</span>' : ''}</div>`;
       html += `<div class="vh-tiles">${tile(p.cane_type === 'อ้อยใหม่' ? 'อายุจากปลูก' : 'อายุตอ', ageM !== null ? (ageM ? ageM + ' เดือน' : ageD + ' วัน') : '—', ageM === null ? '#4B5563' : '')}${tile('น้ำล่าสุด', wD !== null ? (wD === 0 ? 'วันนี้' : wD + ' วันก่อน') : 'ยังไม่มี', wD === null ? '#4B5563' : '')}${tile('ฉีดยารวม', totalSprayTanks ? r1(totalSprayTanks) + ' ถัง' : '0', totalSprayTanks ? '' : '#4B5563')}</div>`;
       if (an.next) html += `<div class="vh-cd ${an.nextCls === 'urgent' ? 'warn' : ''}"><div class="vh-k">ถัดไป</div><div class="vh-ti ${an.nextCls === 'urgent' ? 'o' : 'g'}" style="font-size:16px">${esc(String(an.next).replace(/^[^\p{L}\d]+/u, ''))}</div></div>`;
@@ -7060,7 +7061,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const nDue = rows.filter(r => pl5St(r.st) === 'due').length, nDo = rows.filter(r => pl5St(r.st) === 'doing').length;
       const chip = (f, t, cls) => `<button type="button" class="stat-mini-chip${cls ? ' ' + cls : ''}${pl5Fil === f ? ' is-active-filter' : ''}" onclick="pl5SetFil('${f}')">${t}</button>`;
       let h = `<section class="farm-strip"><div class="farm-strip-top tabular"><span class="farm-strip-main">${r1(tot)} ไร่ · ${rows.length} แปลง</span><span class="farm-strip-sub">อ้อยใหม่ ${nN} · อ้อยตอ ${nR}</span></div>
-        <div class="farm-strip-pills tabular">${nDue ? chip('due', `ถึงคิว <strong>${nDue}</strong>`, 'is-due') : ''}${nDo ? chip('doing', `<span class="pulse-dot"></span>กำลังทำ <strong>${nDo}</strong>`, 'is-doing') : ''}${chip('new', `อ้อยใหม่ <strong>${nN}</strong>`)}${chip('ratoon', `อ้อยตอ <strong>${nR}</strong>`)}</div></section>`;
+        <div class="farm-strip-pills tabular">${nDue ? chip('due', `ถึงคิว <strong>${nDue}</strong>`, 'is-due') : ''}${nDo ? chip('doing', `⏳ กำลังทำ <strong>${nDo}</strong>`, 'is-doing') : ''}${chip('new', `อ้อยใหม่ <strong>${nN}</strong>`)}${chip('ratoon', `อ้อยตอ <strong>${nR}</strong>`)}</div></section>`;
       h += pl5Tools();
       // พื้นที่
       const groups = [], idx = {};
@@ -7078,13 +7079,13 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         const nS = satInfo ? g.rows.filter(r => { const x = satInfo.items.find(i => i.key === 'plot|' + r.p.plot_id); return x && x.st === 'bad'; }).length : 0;
         const ages = {}; g.rows.forEach(({ p }) => { const d = calcDays(p.plant_date), t = p.cane_type === 'อ้อยใหม่' ? 'อ้อยใหม่' : 'ตอ'; if (d !== null) (ages[t] = ages[t] || []).push(Math.floor(d / 30)); });
         const ageTxt = Object.keys(ages).map(t => { const a = ages[t], lo = Math.min(...a), hi = Math.max(...a); return `${t} ${lo === hi ? lo : lo + '–' + hi} ด.`; }).join(' · ');
-        const pill = (nD ? `<span class="st-pill doing tabular"><span class="pulse-dot"></span>กำลังทำ ${nD}</span>` : '') + (nU ? `<span class="st-pill due tabular">ถึงคิว ${nU}</span>` : '') + (nS ? `<span class="st-pill due tabular">🛰️ ควรดู ${nS}</span>` : '');
+        const pill = (nD ? `<span class="st-pill doing tabular">⏳ กำลังทำ ${nD}</span>` : '') + (nU ? `<span class="st-pill due tabular">ถึงคิว ${nU}</span>` : '') + (nS ? `<span class="st-pill due tabular">🛰️ ควรดู ${nS}</span>` : '');
         const pRow = ({ p, st }) => {
           const k = pl5St(st), pD = calcDays(p.plant_date), wD = calcDays(p.last_water_date), isNew = p.cane_type === 'อ้อยใหม่';
           const age = pD === null ? (isNew ? 'ยังไม่ปลูก' : '') : `${Math.floor(pD / 30)} ด.`, wc = waterChip(p, st, pD, wD);
           const wTxt = !wc || wD === null ? '' : wc.c === 'red' ? `<span class="u-pill-crit">🔴 ขาดน้ำ ${wD} วัน</span>` : wc.c === 'urg' ? `<span class="u-pill-warn">⚠️ น้ำ ${wD} วันก่อน</span>` : `<span class="water-ago u-sub">· น้ำ <span class="u-num">${wD}</span> วันก่อน</span>`;
           const tg = (plotTags(p).includes(TAG_SAND) ? '<span class="crop-tag">ทราย</span>' : '') + (watchesOf(p.plot_id).length ? '<span class="crop-tag" style="background:#F3EEFF;color:#5A2E8F">ฝากดู</span>' : '');
-          const pp = k === 'doing' ? '<span class="st-pill doing">กำลังทำ</span>' : k === 'due' ? (wc && wc.c === 'red' ? '<span class="u-pill-crit">🔴 ถึงคิว</span>' : '<span class="u-pill-warn">⚠️ ถึงคิว</span>') : k === 'cut' ? '<span class="st-pill muted">ตัดแล้ว</span>' : '';
+          const pp = k === 'doing' ? '<span class="st-pill doing">⏳ กำลังทำ</span>' : k === 'due' ? (wc && wc.c === 'red' ? '<span class="u-pill-crit">🔴 ถึงคิว</span>' : '<span class="u-pill-warn">⚠️ ถึงคิว</span>') : k === 'cut' ? '<span class="st-pill muted">ตัดแล้ว</span>' : '';
           return `<button type="button" class="plot-row${k === 'doing' ? ' st-doing' : k === 'due' ? ' st-due' : ''}" onclick="openDossier('${p.plot_id}')"><div class="plot-row-left"><div class="plot-name">${esc(p.plot_name)}</div>
             <div class="plot-meta-line tabular"><span class="plot-rai u-num">${esc(p.area_rai)} ไร่</span><span class="crop-tag ${isNew ? 'is-new' : 'is-ratoon'}">${isNew ? 'อ้อยใหม่' : 'ตอ'}${age ? ` <span class="u-num">${age}</span>` : ''}</span>${wTxt}${tg}</div></div><div class="plot-row-right">${pp}${PL5_CHEV}</div></button>`; };
         // พื้นที่มีแปลงเดียว (เช่น แปดไร่) = ไม่มีหัวกาง/หุบ แสดงแถวแปลงเลย (24 พ.ย. 69 ผู้ใช้: "แปดไร่ขึ้นสองครั้ง กางหุบสับสน")
@@ -7107,7 +7108,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const ds = v => { const m = String(v || '').match(/(\d\d)\/(\d\d)\/(\d{4})/); return m ? dShort(beToISO(m[0])) : ''; };
       const dsy = v => { const m = String(v || '').match(/(\d\d)\/(\d\d)\/(\d{4})/); return m ? `${dShort(beToISO(m[0]))} ${String(+m[3]).slice(2)}` : ''; };
       const paren = v => (String(v).match(/\(([^)]*)\)\s*$/) || [])[1] || '';
-      const stP = an.isOngoing ? '<span class="st-pill doing"><span class="pulse-dot"></span>กำลังทำ</span>' : an.isUrg ? '<span class="st-pill due">ถึงคิว</span>' : an.isHarvested ? '<span class="st-pill muted">ตัดแล้ว</span>' : '<span class="st-pill muted">ปกติ</span>';
+      const stP = an.isOngoing ? '<span class="st-pill doing">⏳ กำลังทำ</span>' : an.isUrg ? '<span class="st-pill due">ถึงคิว</span>' : an.isHarvested ? '<span class="st-pill muted">ตัดแล้ว</span>' : '<span class="st-pill muted">ปกติ</span>';
       const variety = p.cane_variety && p.cane_variety !== 'nan' ? esc(p.cane_variety) : '-';
       let h = `<section class="plot-hero"><div class="plot-hero-top"><h1 class="plot-hero-title">${esc(p.plot_name)}</h1>${stP}</div>
         <div class="plot-hero-meta tabular"><strong>${esc(p.area_rai)} ไร่</strong><span class="meta-dot">·</span><span>${isNew ? '🌱' : '🌿'} ${esc(p.cane_type || '')}</span><span class="meta-dot">·</span><span>พันธุ์ ${variety}</span></div>
@@ -7164,7 +7165,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       cats += cat('fert', 'ใส่ปุ๋ย / บำรุง', fertList.length ? badge(`${fertList.length} ครั้ง`) : '', fertList.length ? `${totalFertBags ? `รวม ~${r1(totalFertBags)} กระสอบ · ` : ''}ล่าสุด ${dsy(lastF.d)} ${esc(lastF.t)}` : 'ยังไม่มีประวัติ', fertList.length ? lst(fertList) : empty('ยังไม่มีบันทึกการใส่ปุ๋ยในแปลงนี้'));
       const uk = Object.keys(used), lastS = sprayList[sprayList.length - 1];
       const sprayDoing = an.isOngoing && /ฉีด/.test(note);
-      cats += cat('spray', 'ฉีดยาคุมหญ้า', (sprayList.length ? badge(`${sprayList.length} ครั้ง`) : '') + (sprayDoing ? '<span class="st-pill doing">กำลังทำ</span>' : ''), sprayList.length ? `${dsy(lastS.d)} ${esc(lastS.t)}${lastS.who ? ' · ' + esc(lastS.who) : ''}` : 'ยังไม่มีประวัติ',
+      cats += cat('spray', 'ฉีดยาคุมหญ้า', (sprayList.length ? badge(`${sprayList.length} ครั้ง`) : '') + (sprayDoing ? '<span class="st-pill doing">⏳ กำลังทำ</span>' : ''), sprayList.length ? `${dsy(lastS.d)} ${esc(lastS.t)}${lastS.who ? ' · ' + esc(lastS.who) : ''}` : 'ยังไม่มีประวัติ',
         (sprayList.length ? lst(sprayList) : empty('ยังไม่มีบันทึกการฉีดยา')) + (uk.length ? `<div class="sub-row" style="background:#F6F8F6"><div class="sub-row-left"><div class="sub-row-title">ยา / ปุ๋ย ที่ใช้จริง (จากสต็อก)</div><div class="sub-row-meta">${uk.map(n => `${esc(n)} <b>${fmtQty(invItem(n) || { unit: '' }, used[n])}</b>`).join(' · ')}</div></div></div>` : ''));
       if (labor.length) cats += cat('labor', 'งานคน: ถากหญ้า / ซ่อมอ้อย', badge(`${labor.length} ครั้ง`), ['ถากหญ้า', 'ซ่อมอ้อย'].map(t => { const n = labor.filter(x => x.k === t).length; return n ? `${t} ${n} ครั้ง` : ''; }).filter(Boolean).join(' · ') || `${labor.length} ครั้ง`,
         labor.slice().reverse().map(x => { const v = String(x.v).replace(/<[^>]+>/g, ''), m = v.match(/^(\d\d\/\d\d\/\d{4})\s*:?\s*(.*)$/), t = (m ? m[2] : v).split(/\s+โดย\s+/); return sub(esc(t[0] || x.k), t[1] ? esc(t[1]) : '', dsy(m ? m[1] : '')); }).join(''));
@@ -7210,7 +7211,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           const det = [qu ? `<b>${esc(qu)}</b>` : '', who, chs ? esc(chs) : ''].filter(Boolean).join(' · ');
           h += `<div class="tl-item${op ? ' is-menu-open' : ''}"><div class="tl-row" data-k="${esc(key)}" onclick="dsOpen[this.dataset.k]=!dsOpen[this.dataset.k];dsHist('${pid}')">
             <div class="tl-date-col tabular"><span class="tl-date-main">${dt}</span><span class="tl-date-year">${String(G.y).slice(2)}</span>${r.items.length > 1 ? `<span class="tl-span-pill">${r.items.length} วัน</span>` : ''}</div>
-            <div class="tl-work-col"><div class="tl-tag-line"><span class="work-tag ${TAG[rain ? 'ฝนตก' : lb] || 'tractor'}">${rain ? '🌧 ฝนตก' : esc(lb)}</span>${ongo ? '<span class="st-pill doing" style="padding:0 7px;font-size:11px">กำลังทำ</span>' : ''}</div><div class="tl-work-title">${title}</div>${det ? `<div class="tl-work-detail">${det}</div>` : ''}</div>
+            <div class="tl-work-col"><div class="tl-tag-line"><span class="work-tag ${TAG[rain ? 'ฝนตก' : lb] || 'tractor'}">${rain ? '🌧 ฝนตก' : esc(lb)}</span>${ongo ? '<span class="st-pill doing" style="padding:1px 7px">⏳ กำลังทำ</span>' : ''}</div><div class="tl-work-title">${title}</div>${det ? `<div class="tl-work-detail">${det}</div>` : ''}</div>
             <button type="button" class="tl-more-btn" aria-label="ดู/แก้ไข" aria-expanded="${!!op}">${op ? '⌃' : '⋯'}</button></div>`;
           if (op) h += `<div class="ds-x" style="margin:0 10px 10px;border-radius:10px;border-top:1px solid #1F5E3B">${r.items.map(x => { const q = x.l.quantity && x.l.quantity !== '-' ? ` · <b>${esc(x.l.quantity)}</b>` : '', hr = hireOf(x.l) ? ` · ${esc(hireTxt(hireOf(x.l)))}` : '', xc = r.items.length > 1 && x.l.activity_group === 'ฉีดยา' ? logChems([x.l]) : '';
             const eo = calLogOpen === x.l.log_id;
@@ -9851,7 +9852,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       let h = '';
       if (it.type === 'activity') {
         const g = it.group === 'รถไถเตรียมดิน/บำรุง' ? 'รถไถ' : it.group;
-        h = `<div class="ch-t">${CH_ICON[it.group] || '📝'} ${esc(g)}${it.detail && it.detail !== '-' && it.group !== 'ฝนตก' ? ' · ' + esc(it.detail) : ''}${it.ongoing ? ' <span class="pill pill-doing">กำลังทำ</span>' : ''}</div>`
+        h = `<div class="ch-t">${CH_ICON[it.group] || '📝'} ${esc(g)}${it.detail && it.detail !== '-' && it.group !== 'ฝนตก' ? ' · ' + esc(it.detail) : ''}${it.ongoing ? ' <span class="st-pill doing">⏳ กำลังทำ</span>' : ''}</div>`
           + row('แปลง', pn(it.plots), 'plots') + (live && it.group !== 'ฝนตก' ? chWkHtml(it, i, mi, un('workers')) : row('คน', (it.workers || []).join(', '), 'workers')) + row('รถ/เครื่อง', eqS((it.equipment || []).join(', ')), 'equipment')
           + (it.group === 'ฉีดยา' && !chTanks(it.quantity) ? `<div class="ch-row"><span>จำนวน</span><b class="ch-miss">ยังไม่รู้</b></div>` : '') // ช่องที่ขาด = ส้ม "ยังไม่รู้" (29 พ.ย. 69)
           + (live && it.group !== 'ฝนตก' && it.group !== 'ฉีดยา' ? chEd('จำนวน', it.quantity && it.quantity !== '-' ? it.quantity : '', 'quantity', mi, i, un('quantity')) : row('จำนวน', it.quantity && it.quantity !== '-' ? it.quantity : '', 'quantity')) + (it.qtyFrom ? `<div class="ch-cn">คิดจาก ${esc(it.qtyFrom)}</div>` : '') + chChemHtml(it, i, mi, live)

@@ -302,6 +302,7 @@ function readAll_(ss) {
     guards: readSheet_(ss, 'Guards'),
     reminders: readRem_(ss),
     notes: readSheet_(ss, 'Notes'),
+    advances: readSheet_(ss, 'Advances'),
     soilChecks: readSheet_(ss, 'SoilChecks').slice(-60),
     waterPlans: readSheet_(ss, 'WaterPlans'),
     flows: readSheet_(ss, 'Flow'),
@@ -1387,7 +1388,9 @@ function saveBill(b) {
     const dk = 'sb_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(b), Utilities.Charset.UTF_8));
     const cache = CacheService.getScriptCache();
     if (cache.get(dk)) { const dup = readAll_(ss); dup.saDup = true; return dup; }
-    writeBill_(ss, 'B' + Date.now(), b, getTodayStr(), '🧾 ซื้ออะไหล่');
+    const bid = 'B' + Date.now();
+    writeBill_(ss, bid, b, getTodayStr(), '🧾 ซื้ออะไหล่');
+    if ((b.adv_ids || []).length) advSettle_(ss, b.adv_ids.map(String), bid); // หักเงินเบิกล่วงหน้าที่ติ๊กในหน้าบิล (2 ธ.ค. 69)
     try { cache.put(dk, '1', 600); } catch (e) {}
     return readAll_(ss);
   });
@@ -1511,6 +1514,7 @@ function deleteBill(billId) {
     const al = ss.getSheetByName(SH.ALOG), ad = al.getDataRange().getDisplayValues();
     for (let i = ad.length - 1; i >= 1; i--) if (String(ad[i][0]).indexOf(billId + '_A') === 0) al.deleteRow(i + 1);
     if (photo) discardBillPhoto(photo);
+    try { advSettle_(ss, advByRef_(ss, billId), ''); } catch (e) {} // ลบบิล = เงินเบิกที่หักกับบิลนี้กลับเป็นค้างหัก
     return readAll_(ss);
   });
 }
@@ -1567,6 +1571,7 @@ function mergeBills(targetId, sourceId) {
     for (let i = 1; i < ad.length; i++) if (ad[i][4] === '🛒 อะไหล่' && String(ad[i][6]).indexOf(sTag) > 0) {
       al.getRange(i + 1, 7).setNumberFormat('@').setValue(String(ad[i][6]).replace(sTag, '· บิล ' + targetId + ' '));
     }
+    try { advSettle_(ss, advByRef_(ss, sourceId), targetId); } catch (e) {} // เงินเบิกที่หักกับบิลต้นทาง → ชี้บิลที่รวมแล้ว
     return readAll_(ss);
   });
 }

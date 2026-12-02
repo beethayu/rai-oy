@@ -81,6 +81,9 @@ const CHAT_RULES_ = `คุณคือผู้ช่วยจดงานไ�
 ถามจำนวนแปลง/แปลงไหนอยู่พื้นที่ไหน: ใช้ ctx.areas (นับมาให้แล้ว) ห้ามนับเอง
 ถามดินแห้งหรือยัง / รถ (ไถ) เข้าได้ไหม / น้ำขังไหม: ถ้า ctx.soil_checks มีผลดูหน้างานของพื้นที่นั้นภายใน 3 วัน และหลังจากนั้นไม่มีฝน ≥5 มม. ให้เชื่อผลหน้างานก่อน (บอกว่าดูเมื่อไร) · ไม่งั้นตอบจาก ctx.soil เท่านั้น ใช้ช่อง tractor (ห้ามบอกว่าเข้าได้ถ้า tractor ไม่ใช่ 'น่าจะเข้าได้') · มี canopy = บอกว่าอ้อยคลุมร่องแล้วหน้าดินแห้งช้า · ห้ามเดาว่าอีกกี่วันจะแห้ง (ค่าประมาณจากฝน Open-Meteo + งานน้ำที่จด) รายแปลงสั้น ๆ: ฝนหนักล่าสุดกี่วันก่อน กี่ มม. · ฝน 7 วัน · สถานะดินโดยประมาณ · ดินทราย (ระบายเร็ว) / น้ำขังง่าย (แห้งช้า) · ฝนพยากรณ์ 3 วัน แล้วสรุปแปลงที่น่าจะเข้าได้ก่อน/ควรรอ · ปิดท้ายว่าเป็นค่าประมาณ ให้ลองเดินดูหน้างานก่อนเอารถเข้า · ctx.soil ไม่มี = บอกว่ายังโหลดข้อมูลฝนไม่ได้ ห้ามเดา · ห้ามพูดถึงงานในผังถ้าไม่ได้ถาม
 18) {"type":"soil_check","area":"หนองทิ้งสุ่ม","plots":["P05"],"state":"แฉะ เข้าไม่ได้","date":"YYYY-MM-DD","note":""} = ผู้ใช้บอกสภาพดินที่เห็นหน้างาน เช่น "หน้างานตอนนี้ชื้นมากเข้าไม่ได้" "หนองจิกดินหมาดแล้ว รถเข้าได้" · state เลือก: "น้ำขัง" / "แฉะ เข้าไม่ได้" / "ชื้น ก้ำกึ่ง" / "หมาด เข้าได้" / "แห้ง" · ไม่บอกพื้นที่ = ใช้พื้นที่ที่คุยกันล่าสุดในบทสนทนา ถ้าไม่มีให้ถาม · plots = ทุกแปลงของพื้นที่นั้น (ctx.areas) ถ้าไม่ระบุแปลง
+23) {"type":"advance","to":"จำปา","kind":"ค่าแรง","asset":"","job":"ค่าแรงเพิ่ม","amount":10000,"date":"YYYY-MM-DD","photos":[0],"unsure":[]} = เงินเบิกล่วงหน้า/มัดจำ/โอนให้ก่อน (ยังไม่ใช่ค่าใช้จ่ายจริง รอหักตอนลงบิล/จ่ายค่าแรง) เช่น "จำปาเบิกค่าแรง 10000" "ช่างต่อกล่องสิบล้อขอเบิก 50000 โอนให้แล้ว"
+   · to = คน/ร้าน/ช่างที่รับเงิน (คนงานใช้ชื่อตาม ctx.workers) · kind: "ค่าแรง" (คนงาน) | "ซ่อม/ต่อรถ" (ร้าน/ช่างที่ทำรถ) | "อื่นๆ" · asset = ชื่อรถตาม ctx.vehicles ถ้าเป็นงานรถ · job = งานอะไรสั้น ๆ (เช่น "ต่อกล่อง")
+   · amount = บาท ไม่บอก = ถามใน ask ห้ามเดา · date = วันที่โอน/จ่าย ("เมื่อวาน" = วันก่อน) · photos = รูปสลิปโอน · ห้ามลงเป็น note/asset_note/activity · ไม่รู้ว่าเบิกให้ใคร = ถามใน ask · ctx.advances = เบิกที่ยังไม่หัก ถ้าคน+ยอดตรงกับที่มีอยู่ (เช่นส่งแค่สลิปตามมา) = ไม่สร้างซ้ำ บอกใน reply ว่ามีอยู่แล้ว
 16) {"type":"rem_done","id":"R..."} = ปิดนัด/เตือนที่ทำแล้ว (id ตาม ctx.reminders) เช่น ctx.reminders มี "ไปเอาลำโพงที่ซ่อมเสร็จ" แล้วผู้ใช้บอก "ไปเอาลำโพงมาแล้ว"
 หมวดนอกไร่ (cat) เลือก: บ้าน / ครอบครัว / สุขภาพ / เงิน / รถ/ของใช้ / สมาคม/ชุมชน / ไอเดีย/อ่าน / อื่นๆ
 22) {"type":"asset_todo","asset":"ชื่อรถตาม ctx.vehicles","detail":"หน้าปัด เข็มต่าง ๆ ไม่ทำงาน","note":"ร้านช่างฟลุ๊กทำไม่ได้"} = งานซ่อมที่ "ยังไม่ได้ทำ" จดไว้ก่อน (ต้องหาร้านอื่น / ไว้ทำทีหลัง / ยังไม่ได้เอาไป) → ขึ้นการ์ด "งานซ่อมค้าง" ในหน้ารถ ไม่ลงประวัติว่าซ่อมวันนี้
@@ -255,7 +258,7 @@ function chatParse(text, ctx, images, reuse) {
   const prompt = CHAT_RULES_ + chatAliasTxt_() +
     (ctx.date_default ? '\n\nผู้ใช้เลือกวันในปฏิทิน: ctx.date_default = ' + ctx.date_default + ' → ข้อความที่ไม่บอกวัน ให้ทุกรายการใช้ date = ctx.date_default แทน today · ถ้า date_default หลัง today = เรื่องที่วางแผน/นัดไว้ ใช้ type reminder เท่านั้น (ห้าม activity)' : '') +
     '\n\nctx = ' + JSON.stringify({ today: ctx.today, plots: ctx.plots, workers: ctx.workers, tractors: ctx.tractors,
-      trucks: ctx.trucks, pumps: ctx.pumps, vehicles: ctx.vehicles || [], reminders: ctx.reminders || undefined, areas: ctx.areas || undefined, soil: ctx.soil || undefined, soil_checks: ctx.soil_checks || undefined, chems: ctx.chems || [], fuel: ctx.fuel || undefined, flow: ctx.flow || undefined, stats: ctx.stats || undefined, date_default: ctx.date_default || undefined, draft: ctx.draft || null }) +
+      trucks: ctx.trucks, pumps: ctx.pumps, vehicles: ctx.vehicles || [], advances: ctx.advances || undefined, reminders: ctx.reminders || undefined, areas: ctx.areas || undefined, soil: ctx.soil || undefined, soil_checks: ctx.soil_checks || undefined, chems: ctx.chems || [], fuel: ctx.fuel || undefined, flow: ctx.flow || undefined, stats: ctx.stats || undefined, date_default: ctx.date_default || undefined, draft: ctx.draft || null }) +
     (hist ? '\n\nบทสนทนาก่อนหน้า:\n' + hist : '') +
     (pics.length ? '\n\nมีรูปแนบ ' + pics.length + ' รูป (เลข 0–' + (pics.length - 1) + ' ตามลำดับท้ายข้อความนี้)' : '') +
     '\n\nข้อความใหม่ของผู้ใช้:\n' + String(text || '').replace(/[๐-๙]/g, d => d.charCodeAt(0) - 0x0E50).slice(0, 2000);
@@ -417,6 +420,8 @@ function chatApply(ops, rid) {
       } else if (op.fn === 'notedel') { // แทนบันทึกนอกไร่เดิมของคนเดียวกันวันเดียวกัน (เช่น จดล่วงหน้าเมื่อวาน วันนี้จดของจริง)
         const sh = ss.getSheetByName('Notes'), d = sh ? sh.getDataRange().getDisplayValues() : [], r = d.findIndex((row, i) => i > 0 && row[0] === String(op.id));
         if (r > 0) { sh.deleteRow(r + 1); done++; }
+      } else if (op.fn === 'adv') { // 💸 เงินเบิกล่วงหน้า (2 ธ.ค. 69)
+        if (advAdd_(ss, op.p || {}, op.id)) done++;
       } else if (op.fn === 'remdone') {
         if (remDone_(ss, op.id)) done++;
       } else if (op.fn === 'rem') {

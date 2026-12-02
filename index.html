@@ -4702,6 +4702,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           <button type="button" class="btn btn-sm btn-outline-danger" onclick="billAdd(true)">+ ส่วนลด</button>
         </div>
         <div class="d-flex justify-content-between align-items-center mb-2"><span class="fw-bold">รวม</span><span class="bill-total" id="bl_sum">${baht(sum)} บาท</span></div>
+        ${b.edit ? '' : billAdvHtml(b, sum)}
         <div class="bill-lbl mt-2">หมายเหตุ</div><input class="form-control form-control-sm" id="bl_note" value="${esc(b.note)}">`;
     }
 
@@ -4765,7 +4766,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       if (k === 'part_id' && v) billDraft.items.forEach((x, j) => { if (j !== i && x.part_id === v) x.part_id = ''; });
       if (rerender) { billKeep(); renderBill(); }
       else if (k === 'amount' || k === 'qty' || k === 'stock_qty' || k === 'unit') billInfo(i);
-      if (!rerender && k === 'amount') { const sm = billDraft.items.reduce((t, x) => t + num(x.amount), 0); $('bl_sum').innerText = baht(sm) + ' บาท'; $('bl_chk').innerHTML = billChk(billDraft, sm); }
+      if (!rerender && k === 'amount') { const sm = billDraft.items.reduce((t, x) => t + num(x.amount), 0); $('bl_sum').innerText = baht(sm) + ' บาท'; $('bl_chk').innerHTML = billChk(billDraft, sm); if ($('bl_adv')) $('bl_adv').innerHTML = billAdvLine(billDraft, sm); }
     }
     function billAdd(disc) {
       billKeep();
@@ -4791,6 +4792,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         ? { item: /^\s*ส่วนลด/.test(it.item) ? it.item : ('ส่วนลด ' + (it.item || '')).trim(), category: mainCat, qty: num(it.qty) || 0, unit: it.unit || '', amount: -Math.abs(num(it.amount)), stock_item: '', stock_qty: 0, asset: '' }
         : { ...it, qty: num(it.qty), amount: num(it.amount), stock_qty: num(it.stock_qty) });
       const body = { date: b.date, shop: b.shop, note: b.note, photo_id: b.photo_id, items: clean, pay: b.pay || '' };
+      if (!b.edit && b.advSel) { const ids = Object.keys(b.advSel).filter(k => b.advSel[k] && advOpenList().some(a => a.adv_id === k)); if (ids.length) body.adv_ids = ids; }
       if (b.edit) {
         const id = b.edit;
         return call('updateBill', [id, body], d => { billDraft = null; hideModal('billModal'); init(d); setTimeout(() => openBillView(id), 300); }, $('btnBill'));
@@ -4837,6 +4839,41 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       return `<div class="vh-cd warn" style="margin-bottom:14px"><div class="vh-k">ค้างจ่ายร้าน (เอาของมาก่อน)</div><div class="vh-ti o">รวม ${baht(tot)} บาท · ${Object.keys(by).length} ร้าน</div>
         ${Object.keys(by).map(sh => `<div class="db-sh"><b>${esc(sh)}</b><span>${baht(by[sh].reduce((t, x) => t + x.amt, 0))} บ.</span></div><div class="vh-rows" style="margin-top:0">${by[sh].map(x => `<div class="vh-row"><div class="vh-dt"><b>${dShort(beToISO(x.date))}</b><small>${vehYY(beToISO(x.date))}</small></div><div class="vh-tx"><div class="vh-main">${esc(x.txt)}</div><div class="vh-sub">${x.amt ? baht(x.amt) + ' บ.' : 'ยังไม่ใส่ราคา'}${x.kind === 'bill' ? ` · <button type="button" class="linkbtn" onclick="openBillView('${qa(x.id)}')">ดูบิล</button>` : ''}</div></div><button type="button" class="vh-pay" onclick="debtPay('${x.kind}','${qa(x.id)}',this)">จ่ายแล้ว</button></div>`).join('')}</div>`).join('')}
       </div>`;
+    }
+    // ===== 💸 เงินเบิกล่วงหน้า (2 ธ.ค. 69 ผู้ใช้: จำปาเบิกค่าแรง 10,000 · สิบล้อต่อกล่องเบิก 50,000) — ไม่ใช่ค่าใช้จ่าย (กันนับซ้ำ) รอหักตอนลงบิล/จ่ายจริง =====
+    const advOpenList = () => (gData.advances || []).filter(a => a.status !== 'settled' && num(a.amount) > 0);
+    const advWho = a => [a.to, a.asset ? eqS(a.asset) : ''].filter(Boolean).join(' · ') || 'ไม่ระบุ';
+    function advMatch(a, b) { // บิลนี้น่าจะเป็นของเบิกก้อนนี้: รถในบิล/บิลที่เปิดจากหน้ารถ ตรงกัน หรือชื่อร้านตรงกับคนรับเงิน
+      const as = new Set([b.forAsset, ...(b.items || []).map(x => x.asset)].filter(Boolean)), sh = String(b.shop || '').replace(/\s/g, ''), to = String(a.to || '').replace(/\s/g, '');
+      return (a.asset && as.has(a.asset)) || (to && sh && (sh.includes(to) || to.includes(sh)));
+    }
+    function billAdvLine(b, sum) {
+      const s = advOpenList().filter(a => (b.advSel || {})[a.adv_id]).reduce((t, a) => t + num(a.amount), 0);
+      return s ? `<div class="d-flex justify-content-between"><span>หักเงินเบิกไปแล้ว</span><b>−${baht(s)} บาท</b></div><div class="d-flex justify-content-between"><span class="fw-bold">เหลือจ่าย</span><b style="color:${sum - s < 0 ? '#B42318' : '#1F5E3B'}">${baht(sum - s)} บาท</b></div>${sum - s < 0 ? '<div class="small" style="color:#B42318">เบิกไปเกินยอดบิล — ยังบันทึกได้</div>' : ''}` : '';
+    }
+    function billAdvHtml(b, sum) {
+      const L = advOpenList(); if (!L.length) return '';
+      if (!b.advSel) { b.advSel = {}; L.forEach(a => { if (advMatch(a, b)) b.advSel[a.adv_id] = true; }); }
+      const sorted = [...L].sort((x, y) => (advMatch(y, b) ? 1 : 0) - (advMatch(x, b) ? 1 : 0));
+      return `<div class="vh-cd" style="margin-bottom:10px;padding:10px"><div class="vh-k">💸 หักเงินเบิกล่วงหน้า (ติ๊กก้อนที่เป็นของบิลนี้)</div>
+        ${sorted.map(a => `<label class="ch-area" style="min-height:44px"><input type="checkbox" ${b.advSel[a.adv_id] ? 'checked' : ''} onchange="billKeep();billDraft.advSel['${qa(a.adv_id)}']=this.checked;$('bl_adv').innerHTML=billAdvLine(billDraft,billDraft.items.reduce((t,x)=>t+num(x.amount),0))">
+          <span class="nm">${esc(advWho(a))}<small>${esc([a.job, dShort(beToISO(a.date))].filter(Boolean).join(' · '))}</small></span><span class="mm">${baht(num(a.amount))} บ.</span></label>`).join('')}
+        <div id="bl_adv" style="margin-top:6px">${billAdvLine(b, sum)}</div></div>`;
+    }
+    function advDo(fn, id, btn) {
+      const a = (gData.advances || []).find(x => x.adv_id === id) || {};
+      if (!confirm(fn === 'del' ? `ลบเงินเบิก ${advWho(a)} ${baht(num(a.amount))} บาท? (ลงผิด)` : `หักเงินเบิก ${advWho(a)} ${baht(num(a.amount))} บาท แล้ว? (จ่ายค่าแรง/ค่าจ้างครบแล้ว)`)) return;
+      if (btn) btn.disabled = true;
+      callApi('advOp', [{ fn, id }]).then(d => { gData.advances = d.advances || []; render(); }).catch(e => { alert('❌ ' + e.message); render(); });
+    }
+    function advHtml() {
+      const L = advOpenList(); if (!L.length) return '';
+      const by = {}; L.forEach(a => (by[advWho(a)] = by[advWho(a)] || []).push(a));
+      const tot = L.reduce((t, a) => t + num(a.amount), 0);
+      return `<div class="vh-cd" style="margin-bottom:14px"><div class="vh-k">💸 เงินเบิกล่วงหน้า (ยังไม่หัก · ไม่นับเป็นค่าใช้จ่าย)</div><div class="vh-ti">รวม ${baht(tot)} บาท · ${L.length} ก้อน</div>
+        ${Object.keys(by).map(w => `<div class="db-sh"><b>${esc(w)}</b><span>${baht(by[w].reduce((t, a) => t + num(a.amount), 0))} บ.</span></div><div class="vh-rows" style="margin-top:0">${by[w].map(a => { const ph = String(a.photo_ids || '').split(',').filter(Boolean);
+          return `<div class="vh-row"><div class="vh-dt"><b>${dShort(beToISO(a.date))}</b><small>${vehYY(beToISO(a.date))}</small></div><div class="vh-tx"><div class="vh-main">${esc([a.kind, a.job].filter(Boolean).join(' · ') || 'เบิก')} ${baht(num(a.amount))} บ.</div><div class="vh-sub">${ph.length ? `<button type="button" class="linkbtn" onclick="viewPhotos('สลิป ${qa(advWho(a))}','${qa(ph.join(','))}')">ดูสลิป (${ph.length})</button>` : 'ยังไม่มีสลิป'} · <button type="button" class="linkbtn" style="color:#B42318" onclick="advDo('del','${qa(a.adv_id)}',this)">ลบ</button></div></div><button type="button" class="vh-pay" onclick="advDo('settle','${qa(a.adv_id)}',this)">หักแล้ว</button></div>`; }).join('')}</div>`).join('')}
+        <div class="small text-muted mt-1">ลงบิลจริงของรถ/ร้านนั้น → ติ๊กหักในหน้าตรวจบิล · ค่าแรง → กด "หักแล้ว" ตอนจ่ายค่าแรง</div></div>`;
     }
     function expenseHtml() {
       const bills = billsGrouped();
@@ -8114,7 +8151,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         </div>`;
 
       if (stockPane === 'money') {
-        html += `<button type="button" class="s6-bill" onclick="billFor='';pickBill()"><span class="s6-ic">📷</span><span><b>ถ่ายรูปบิล ให้ AI ลงให้</b><small>อ่านชื่อร้าน รายการ และยอดเงินให้อัตโนมัติ</small></span><i>›</i></button>${debtHtml()}${expenseHtml()}`;
+        html += `<button type="button" class="s6-bill" onclick="billFor='';pickBill()"><span class="s6-ic">📷</span><span><b>ถ่ายรูปบิล ให้ AI ลงให้</b><small>อ่านชื่อร้าน รายการ และยอดเงินให้อัตโนมัติ</small></span><i>›</i></button>${debtHtml()}${advHtml()}${expenseHtml()}`;
         $('stock-view').innerHTML = html;
         return;
       }
@@ -8796,6 +8833,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         soil_checks: (gData.soilChecks || []).slice(-10).map(c => ({ date: beToISO(c.date), area: c.area, state: c.state, model_pct: c.model_pct, note: c.note || undefined })),
         areas: (() => { const A = {}; (gData.plots || []).forEach(p => { const l = plotLoc(p.plot_name); (A[l] = A[l] || []).push(p.plot_name); }); Object.keys(A).forEach(l => { A[l] = `${A[l].length} แปลง: ${A[l].join(', ')}`; }); return A; })(),
         recent: (() => { const d5 = isoAdd(todayISO(), -5), pn = id => ((gData.plots || []).find(p => p.plot_id === id) || {}).plot_name || id; return (gData.activities || []).filter(a => a.activity_group !== 'ฝนตก' && beToISO(a.timestamp) >= d5).slice(0, 25).map(a => ({ date: beToISO(a.timestamp), plot: pn(a.plot_id), job: a.activity_group + ' · ' + a.activity_detail, qty: a.quantity !== '-' ? a.quantity : undefined, workers: a.operator || undefined, equipment: a.equipment && a.equipment !== '-' ? a.equipment : undefined })); })(), // งาน 5 วันหลัง: ไล่ฉีด/ทำต่อเนื่องในพื้นที่เดียวกัน (25 พ.ย. 69)
+        advances: advOpenList().map(a => ({ to: a.to, asset: a.asset || undefined, job: a.job || undefined, amount: num(a.amount), date: beToISO(a.date) })), // เบิกที่ยังไม่หัก — กันลงซ้ำ
         reminders: (gData.reminders || []).map(r => ({ id: r.rem_id, text: r.text, date: beToISO(r.date), repeat: r.repeat || undefined, on_pickup: r.on_event ? r.on_event.replace(/^รับรถ:/, '') : undefined, due_km: num(r.due_km) || undefined })),
         guards: (gData.guards || []).slice(-12).map(g => { const st = guardStat(g); return { area: g.area, plots: guardPlots(g), workers: g.workers, start: st.s, part: g.start_part, end: st.open ? '' : st.e, nights: st.nights, days: st.days, open: st.open }; }),
         draft: last ? last.items.map(it => { const c = { ...it }; delete c.areas; delete c.sel; delete c.photo_ids; delete c.known; delete c.exists; return c; }) : null,
@@ -9385,6 +9423,15 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         it.tags = (Array.isArray(it.tags) ? it.tags : []).map(x => String(x).replace(/^#/, '').trim()).filter(Boolean).slice(0, 3);
         it.date = /^\d{4}-\d{2}-\d{2}$/.test(it.date || '') && it.date <= todayISO() ? it.date : todayISO(); it.nid = it.nid || 'I' + Date.now() + Math.random().toString(36).slice(2, 5);
         return it.text ? it : null; }
+      if (it.type === 'advance') { // เงินเบิกล่วงหน้า (2 ธ.ค. 69) — ไม่ใช่ค่าใช้จ่าย รอหักตอนลงบิล/จ่ายจริง
+        let idx = (Array.isArray(it.photos) ? it.photos : []).filter(k => ph[k]); if (!idx.length) idx = ph.map((_, k) => k);
+        it.photos = idx; it.photo_ids = idx.map(k => ph[k]); it.amount = Math.round(num(it.amount));
+        it.to = String(it.to || '').trim(); it.job = String(it.job || '').trim(); it.kind = String(it.kind || '').trim() || 'อื่นๆ';
+        const va = chAsset(it.asset); it.asset = va ? va.name : String(it.asset || '').trim();
+        it.date = /^\d{4}-\d{2}-\d{2}$/.test(it.date || '') && it.date <= todayISO() ? it.date : todayISO();
+        it.aid = it.aid || 'A' + Date.now() + Math.random().toString(36).slice(2, 5);
+        return it.to || it.asset ? it : null;
+      }
       if (it.type === 'note') {
         let idx = (Array.isArray(it.photos) ? it.photos : []).filter(k => ph[k]); if (!idx.length) idx = ph.map((_, k) => k);
         it.photos = idx; it.photo_ids = idx.map(k => ph[k]); it.text = String(it.text || '').trim(); it.amount = num(it.amount); it.date = it.date || todayISO();
@@ -9544,6 +9591,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         else if (a.type === 'thought') ops.push({ fn: 'note', id: a.nid, p: { text: a.text, cat: a.cat, kind: 'idea', tags: a.tags, date: a.date } });
         else if (a.type === 'note' && (a.replace && ops.push({ fn: 'notedel', id: a.replace }), true)) for (let d = a.date, k = 0; d <= (a.date_to || a.date) && k < 31; d = isoAdd(d, 1), k++) ops.push({ fn: 'note', id: a.nid + (k ? '-' + k : ''), p: { text: a.text, amount: k ? 0 : a.amount, shop: a.shop || '', date: d, photo_ids: k ? [] : (a.photo_ids || []), workers: a.workers.join(' + ') } }); // หลายวัน = วันละแถว (นับวันคนงาน)
         else if (a.type === 'rem_done') ops.push({ fn: 'remdone', id: a.id });
+        else if (a.type === 'advance') { if (a.amount > 0) ops.push({ fn: 'adv', id: a.aid, p: { to: a.to, kind: a.kind, asset: a.asset, job: a.job, amount: a.amount, date: a.date, photo_ids: a.photo_ids || [], note: a.note || '' } }); }
         else if (a.type === 'reminder') { if (!remDupOf(a)) ops.push({ fn: 'rem', id: a.rid, p: { text: a.text, date: a.date, time: a.time, repeat: a.repeat, lead_days: a.lead_days, todo: a.todo || undefined, on_event: a.on_pickup ? 'รับรถ:' + a.on_pickup : undefined, due_km: a.due_km || undefined } }); }
         else if (a.type === 'fuel_give') ops.push({ fn: 'fuel', id: a.fid, p: { item: a.item, qty: a.qty, team: a.team.join(' + '), date: isoToBE(a.date || todayISO()) } });
         else if (a.type === 'watch') ops.push({ fn: 'watch', plotIds: a.plots, reason: a.reason || 'ไปดูอาการ', note: a.note || '' });
@@ -9659,6 +9707,11 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       } else if (it.type === 'note') {
         h = `<div class="ch-t">🏠 นอกไร่ (ไม่ลงบัญชีไร่)</div>` + row('เรื่อง', it.text) + row('คน', it.workers.join(' + ')) + row('เงิน', it.amount ? baht(it.amount) + ' บาท' : '') + row('ร้าน/ที่', it.shop)
           + row('วันที่', it.date_to ? `${dt(it.date)} – ${dt(it.date_to)} (${dayDiff(it.date, it.date_to) + 1} วัน)` : dt(it.date)) + (it.replace ? `<div class="ch-cn" style="color:#B26A00">แทนบันทึกเดิมวันเดียวกัน: "${esc(it.replace_text)}" (ไม่ลงซ้ำ)</div>` : '') + (it.workers.length ? '<div class="ch-cn">นับวันทำงานในสรุปคนงาน (ก๊อปส่ง LINE)</div>' : '');
+      } else if (it.type === 'advance') {
+        const th = ((chat.msgs[mi] || {}).th || []), shown = (it.photos || []).map(k => th[k]).filter(Boolean);
+        h = `<div class="ch-t">💸 เงินเบิกล่วงหน้า</div>` + thImgs(shown) + row('เบิกให้', it.to, 'to') + row('รถ', it.asset ? eqS(it.asset) : '', 'asset') + row('งาน', [it.kind, it.job].filter(Boolean).join(' · '), 'job')
+          + (it.amount > 0 ? row('จำนวน', baht(it.amount) + ' บาท', 'amount') : `<div class="ch-row"><span>จำนวน</span><b class="ch-miss">ยังไม่รู้</b></div>`) + row('วันที่โอน', dt(it.date), 'date')
+          + `<div class="ch-cn">${shown.length ? 'แนบสลิปแล้ว' : 'ยังไม่มีสลิป — ส่งรูปสลิปตามมาได้'} · ยังไม่ลงค่าใช้จ่าย (กันนับซ้ำ) · ลงบิลจริงแล้วติ๊กหัก หรือกด "หักแล้ว" ในแท็บเงิน</div>`;
       } else if (it.type === 'rem_done') {
         h = `<div class="ch-t">🔔 ปิดนัด (ทำแล้ว)</div>` + row('เรื่อง', it.text);
       } else if (it.type === 'reminder' && remDupOf(it)) {
@@ -9790,6 +9843,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       if (it.type === 'activity') return `${it.group === 'รถไถเตรียมดิน/บำรุง' ? 'รถไถ' : it.group}${it.detail && it.detail !== '-' && it.group !== 'ฝนตก' ? ' · ' + it.detail : ''}`;
       if (it.type === 'reminder') return it.todo ? `รอทำ · ${it.text}` : it.due_km > 0 && !it.date ? `นัดที่ ${it.due_km.toLocaleString('en-US')} กม. · ${it.text}` : `นัด ${chDayLbl(it.date)} · ${it.text}`;
       if (it.type === 'rem_done') return `ปิดนัด "${it.text}"`;
+      if (it.type === 'advance') return `เบิก ${it.to || it.asset} ${it.amount ? baht(it.amount) + ' บ.' : ''}`;
       return it.text || it.detail || it.name || it.asset || it.type;
     }
     function chDiff(prev, cur) {

@@ -140,3 +140,38 @@ function soilChkAdd_(ss, p, id) {
   appendRows_(sh, [row]);
   return true;
 }
+
+// ===== 💸 เงินเบิกล่วงหน้า (2 ธ.ค. 69 ผู้ใช้: "มีเบิกหลายงาน" เช่น จำปาเบิกค่าแรง 10,000 · ช่างต่อกล่องสิบล้อเบิก 50,000) =====
+// ไม่ใช่ค่าใช้จ่าย (ไม่ลง Expenses) = เงินที่จ่ายไปก่อน รอหัก · ลงบิลจริงของรถ/ร้านนั้น → ติ๊กหักในหน้าบิล (settled_ref = bill_id) · ค่าแรง → กด "หักแล้ว"
+// status open/settled · photo_ids = สลิปโอน (รูปแชต)
+const ADV_H_ = ['adv_id', 'created', 'date', 'to', 'kind', 'asset', 'job', 'amount', 'photo_ids', 'note', 'status', 'settled_at', 'settled_ref'];
+const advSheet_ = ss => { const sh = getOrCreate_(ss, 'Advances', ADV_H_); if (sh.getLastColumn() < ADV_H_.length) sh.getRange(1, 1, 1, ADV_H_.length).setValues([ADV_H_]); return sh; };
+function advAdd_(ss, p, id) {
+  const sh = advSheet_(ss);
+  if (sh.getDataRange().getDisplayValues().some(r => r[0] === String(id))) return false;
+  const amt = Math.round(Number(String(p.amount || '').replace(/,/g, '')) || 0); if (!(amt > 0) || !String(p.to || p.asset || '').trim()) return false;
+  const be = remBE_(p.date), ids = (p.photo_ids || []).filter(Boolean);
+  try { if (ids.length) nameChatPhotos_(ids, 'เบิก_' + String(p.to || p.asset).slice(0, 20), be, 'เบิก', String(p.to || p.asset)); } catch (e) {}
+  const row = [String(id), getTodayStr(), be, String(p.to || '').slice(0, 60), String(p.kind || 'อื่นๆ').slice(0, 20), String(p.asset || '').slice(0, 60), String(p.job || '').slice(0, 120), amt, ids.join(','), String(p.note || '').slice(0, 200), 'open', '', ''];
+  const rg = sh.getRange(sh.getLastRow() + 1, 1, 1, row.length); rg.setNumberFormat('@'); sh.getRange(rg.getRow(), 8).setNumberFormat('#,##0');
+  rg.setValues([row.map((v, c) => c === 7 ? v : String(v))]);
+  return true;
+}
+// ref = bill_id หรือ 'หักแล้ว' (ค่าแรง/จ่ายนอกบิล) · '' = เปิดใหม่ (ลบบิล)
+function advSettle_(ss, ids, ref) {
+  const sh = ss.getSheetByName('Advances'); if (!sh) return 0; const d = sh.getDataRange().getDisplayValues(), C = k => ADV_H_.indexOf(k) + 1; let n = 0;
+  for (let i = 1; i < d.length; i++) if (ids.indexOf(d[i][0]) !== -1) {
+    sh.getRange(i + 1, C('status'), 1, 3).setNumberFormat('@').setValues([[ref ? 'settled' : 'open', ref ? getTodayStr() : '', ref || '']]); n++;
+  }
+  return n;
+}
+function advByRef_(ss, ref) { return readSheet_(ss, 'Advances').filter(a => a.settled_ref === String(ref)).map(a => a.adv_id); }
+function advOp(op) {
+  return withLock_(() => {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (op.fn === 'settle') advSettle_(ss, [String(op.id)], 'หักแล้ว');
+    else if (op.fn === 'reopen') advSettle_(ss, [String(op.id)], '');
+    else if (op.fn === 'del') { const sh = advSheet_(ss), d = sh.getDataRange().getDisplayValues(), r = d.findIndex((x, i) => i > 0 && x[0] === String(op.id)); if (r > 0) sh.deleteRow(r + 1); }
+    return { advances: readSheet_(ss, 'Advances') };
+  });
+}

@@ -4844,8 +4844,9 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     const advOpenList = () => (gData.advances || []).filter(a => a.status !== 'settled' && num(a.amount) > 0);
     const advWho = a => [a.to, a.asset ? eqS(a.asset) : ''].filter(Boolean).join(' · ') || 'ไม่ระบุ';
     function advMatch(a, b) { // บิลนี้น่าจะเป็นของเบิกก้อนนี้: รถในบิล/บิลที่เปิดจากหน้ารถ ตรงกัน หรือชื่อร้านตรงกับคนรับเงิน
-      const as = new Set([b.forAsset, ...(b.items || []).map(x => x.asset)].filter(Boolean)), sh = String(b.shop || '').replace(/\s/g, ''), to = String(a.to || '').replace(/\s/g, '');
-      return (a.asset && as.has(a.asset)) || (to && sh && (sh.includes(to) || to.includes(sh)));
+      const cut = s => String(s || '').replace(/\s/g, '').replace(/^(ร้าน|อู่|ช่าง)+/, '');
+      const as = new Set([b.forAsset, ...(b.items || []).map(x => x.asset)].filter(Boolean)), sh = cut(b.shop), to = cut(a.to);
+      return (a.asset && as.has(a.asset)) || (to.length >= 2 && sh.length >= 2 && (sh.includes(to) || to.includes(sh)));
     }
     function billAdvLine(b, sum) {
       const s = advOpenList().filter(a => (b.advSel || {})[a.adv_id]).reduce((t, a) => t + num(a.amount), 0);
@@ -4864,7 +4865,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const a = (gData.advances || []).find(x => x.adv_id === id) || {};
       if (!confirm(fn === 'del' ? `ลบเงินเบิก ${advWho(a)} ${baht(num(a.amount))} บาท? (ลงผิด)` : `หักเงินเบิก ${advWho(a)} ${baht(num(a.amount))} บาท แล้ว? (จ่ายค่าแรง/ค่าจ้างครบแล้ว)`)) return;
       if (btn) btn.disabled = true;
-      callApi('advOp', [{ fn, id }]).then(d => { gData.advances = d.advances || []; render(); }).catch(e => { alert('❌ ' + e.message); render(); });
+      callApi('advOp', [{ fn, id }]).then(d => { gData.advances = d.advances || []; saveCache(gData); renderStock(); }).catch(e => { alert('❌ ' + e.message); renderStock(); });
     }
     function advHtml() {
       const L = advOpenList(); if (!L.length) return '';
@@ -4872,7 +4873,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const tot = L.reduce((t, a) => t + num(a.amount), 0);
       return `<div class="vh-cd" style="margin-bottom:14px"><div class="vh-k">💸 เงินเบิกล่วงหน้า (ยังไม่หัก · ไม่นับเป็นค่าใช้จ่าย)</div><div class="vh-ti">รวม ${baht(tot)} บาท · ${L.length} ก้อน</div>
         ${Object.keys(by).map(w => `<div class="db-sh"><b>${esc(w)}</b><span>${baht(by[w].reduce((t, a) => t + num(a.amount), 0))} บ.</span></div><div class="vh-rows" style="margin-top:0">${by[w].map(a => { const ph = String(a.photo_ids || '').split(',').filter(Boolean);
-          return `<div class="vh-row"><div class="vh-dt"><b>${dShort(beToISO(a.date))}</b><small>${vehYY(beToISO(a.date))}</small></div><div class="vh-tx"><div class="vh-main">${esc([a.kind, a.job].filter(Boolean).join(' · ') || 'เบิก')} ${baht(num(a.amount))} บ.</div><div class="vh-sub">${ph.length ? `<button type="button" class="linkbtn" onclick="viewPhotos('สลิป ${qa(advWho(a))}','${qa(ph.join(','))}')">ดูสลิป (${ph.length})</button>` : 'ยังไม่มีสลิป'} · <button type="button" class="linkbtn" style="color:#B42318" onclick="advDo('del','${qa(a.adv_id)}',this)">ลบ</button></div></div><button type="button" class="vh-pay" onclick="advDo('settle','${qa(a.adv_id)}',this)">หักแล้ว</button></div>`; }).join('')}</div>`).join('')}
+          return `<div class="vh-row"><div class="vh-dt"><b>${dShort(beToISO(a.date))}</b><small>${vehYY(beToISO(a.date))}</small></div><div class="vh-tx"><div class="vh-main">${esc([a.kind, a.job].filter(Boolean).join(' · ') || 'เบิก')} ${baht(num(a.amount))} บ.</div><div class="vh-sub">${ph.length ? `<button type="button" class="linkbtn" style="min-height:44px;margin-right:14px" onclick="viewPhotos('สลิป ${qa(advWho(a))}','${qa(ph.join(','))}')">ดูสลิป (${ph.length})</button>` : 'ยังไม่มีสลิป'} · <button type="button" class="linkbtn" style="color:#B42318;min-height:44px;margin-left:8px" onclick="advDo('del','${qa(a.adv_id)}',this)">ลบ</button></div></div><button type="button" class="vh-pay" style="min-height:44px;padding:4px 10px" onclick="advDo('settle','${qa(a.adv_id)}',this)">หักแล้ว</button></div>`; }).join('')}</div>`).join('')}
         <div class="small text-muted mt-1">ลงบิลจริงของรถ/ร้านนั้น → ติ๊กหักในหน้าตรวจบิล · ค่าแรง → กด "หักแล้ว" ตอนจ่ายค่าแรง</div></div>`;
     }
     function expenseHtml() {
@@ -4897,6 +4898,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         <div class="mt-2">${b.items.map(i => `<div class="bv-row"><div class="d-flex justify-content-between gap-2"><span class="fw-semibold">${esc(i.item)} <span class="small text-muted fw-normal">${i.qty ? esc(i.qty) + ' ' + esc(i.unit) : ''}</span></span><b class="text-nowrap">${baht(i.amount)}</b></div>
           <div class="bv-sub"><span class="bv-cat">${esc(i.category)}</span> ${mono(i)}</div></div>`).join('')}</div>
         <div class="d-flex justify-content-between mt-2 mb-2"><b>รวม</b><span class="bill-total">${baht(b.total)} บาท</span></div>
+        ${(s => s ? `<div class="d-flex justify-content-between small"><span>หักเงินเบิกล่วงหน้า</span><b>−${baht(s)} บาท</b></div><div class="d-flex justify-content-between mb-2"><b>เหลือจ่าย</b><b>${baht(b.total - s)} บาท</b></div>` : '')((gData.advances || []).filter(a => a.settled_ref === b.id).reduce((t, a) => t + num(a.amount), 0))}
         <div class="bv-pay${b.pay === 'ค้างจ่าย' ? ' o' : ''}">${b.pay === 'ค้างจ่าย' ? `📒 ค้างร้าน ยังไม่จ่าย <button type="button" class="btn btn-sm btn-success fw-bold" onclick="if(confirm('จ่ายเงินบิลนี้แล้ว?'))call('setBillPay',['${qa(b.id)}',true],d=>{init(d);openBillView('${qa(b.id)}')},this)">จ่ายแล้ว</button>` : `💵 ${esc(b.pay || 'จ่ายแล้ว')} <button type="button" class="btn btn-sm btn-outline-secondary" onclick="if(confirm('เปลี่ยนบิลนี้เป็นค้างจ่ายร้าน?'))call('setBillPay',['${qa(b.id)}',false],d=>{init(d);openBillView('${qa(b.id)}')},this)">เปลี่ยนเป็นค้างร้าน</button>`}</div>
         <div class="d-flex gap-2">
           <button type="button" class="btn btn-success flex-fill fw-bold" onclick="editBill('${qa(b.id)}')">✏️ แก้ไข</button>
@@ -9611,6 +9613,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     }
     function chatCommit(mi, after) {
       const m = chat.msgs[mi]; if (!m || m.state !== 'draft' || chatBusy) return;
+      if (m.items.some(it => it.type === 'advance' && !(it.amount > 0))) return alert('เงินเบิกล่วงหน้ายังไม่มียอดเงิน — พิมพ์บอกยอด หรือกด ✕ เอาการ์ดนั้นออกก่อน');
       for (const it of m.items) { if (it.type === 'reminder') continue; if (it.date && !checkDate(it.date)) return; if (it.date_to && !checkDate(it.date_to)) return; }
       const ops = chatOps(m.items);
       if (!ops.length) return alert('ยังไม่มีรายการที่บันทึกได้');
@@ -9711,7 +9714,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         const th = ((chat.msgs[mi] || {}).th || []), shown = (it.photos || []).map(k => th[k]).filter(Boolean);
         h = `<div class="ch-t">💸 เงินเบิกล่วงหน้า</div>` + thImgs(shown) + row('เบิกให้', it.to, 'to') + row('รถ', it.asset ? eqS(it.asset) : '', 'asset') + row('งาน', [it.kind, it.job].filter(Boolean).join(' · '), 'job')
           + (it.amount > 0 ? row('จำนวน', baht(it.amount) + ' บาท', 'amount') : `<div class="ch-row"><span>จำนวน</span><b class="ch-miss">ยังไม่รู้</b></div>`) + row('วันที่โอน', dt(it.date), 'date')
-          + `<div class="ch-cn">${shown.length ? 'แนบสลิปแล้ว' : 'ยังไม่มีสลิป — ส่งรูปสลิปตามมาได้'} · ยังไม่ลงค่าใช้จ่าย (กันนับซ้ำ) · ลงบิลจริงแล้วติ๊กหัก หรือกด "หักแล้ว" ในแท็บเงิน</div>`;
+          + `<div class="ch-cn">${shown.length ? 'แนบสลิปแล้ว' : 'ยังไม่มีสลิป — แนบรูปสลิปมาตอนนี้ได้เลย (บันทึกแล้วแนบเพิ่มทีหลังยังไม่ได้)'} · ยังไม่ลงค่าใช้จ่าย (กันนับซ้ำ) · ลงบิลจริงแล้วติ๊กหัก หรือกด "หักแล้ว" ในแท็บเงิน</div>`;
       } else if (it.type === 'rem_done') {
         h = `<div class="ch-t">🔔 ปิดนัด (ทำแล้ว)</div>` + row('เรื่อง', it.text);
       } else if (it.type === 'reminder' && remDupOf(it)) {

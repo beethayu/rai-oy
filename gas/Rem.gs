@@ -158,9 +158,10 @@ function advAdd_(ss, p, id) {
   return true;
 }
 // ref = bill_id หรือ 'หักแล้ว' (ค่าแรง/จ่ายนอกบิล) · '' = เปิดใหม่ (ลบบิล)
-function advSettle_(ss, ids, ref) {
+function advSettle_(ss, ids, ref, onlyOpen) {
+  if (!ids || !ids.length) return 0;
   const sh = ss.getSheetByName('Advances'); if (!sh) return 0; const d = sh.getDataRange().getDisplayValues(), C = k => ADV_H_.indexOf(k) + 1; let n = 0;
-  for (let i = 1; i < d.length; i++) if (ids.indexOf(d[i][0]) !== -1) {
+  for (let i = 1; i < d.length; i++) if (ids.indexOf(d[i][0]) !== -1 && !(onlyOpen && d[i][C('status') - 1] === 'settled')) {
     sh.getRange(i + 1, C('status'), 1, 3).setNumberFormat('@').setValues([[ref ? 'settled' : 'open', ref ? getTodayStr() : '', ref || '']]); n++;
   }
   return n;

@@ -1390,7 +1390,7 @@ function saveBill(b) {
     if (cache.get(dk)) { const dup = readAll_(ss); dup.saDup = true; return dup; }
     const bid = 'B' + Date.now();
     writeBill_(ss, bid, b, getTodayStr(), '🧾 ซื้ออะไหล่');
-    if ((b.adv_ids || []).length) advSettle_(ss, b.adv_ids.map(String), bid); // หักเงินเบิกล่วงหน้าที่ติ๊กในหน้าบิล (2 ธ.ค. 69)
+    if ((b.adv_ids || []).length) advSettle_(ss, b.adv_ids.map(String), bid, true); // หักเงินเบิกล่วงหน้าที่ติ๊กในหน้าบิล (2 ธ.ค. 69)
     try { cache.put(dk, '1', 600); } catch (e) {}
     return readAll_(ss);
   });

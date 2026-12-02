@@ -494,7 +494,7 @@ function chatApply(ops, rid) {
           appendRows_(lSh, [rowv]);
           done++;
         }
-        try { if (op.state !== 'done' && date === getTodayStr()) remTouch_(ss, name, op.state === 'at_shop'); } catch (e) { console.error(e); }
+        try { if (op.state !== 'done' && !op.kmOnly && date === getTodayStr()) remTouch_(ss, name, op.state === 'at_shop'); } catch (e) { console.error(e); } // kmOnly = แค่อัปเดตเลขไมล์ (2 ธ.ค. 69) ไม่ใช่รถเข้าร้าน → ห้ามปิดนัดโทรเช็ค
         nameChatPhotos_(ids, 'รถ_' + name, date, 'รถ', name);
       } else if (op.fn === 'reg') {
         // ทะเบียน/ภาษีรถ: จำทะเบียน + วันครบกำหนดต่อ

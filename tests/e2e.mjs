@@ -7,7 +7,7 @@ import http from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createBackend } from './fake-backend.mjs';
+import { createBackend, beDate } from './fake-backend.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SHOTS = join(ROOT, 'tests', 'shots'); // ภาพหน้าจอตอนเคสพัง (Action แนบให้ดาวน์โหลด)
@@ -617,6 +617,100 @@ test('เงินเบิก: จับคู่บิลกับก้อน
   expect(r.msg.includes('ยังไม่มียอดเงิน') && be.count('chatApply') === 0, `เบิกไม่มียอดต้องเตือนและไม่บันทึก: "${r.msg}" chatApply ${be.count('chatApply')} ครั้ง`);
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
 }, { setup: withAdv });
+
+// ===== 2 ธ.ค. 69: เตือนอัปเดตไมล์ + ค้างซ่อมหน้าวันนี้ + ระบบสีความเร่งด่วน =====
+test('หน้าวันนี้: นัดตามไมล์แสดงไมล์ปัจจุบัน/คงเหลือ + เตือนไมล์เก่า · แตะอัปเดตด้วยเลขไทยได้ทันที', async ({ page, be, errors }) => {
+  const todoRow = page.locator('.status-row', { hasText: 'Isuzu dragon' });
+  await todoRow.waitFor();
+  const txt0 = await todoRow.innerText();
+  expect(txt0.includes('601,000') && txt0.includes('อีก 866 กม.'), `ไม่แสดงไมล์ปัจจุบัน/คงเหลือ: ${txt0}`);
+  expect(txt0.includes('อัปเดตไมล์'), `ไม่ขึ้นป้ายเตือนไมล์เก่า (เหลือ ≤1500 และไม่ได้อัปเดต >14 วัน): ${txt0}`);
+  expect(await todoRow.locator('.u-pill-warn').count() >= 1, 'คงเหลือ ≤1,500 กม. / ไมล์เก่า ต้องใช้ป้าย .u-pill-warn');
+  await tap(todoRow);
+  await page.locator('#tdKmIn').waitFor();
+  await page.locator('#tdKmIn').fill('๖๐๑๕๐๐'); // เลขไทย 601500 → เหลือ 366 กม. (วิกฤต ≤500)
+  await tap(page.locator('#tdKmSv'));
+  await page.waitForFunction(() => (gData.assets.find((a) => a.name === 'Isuzu dragon') || {}).odometer === '601500');
+  expect(be.count('chatApply') === 1, `ต้องส่ง chatApply 1 ครั้ง (ได้ ${be.count('chatApply')})`);
+  expect(be.state.assets.find((a) => a.name === 'Isuzu dragon').odometer === '601500', 'odometer หลังบ้านไม่อัปเดตเป็น 601500');
+  const sheetTxt = await page.locator('#td5Sheet').innerText();
+  expect(sheetTxt.includes('601,500') && sheetTxt.includes('อีก 366 กม.') && !sheetTxt.includes('⚠️ อัปเดตไมล์'), `แผ่นล่างไม่อัปเดตหลังบันทึกไมล์: ${sheetTxt.slice(0, 200)}`);
+  expect(await page.locator('#td5Sheet .u-pill-crit').count() >= 1, 'คงเหลือ 366 กม. (≤500) ต้องเป็นป้ายวิกฤต .u-pill-crit');
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, {
+  setup: (s) => {
+    const d20 = beDate(Date.now() - 20 * 86400e3);
+    s.assets.push({ asset_id: 'A_IZ', category: 'Car', name: 'Isuzu dragon', status: 'พร้อมใช้', odometer: '601000', updated_at: d20 });
+    s.assetLogs.unshift({ log_id: 'AL_IZ', timestamp: d20, asset_name: 'Isuzu dragon', category: 'Car', event_type: '📝 บันทึก', detail: 'อัปเดตเลขไมล์ · ไมล์ 601,000', parts_or_battery: '-', ref_plot: '-' });
+    s.reminders.push({ rem_id: 'RM_IZ', created: s.today, date: '', time: '', text: 'เปลี่ยนถ่ายน้ำมันเครื่อง Isuzu dragon (ที่ 601,866 กม.)', repeat: '', lead_days: '0', status: 'open', done_at: '', on_event: '', due_km: '601866' });
+  },
+});
+
+test('หน้ารถ: การ์ดไมล์ล่าสุดแสดงวันที่อัปเดต + เตือนไมล์เก่า (>30 วัน) · แตะการ์ดอัปเดตไมล์ได้ทันที', async ({ page, be, errors }) => {
+  await tap(page.locator('.tab-btn[data-tab="fleet"]'));
+  await tap(page.locator('.srow-main', { hasText: 'Fortuner' }));
+  await page.locator('#assetHistModal.show').waitFor();
+  const tile0 = await page.locator('#vhKmTile').innerText();
+  expect(tile0.includes('478,200') && tile0.includes('35 วัน') && tile0.includes('อัปเดตไมล์'), `การ์ดไมล์ไม่แสดงวันที่/ป้ายเตือนไมล์เก่า: ${tile0}`);
+  await tap(page.locator('#vhKmTile'));
+  await page.locator('#vhKmIn').waitFor();
+  await page.locator('#vhKmIn').fill('479000');
+  await tap(page.locator('#vhKmSv'));
+  await page.waitForFunction(() => (gData.assets.find((a) => a.name === 'Fortuner') || {}).odometer === '479000');
+  const tile1 = await page.locator('#vhKmTile').innerText();
+  expect(tile1.includes('479,000') && tile1.includes('วันนี้') && !tile1.includes('⚠️ อัปเดตไมล์'), `การ์ดไมล์ไม่อัปเดตหลังบันทึก: ${tile1}`);
+  const mBox = page.locator('#assetHistModal .vh-cd', { hasText: 'บำรุงตามระยะ' });
+  expect((await mBox.innerText()).includes('อีก 7,335 กม.'), 'แถบบำรุงไม่คำนวณ กม. คงเหลือใหม่ (7,335 กม.)');
+  expect(await mBox.locator('.u-ok', { hasText: 'อีก 7,335 กม.' }).count() === 1, 'ระยะปลอดภัย (>1,500 กม.) ต้องใช้ .u-ok ข้อความสีเขียวเรียบ');
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, {
+  setup: (s) => {
+    const d35 = beDate(Date.now() - 35 * 86400e3);
+    s.assets.push({ asset_id: 'A_FT', category: 'Home', name: 'Fortuner', status: 'พร้อมใช้', odometer: '478200', updated_at: d35 });
+    s.assetLogs.unshift({ log_id: 'AL_FT', timestamp: d35, asset_name: 'Fortuner', category: 'Home', event_type: '📝 บันทึก', detail: 'อัปเดตเลขไมล์ · ไมล์ 478,200', parts_or_battery: '-', ref_plot: '-' });
+    s.reminders.push({ rem_id: 'RM_FT', created: s.today, date: '24/05/2570', time: '', text: 'เปลี่ยนถ่ายน้ำมันเครื่อง Fortuner (ที่ 486,335 กม.)', repeat: '', lead_days: '7', status: 'open', done_at: '', on_event: '', due_km: '486335' });
+  },
+});
+
+test('หน้าวันนี้: รวมงาน "ค้างซ่อม" ของรถ (Jazz) ลงกล่องรอทำ นับรวมในป้าย · แตะแล้วเปิดหน้ารถทันที', async ({ page, errors }) => {
+  const sec = page.locator('section', { has: page.locator('h2.sec-title', { hasText: /^รอทำ$/ }) });
+  await sec.waitFor();
+  const badge = await sec.locator('.sec-badge').innerText();
+  expect(badge.includes('2 · ยังไม่มีวัน'), `ป้ายจำนวนรอทำต้องนับรวมค้างซ่อมเป็น 2 (ได้ "${badge}")`);
+  const jRow = sec.locator('.status-row', { hasText: 'Jazz' });
+  await jRow.waitFor();
+  const jTxt = await jRow.innerText();
+  expect(jTxt.includes('หน้าปัดเข็มไม่ขึ้น') && jTxt.includes('ค้างซ่อม'), `แถวค้างซ่อม Jazz ไม่ครบ: ${jTxt}`);
+  await tap(jRow);
+  await page.locator('#assetHistModal.show').waitFor();
+  const title = await page.locator('#ahTitle').innerText();
+  expect(title.includes('Jazz'), `แตะแถวค้างซ่อมแล้วไม่เปิดหน้ารถ Jazz (เปิด "${title}")`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, {
+  setup: (s) => {
+    s.assets.push({ asset_id: 'A_JZ', category: 'Home', name: 'Jazz', status: 'พร้อมใช้', updated_at: s.today });
+    s.assetLogs.unshift({ log_id: 'AL_JZ', timestamp: s.today, asset_name: 'Jazz', category: 'Home', event_type: '🔧 ค้างซ่อม', detail: 'หน้าปัดเข็มไม่ขึ้น', parts_or_battery: 'รอซ่อม', ref_plot: '-' });
+    s.reminders.push({ rem_id: 'RM_N1', created: s.today, date: '', time: '', text: 'เช็กหกล้อใหญ่', repeat: '', lead_days: '0', status: 'open', done_at: '', on_event: '', due_km: '' });
+  },
+});
+
+test('สีตัวเลขความเร่งด่วน (WCAG กลางแดด): แยกสี วิกฤต/ระวัง/ปกติ + tabular-nums ถูกต้อง', async ({ page, errors }) => {
+  const res = await page.evaluate(() => {
+    const d = document.createElement('div');
+    d.innerHTML = `${urgKmHtml(300)}${urgKmHtml(1200)}${urgKmHtml(8135)}${urgDayHtml(5, 'อีก 5 วัน')}${urgDayHtml(13, 'อีก 13 วัน')}${urgDayHtml(60, 'อีก 60 วัน')}<span class="u-num">478,200</span><span class="u-sub">2 ธ.ค.</span>`;
+    document.body.appendChild(d);
+    const cs = (el) => { const s = getComputedStyle(el); return { cls: el.className, color: s.color, bg: s.backgroundColor, tn: s.fontVariantNumeric }; };
+    const out = [...d.children].map(cs);
+    d.remove();
+    return out;
+  });
+  expect(res[0].cls === 'u-pill-crit' && res[0].color === 'rgb(153, 27, 27)' && res[0].bg === 'rgb(254, 226, 226)' && res[0].tn.includes('tabular-nums'), `วิกฤตกม. สีไม่ตรง: ${JSON.stringify(res[0])}`);
+  expect(res[1].cls === 'u-pill-warn' && res[1].color === 'rgb(154, 52, 18)' && res[1].bg === 'rgb(255, 237, 213)', `ระวังกม. สีไม่ตรง: ${JSON.stringify(res[1])}`);
+  expect(res[2].cls === 'u-ok' && res[2].color === 'rgb(31, 94, 59)' && res[2].bg === 'rgba(0, 0, 0, 0)', `ปกติกม. ต้องเขียวเรียบไม่ใส่ pill: ${JSON.stringify(res[2])}`);
+  expect(res[3].cls === 'u-pill-crit' && res[4].cls === 'u-pill-warn' && res[5].cls === 'u-ok', `เกณฑ์วันไม่ตรง: ${JSON.stringify(res.slice(3, 6))}`);
+  expect(res[6].color === 'rgb(17, 24, 39)' && res[7].color === 'rgb(75, 85, 99)', `สีตัวเลขหลัก/รองไม่ตรง: ${JSON.stringify(res.slice(6))}`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+});
 
 async function expectVisible(page, sel, msg) {
   expect(await page.locator(sel).isVisible(), msg);

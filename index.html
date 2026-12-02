@@ -5606,7 +5606,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     const CH_DATE_WORD = /วันนี้|เมื่อวาน|เมื่อวันซืน|วันซืน|พรุ่งนี้|มะรืน|วันที่\s*\d|\d{1,2}\s*(ม\.?ค|ก\.?พ|มี\.?ค|เม\.?ย|พ\.?ค|มิ\.?ย|ก\.?ค|ส\.?ค|ก\.?ย|ต\.?ค|พ\.?ย|ธ\.?ค|มกรา|กุมภา|มีนา|เมษา|พฤษภา|มิถุนา|กรกฎา|สิงหา|กันยา|ตุลา|พฤศจิกา|ธันวา)|วัน(จันทร์|อังคาร|พุธ|พฤหัส|ศุกร์|เสาร์|อาทิตย์)|(อาทิตย์|สัปดาห์|อาทิตย)ที่แล้ว|(อาทิตย์|สัปดาห์)ก่อน|\d+\s*วัน(ก่อน|ที่แล้ว)/;
     function chatDateFix(items, txt) {
       if (!chatDate || CH_DATE_WORD.test(txt)) return;
-      items.forEach(it => { if (it.type === 'add' || it.type === 'new_chem' || it.type === 'bill' || it.type === 'asset_reg') return;
+      items.forEach(it => { if (it.type === 'add' || it.type === 'new_chem' || it.type === 'bill' || it.type === 'asset_reg' || (it.type === 'reminder' && it.due_km > 0 && !it.date)) return; // นัดตามไมล์ไม่มีวัน ไม่ใส่วันจากปฏิทิน
         const d0 = it.date; it.date = chatDate; if (it.date_to && d0 && it.date_to > d0) it.date_to = isoAdd(chatDate, dayDiff(d0, it.date_to)); else if (it.date_to) it.date_to = ''; });
     }
 
@@ -7684,9 +7684,13 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       }) || null;
     }
     const vehShop = d => { const m = String(d || '').match(/ร้าน\s*([^·]+)/); return m ? m[1].trim() : ''; };
-    const vehClean = d => String(d || '').split('·').map(x => x.trim()).filter(x => x && x !== '-' && !/^⚠️ แชตเข้าใจผิด/.test(x) && !/^ร้าน\s/.test(x) && !/^ไมล์\s/.test(x) && !/^ค่า\s[\d,]+\s*บ/.test(x) && !/^ที่\s/.test(x)).join(' · ');
+    const vehClean = d => String(d || '').split('·').map(x => x.trim()).filter(x => x && x !== '-' && !/^⚠️ แชตเข้าใจผิด/.test(x) && !/^ร้าน\s/.test(x) && !/^ไมล์\s/.test(x) && !/^หน้าปัด\s/.test(x) &&!/^ค่า\s[\d,]+\s*บ/.test(x) && !/^ที่\s/.test(x)).join(' · ');
     const vehAmt = d => { const m = String(d || '').match(/ค่า\s*([\d,]+)\s*บ/); return m ? num(m[1].replace(/,/g, '')) : 0; };
     const vehMile = d => { const m = String(d || '').match(/ไมล์\s*([\d,]+)/); return m ? num(m[1].replace(/,/g, '')) : 0; };
+    // ไมล์ล่าสุดของรถ (1 ธ.ค. 69): คอลัมน์ odometer (แชตเขียนเฉพาะค่าที่มากขึ้น) หรือไมล์มากสุดในประวัติ ("ไมล์ N" / "หน้าปัด N")
+    const vehDial = d => { const m = String(d || '').match(/หน้าปัด\s*([\d,]+)/); return m ? num(m[1].replace(/,/g, '')) : 0; };
+    const latestVehMile = name => (gData.assetLogs || []).filter(l => l.asset_name === name).reduce((t, l) => Math.max(t, vehMile(l.detail), vehDial(l.detail)), 0);
+    const vehKm = a => a ? Math.max(num(a.odometer), latestVehMile(a.name)) : 0;
     function vehVisits(name) {
       const logs = groupAssetLogs((gData.assetLogs || []).filter(l => l.asset_name === name)).reverse(); // เก่า → ใหม่
       const out = []; let open = null, pend = null;
@@ -7861,7 +7865,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       $('ahTitle').innerText = `${eqS(a.name)} · ${CAT[a.category] || ''}`;
       const cost = (gData.expenses || []).filter(e => e.asset === name && beToISO(e.timestamp).slice(0, 4) === yr).reduce((t, e) => t + num(e.amount), 0)
         + (gData.assetLogs || []).filter(l => l.asset_name === name && beToISO(l.timestamp).slice(0, 4) === yr).reduce((t, l) => t + vehAmt(l.detail), 0);
-      const mile = (gData.assetLogs || []).filter(l => l.asset_name === name).map(l => vehMile(l.detail)).find(Boolean);
+      const mile = vehKm(a);
       const ri = a.reg_expire && a.reg_expire !== '-' ? regInfo(a.reg_expire) : null;
       const tile = (k, v, col) => `<div class="vh-t"><i>${k}</i><b${col ? ` style="color:${col}"` : ''}>${v}</b></div>`;
       const plate = [dash(a.plate) ? esc(a.plate) : '', dash(a.trailer_plate) ? 'พ่วง ' + esc(a.trailer_plate) : ''].filter(Boolean).join(' + ');
@@ -8786,13 +8790,13 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         plots: (gData.plots || []).map(p => { const og = chOg(p.plot_id); return { id: p.plot_id, name: p.plot_name, loc: plotLoc(p.plot_name), type: p.cane_type, rai: p.area_rai, plant: p.plant_date, water: p.last_water_date || '', tags: p.tags || '', ongoing: og ? og.activity_group + ' · ' + og.activity_detail : '', watch: (gData.watches || []).filter(w => w.plot_id === p.plot_id).map(w => w.reason + (w.note ? ' (' + w.note + ')' : '')).join(', '), last: (l => l ? l.activity_group + ' · ' + l.activity_detail + ' · ' + l.timestamp : '')(chCancelLogs(p.plot_id, 'last')[0]) }; }),
         workers: O.Worker || [], tractors: O.Tractor || [], trucks: O.Truck || [], pumps: O.Pump || [],
         chems: (gData.inventory || []).filter(i => i.category === 'Chemical').map(i => ({ name: i.name, unit: i.unit, pack: (num(i.pack_size) > 1 ? i.pack_size + ' ' + i.unit + '/' + (i.pack_name || '') : ''), stock_packs: Math.round(num(i.stock) / (num(i.pack_size) || 1) * 10) / 10, per_tank: num(i.per_tank) || 0, note: String(i.note || '').slice(0, 80) })),
-        vehicles: (gData.assets || []).filter(a => a.category && a.category !== 'Worker').map(a => ({ name: a.name, cat: a.category, status: a.status && !/ปกติ|พร้อมใช้/.test(a.status) ? a.status : undefined, plate: a.plate || '', trailer: a.trailer_plate || '', reg: beToISO(a.reg_expire), regTrailer: beToISO(a.trailer_reg_expire) })),
+        vehicles: (gData.assets || []).filter(a => a.category && a.category !== 'Worker').map(a => ({ name: a.name, cat: a.category, status: a.status && !/ปกติ|พร้อมใช้/.test(a.status) ? a.status : undefined, plate: a.plate || '', trailer: a.trailer_plate || '', reg: beToISO(a.reg_expire), regTrailer: beToISO(a.trailer_reg_expire), km: vehKm(a) || undefined })),
         flow: chatFlow(),
         fuel: fuelTeams().map(t => fuelBal(t)).filter(Boolean).map(b => ({ team: b.team.join(' + '), text: fuelLine(b), per_day_l: r1(b.perDay), warn: b.st })),
         soil_checks: (gData.soilChecks || []).slice(-10).map(c => ({ date: beToISO(c.date), area: c.area, state: c.state, model_pct: c.model_pct, note: c.note || undefined })),
         areas: (() => { const A = {}; (gData.plots || []).forEach(p => { const l = plotLoc(p.plot_name); (A[l] = A[l] || []).push(p.plot_name); }); Object.keys(A).forEach(l => { A[l] = `${A[l].length} แปลง: ${A[l].join(', ')}`; }); return A; })(),
         recent: (() => { const d5 = isoAdd(todayISO(), -5), pn = id => ((gData.plots || []).find(p => p.plot_id === id) || {}).plot_name || id; return (gData.activities || []).filter(a => a.activity_group !== 'ฝนตก' && beToISO(a.timestamp) >= d5).slice(0, 25).map(a => ({ date: beToISO(a.timestamp), plot: pn(a.plot_id), job: a.activity_group + ' · ' + a.activity_detail, qty: a.quantity !== '-' ? a.quantity : undefined, workers: a.operator || undefined, equipment: a.equipment && a.equipment !== '-' ? a.equipment : undefined })); })(), // งาน 5 วันหลัง: ไล่ฉีด/ทำต่อเนื่องในพื้นที่เดียวกัน (25 พ.ย. 69)
-        reminders: (gData.reminders || []).map(r => ({ id: r.rem_id, text: r.text, date: beToISO(r.date), repeat: r.repeat || undefined, on_pickup: r.on_event ? r.on_event.replace(/^รับรถ:/, '') : undefined })),
+        reminders: (gData.reminders || []).map(r => ({ id: r.rem_id, text: r.text, date: beToISO(r.date), repeat: r.repeat || undefined, on_pickup: r.on_event ? r.on_event.replace(/^รับรถ:/, '') : undefined, due_km: num(r.due_km) || undefined })),
         guards: (gData.guards || []).slice(-12).map(g => { const st = guardStat(g); return { area: g.area, plots: guardPlots(g), workers: g.workers, start: st.s, part: g.start_part, end: st.open ? '' : st.e, nights: st.nights, days: st.days, open: st.open }; }),
         draft: last ? last.items.map(it => { const c = { ...it }; delete c.areas; delete c.sel; delete c.photo_ids; delete c.known; delete c.exists; return c; }) : null,
         history: chat.msgs.slice(-8).map(m => ({ me: !!m.me, t: m.t || '' }))
@@ -9350,7 +9354,10 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         if (!it.photo_ids.length && it.type !== 'asset_note') return null; // asset_note พิมพ์อย่างเดียวไม่มีรูปก็จดได้ (เคยถูกทิ้งเงียบ ๆ เช่น "เปลี่ยนหัวเทียน Jazz")
         if (!String(it.asset || '').trim()) return null;
         it.plates = (Array.isArray(it.plates) ? it.plates : []).filter(x => x && String(x.plate || '').trim());
-        it.date = it.date || todayISO(); it.known = !!chAsset(it.asset); it.state = ['at_shop', 'done'].includes(it.state) ? it.state : ''; return it;
+        it.date = it.date || todayISO(); it.known = !!chAsset(it.asset); it.state = ['at_shop', 'done'].includes(it.state) ? it.state : '';
+        it.mileage = Math.round(num(it.mileage)); it.current_mileage = Math.round(num(it.current_mileage)); // ไมล์วันทำ (ป้าย) / ไมล์ปัจจุบัน (รูปหน้าปัด) — 1 ธ.ค. 69
+        if (it.date < todayISO()) it.state = ''; // งานย้อนหลัง (ป้ายเก่า) ไม่ใช่สถานะรถวันนี้ — กัน AI ใส่ "รับรถกลับแล้ว" ทับสถานะปัจจุบัน
+        return it;
       }
       if (it.type === 'rain_pick') { it.date = /^\d{4}-\d{2}-\d{2}$/.test(it.date || '') ? it.date : todayISO(); it.areas = chatRainAreas(it.date); it.sel = it.areas.filter(a => a.mm >= 10).map(a => a.loc); return it; }
       if (it.type === 'add') return it.name && CH_CAT[it.category] ? it : null;
@@ -9395,6 +9402,9 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         // เตือนตอนรับรถกลับ (23 พ.ย. 69) — ไม่มีวัน รอกด "รับรถกลับแล้ว"
         const pk = String(it.on_pickup || '').trim(), pa = pk && (gData.assets || []).find(a => a.category !== 'Worker' && (a.name === pk || eqS(a.name) === pk));
         if (pa) { it.on_pickup = pa.name; it.date = ''; it.repeat = ''; it.lead_days = 0; return it.text ? it : null; } else delete it.on_pickup;
+        // นัดตามเลขไมล์ (ป้ายแขวน "ครั้งต่อไป เลขกิโลเมตรที่" · 1 ธ.ค. 69) — ไม่มีวันก็เก็บการ์ด · วันในอดีต = เดาผิด ตัดทิ้ง ไม่ตั้งซ้ำจากวันเก่า
+        it.due_km = Math.max(0, Math.round(num(it.due_km)));
+        if (it.due_km > 0) { if (!/^\d{4}-\d{2}-\d{2}$/.test(it.date || '') || it.date < todayISO()) { it.date = ''; it.repeat = ''; } delete it.todo; return it.text ? it : null; }
         // งานรอทำ ยังไม่มีวัน ("ค่อยเอารถสับ") — 25 พ.ย. 69 เดิมหายเพราะนัดต้องมีวัน
         if (it.todo && !/^\d{4}-\d{2}-\d{2}$/.test(it.date || '')) { it.todo = true; it.date = ''; it.repeat = ''; it.lead_days = 0; return it.text ? it : null; }
         if (/^\d{4}-\d{2}-\d{2}$/.test(it.date || '')) delete it.todo;
@@ -9534,13 +9544,13 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         else if (a.type === 'thought') ops.push({ fn: 'note', id: a.nid, p: { text: a.text, cat: a.cat, kind: 'idea', tags: a.tags, date: a.date } });
         else if (a.type === 'note' && (a.replace && ops.push({ fn: 'notedel', id: a.replace }), true)) for (let d = a.date, k = 0; d <= (a.date_to || a.date) && k < 31; d = isoAdd(d, 1), k++) ops.push({ fn: 'note', id: a.nid + (k ? '-' + k : ''), p: { text: a.text, amount: k ? 0 : a.amount, shop: a.shop || '', date: d, photo_ids: k ? [] : (a.photo_ids || []), workers: a.workers.join(' + ') } }); // หลายวัน = วันละแถว (นับวันคนงาน)
         else if (a.type === 'rem_done') ops.push({ fn: 'remdone', id: a.id });
-        else if (a.type === 'reminder') { if (!remDupOf(a)) ops.push({ fn: 'rem', id: a.rid, p: { text: a.text, date: a.date, time: a.time, repeat: a.repeat, lead_days: a.lead_days, todo: a.todo || undefined, on_event: a.on_pickup ? 'รับรถ:' + a.on_pickup : undefined } }); }
+        else if (a.type === 'reminder') { if (!remDupOf(a)) ops.push({ fn: 'rem', id: a.rid, p: { text: a.text, date: a.date, time: a.time, repeat: a.repeat, lead_days: a.lead_days, todo: a.todo || undefined, on_event: a.on_pickup ? 'รับรถ:' + a.on_pickup : undefined, due_km: a.due_km || undefined } }); }
         else if (a.type === 'fuel_give') ops.push({ fn: 'fuel', id: a.fid, p: { item: a.item, qty: a.qty, team: a.team.join(' + '), date: isoToBE(a.date || todayISO()) } });
         else if (a.type === 'watch') ops.push({ fn: 'watch', plotIds: a.plots, reason: a.reason || 'ไปดูอาการ', note: a.note || '' });
         else if (a.type === 'add') ops.push({ fn: 'opt', category: a.category, name: a.name });
         else if (a.type === 'asset_todo') { if (a.known) ops.push({ fn: 'atodo', asset: a.asset, detail: a.detail || '', note: a.note || '', date: isoToBE(a.date || todayISO()) }); }
         else if (a.type === 'asset_note') { if (a.known) ops.push({ fn: 'asset', asset: a.asset.trim(), event: a.event || 'ถ่ายรูป', detail: a.detail || '', shop: a.shop || '', place: a.place || '',
-          date: isoToBE(a.date || todayISO()), plates: a.plates || [], photo_ids: a.photo_ids || [], state: a.state || '', mileage: Number(a.mileage) || 0, amount: Number(a.amount) || 0 }); }
+          date: isoToBE(a.date || todayISO()), plates: a.plates || [], photo_ids: a.photo_ids || [], state: (a.date || todayISO()) < todayISO() ? '' : a.state || '', mileage: Number(a.mileage) || 0, current_mileage: Number(a.current_mileage) || 0, amount: Number(a.amount) || 0 }); }
         else if (a.type === 'asset_status') { if (a.known) ops.push({ fn: 'astatus', asset: a.asset.trim(), state: a.state, detail: a.detail || '', shop: a.shop || '', date: isoToBE(a.date || todayISO()) }); }
         else if (a.type === 'asset_reg') { const nw = !a.known && a.newCat; if (nw) ops.push({ fn: 'opt', category: a.newCat, name: a.asset.trim() }); if (a.known || nw) ops.push({ fn: 'reg', asset: a.asset.trim(), plate: a.plate || undefined, trailer_plate: a.trailer_plate || undefined,
           expire: a.expire ? isoToBE(a.expire) : undefined, trailer_expire: a.trailer_expire ? isoToBE(a.trailer_expire) : undefined }); }
@@ -9609,6 +9619,15 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const L = edgeLine(R); if (!L) return '';
       return `<div class="ch-edge${R.short > 0 ? ' is-short' : ''}"><b>ฉีดรอบไร่ ${esc(R.loc)}</b> · ${esc(L)}${R.short > 0 && R.buy.length ? `<br>ควรซื้อเพิ่ม: ${esc(R.buy.join(' · '))}` : ''}</div>`;
     }
+    // ไมล์ตอนนี้ของรถในนัดตามไมล์: รูปหน้าปัดในการ์ดชุดเดียวกันก่อน → ไมล์ล่าสุดของรถในแอป · รถ = ชื่อรถที่อยู่ในข้อความนัด (ชุดนี้มีรถคันเดียว = คันนั้น)
+    function chCurKm(it, mi) {
+      const tx = String(it.text || '').toLowerCase(), hit = n => n && (tx.includes(String(n).toLowerCase()) || (eqS(n) && tx.includes(eqS(n).toLowerCase())));
+      const notes = (((chat.msgs[mi] || {}).items) || []).filter(x => x.type === 'asset_note' && x.current_mileage > 0);
+      const n = notes.find(x => hit(x.asset)) || (notes.length === 1 ? notes[0] : null);
+      if (n) return { km: n.current_mileage, src: 'หน้าปัด' };
+      const a = (gData.assets || []).filter(x => x.category !== 'Worker' && hit(x.name)).sort((x, y) => y.name.length - x.name.length)[0], km = vehKm(a);
+      return km > 0 ? { km, src: 'ล่าสุดในแอป' } : null;
+    }
     function chItemHtml(it, i, mi, live) {
       const pn = ids => (ids || []).map(id => (chPlot(id) || { plot_name: id }).plot_name).join(', ');
       const un = k => it.unsure.includes(k);
@@ -9648,9 +9667,19 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       } else if (it.type === 'reminder') {
         if (it.todo) h = `<div class="ch-t">📝 จดไว้ทำทีหลัง</div>` + row('เรื่อง', it.text) + `<div class="ch-cn">ขึ้นใน "รอทำ" หน้าวันนี้ · ได้วันแล้วแตะเลือกวันได้</div>`;
         else if (it.on_pickup) h = `<div class="ch-t">🔔 เตือนตอนรับรถกลับ</div>` + row('เรื่อง', it.text) + row('เตือนเมื่อ', `กด "รับรถกลับแล้ว" ${eqS(it.on_pickup)}`) + `<div class="ch-cn">ยังไม่รู้วัน — ขึ้นในหน้ารถคันนี้ และเด้งเตือนตอนรับรถกลับ</div>`;
+        else if (it.due_km > 0) { // นัดตามเลขไมล์ (1 ธ.ค. 69) — ไม่ขึ้น "วันที่ผ่านไปแล้ว" เพราะไม่ได้นัดเป็นวัน
+          const cur = chCurKm(it, mi), left = cur ? it.due_km - cur.km : null, f = n => Math.round(n).toLocaleString('en-US');
+          h = `<div class="ch-t">🔔 นัดตามเลขไมล์</div>` + row('เรื่อง', it.text) + row('ครบกำหนด', `${f(it.due_km)} กม.`)
+            + (it.date ? row('วันที่', calLbl(it.date) + (/^[ก-๙]+$/.test(calLbl(it.date)) ? ` (${thDate(it.date)})` : '')) : '')
+            + (cur ? row('ไมล์ตอนนี้', `${f(cur.km)} กม.${cur.src ? ' (' + cur.src + ')' : ''}`) : '')
+            + (left === null ? `<div class="ch-cn">ยังไม่รู้ไมล์ตอนนี้ — ส่งรูปหน้าปัดมาได้ แอปจะคิดระยะที่เหลือให้</div>`
+              : left <= 0 ? `<div class="ch-warn" style="background:#FDECEC;color:#8A1C1C">เลยระยะมาแล้ว ${f(-left)} กม. — ควรทำเร็ว ๆ นี้</div>`
+              : left <= 500 ? `<div class="ch-warn">เหลืออีก ${f(left)} กม. — ใกล้ถึงรอบแล้ว</div>`
+              : `<div class="ch-cn">เหลืออีก ${f(left)} กม.</div>`);
+        }
         else h = `<div class="ch-t">🔔 นัด/เตือน</div>` + row('เรื่อง', it.text) + row('วันที่', calLbl(it.date) + (/^[ก-๙]+$/.test(calLbl(it.date)) ? ` (${thDate(it.date)})` : ''))
           + row('เวลา', it.time ? it.time + ' น.' : '') + row('ซ้ำ', it.repeat ? repTxt(it.repeat) : '') + row('เตือนล่วงหน้า', it.lead_days ? leadTxt(it.lead_days) : '')
-          + (it.date < todayISO() ? `<div class="ch-warn">วันที่นี้ผ่านไปแล้ว — ถ้าทำไปแล้วให้จดเป็นงานแทน</div>` : '');
+          + (it.date && it.date < todayISO() ? `<div class="ch-warn">วันที่นี้ผ่านไปแล้ว — ถ้าทำไปแล้วให้จดเป็นงานแทน</div>` : '');
       } else if (it.type === 'fuel_give') {
         const iv = invItem(it.item) || {}, after = num(iv.stock) - it.qty;
         h = `<div class="ch-t">⛽ ให้น้ำมันเครื่องพ่นยา</div>` + row('ให้ใคร', it.team.join(' + ') + (it.teamAuto ? ' (ทีมที่ฉีดด้วยกันล่าสุด)' : ''))
@@ -9695,10 +9724,12 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           .filter(([o, n]) => o && n && o.replace(/\s/g, '') !== String(n.plate).replace(/\s/g, '')) : [];
         h = `<div class="ch-t">🚛 ${esc(it.event || 'ลงประวัติรถ')} · ${esc(it.asset)}${un('asset') ? ' <span class="ch-guess">?</span>' : ''}</div>` + thImgs(shown)
           + row('ทำอะไร', it.detail, 'detail') + row('ร้าน/ที่', [it.shop, it.place].filter(Boolean).join(' · '), 'shop') + row('วันที่', dt(it.date), 'date')
-          + (Number(it.mileage) > 0 ? row('เลขไมล์', Number(it.mileage).toLocaleString('en-US')) : '') + (Number(it.amount) > 0 ? row('ค่าใช้จ่าย', baht(it.amount) + ' บ.') : '')
+          + (it.current_mileage > 0 && it.current_mileage !== Number(it.mileage) // ไมล์วันทำ (ป้าย) กับไมล์ปัจจุบัน (หน้าปัด) แยกแถว — 1 ธ.ค. 69
+            ? (Number(it.mileage) > 0 ? row('ไมล์วันทำ', Number(it.mileage).toLocaleString('en-US'), 'mileage') : '') + row('ไมล์ปัจจุบัน (หน้าปัด)', it.current_mileage.toLocaleString('en-US'), 'current_mileage')
+            : Number(it.mileage) > 0 ? row('เลขไมล์', Number(it.mileage).toLocaleString('en-US'), 'mileage') : '') + (Number(it.amount) > 0 ? row('ค่าใช้จ่าย', baht(it.amount) + ' บ.') : '')
           + (it.state ? row('สถานะรถ', it.state === 'at_shop' ? 'อยู่ร้านช่าง (แท็บรถจะขึ้นไม่ว่าง)' : 'รับรถกลับแล้ว → พร้อมใช้') : '')
           + it.plates.map(x => row('ทะเบียน' + (x.role ? ' ' + x.role : ''), x.plate, 'plates')).join('')
-          + (!it.plates.length && shown.length ? `<div class="ch-warn">${un('plates') ? 'อ่านทะเบียนจากรูปไม่ชัด — พิมพ์บอกทะเบียนได้เลย' : 'ไม่เห็นทะเบียนในรูป'} (ไม่ใส่ก็บันทึกประวัติได้)</div>` : '')
+          + (!it.plates.length && shown.length && (un('plates') || !(it.event === 'บำรุง' || Number(it.mileage) > 0 || it.current_mileage > 0)) ? `<div class="ch-warn">${un('plates') ? 'อ่านทะเบียนจากรูปไม่ชัด — พิมพ์บอกทะเบียนได้เลย' : 'ไม่เห็นทะเบียนในรูป'} (ไม่ใส่ก็บันทึกประวัติได้)</div>` : '')
           + oldP.map(([o, n]) => `<div class="ch-warn">ทะเบียนเดิมในข้อมูลรถ ${esc(o)} → จะเปลี่ยนเป็น ${esc(n.plate)} ถ้าไม่ใช่ ให้พิมพ์แก้</div>`).join('')
           + (!it.known ? `<div class="ch-warn">ไม่พบรถชื่อ "${esc(it.asset)}" ในรายการ — รายการนี้จะไม่ถูกบันทึก (พิมพ์แก้ชื่อรถ หรือเพิ่มรถก่อน)</div>` : '');
       } else if (it.type === 'asset_todo') {
@@ -9757,7 +9788,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     const chDayLbl = d => { const t = todayISO(); if (!d || d === t) return 'วันนี้'; if (d === isoAdd(t, -1)) return `เมื่อวาน (${thDate(d)})`; if (d === isoAdd(t, 1)) return `พรุ่งนี้ (${thDate(d)})`; return thDate(d); };
     function chLbl(it) {
       if (it.type === 'activity') return `${it.group === 'รถไถเตรียมดิน/บำรุง' ? 'รถไถ' : it.group}${it.detail && it.detail !== '-' && it.group !== 'ฝนตก' ? ' · ' + it.detail : ''}`;
-      if (it.type === 'reminder') return it.todo ? `รอทำ · ${it.text}` : `นัด ${chDayLbl(it.date)} · ${it.text}`;
+      if (it.type === 'reminder') return it.todo ? `รอทำ · ${it.text}` : it.due_km > 0 && !it.date ? `นัดที่ ${it.due_km.toLocaleString('en-US')} กม. · ${it.text}` : `นัด ${chDayLbl(it.date)} · ${it.text}`;
       if (it.type === 'rem_done') return `ปิดนัด "${it.text}"`;
       return it.text || it.detail || it.name || it.asset || it.type;
     }

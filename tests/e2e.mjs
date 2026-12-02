@@ -258,6 +258,47 @@ test('แชต: งานช่วงวันที่ลามถึงพร
   expect(it.unsure.includes('date_to'), 'ไม่ได้ติดส้มให้ตรวจวันที่');
 }, { setup: chatReply([waterItem({ date_to: thIso(-1) })]) });
 
+// ===== แชต: ส่งรูปป้ายถ่ายน้ำมันเครื่อง (ย้อนหลัง) คู่รูปหน้าปัด ไม่พิมพ์อะไร (1 ธ.ค. 69 ผู้ใช้: "อุตส่าห์ใส่รูปให้หมด ยังจะให้พิมกำกับอีก") =====
+// AI จำลองตอบแบบที่เคยพลาด: ใส่ state done ในงานย้อนหลัง + นัดน้ำมันเกียร์มีวันในอดีต → แอปต้องกันเอง
+const ISUZU = 'Isuzu dragon';
+const oilTag = (s) => {
+  s.assets.push({ asset_id: 'A2', category: 'Car', name: ISUZU, status: 'อยู่ร้านช่าง', issue_detail: 'รอเปลี่ยนคลัตช์', parts_needed: '', battery_info: '', battery_date: '', updated_at: s.today, odometer: '590000' });
+  s._chatReply = { reply: 'เข้าใจว่าเป็นป้ายถ่ายน้ำมันเครื่อง ตรวจก่อนนะครับ', photos: ['F1', 'F2'], ask: [], items: [
+    { type: 'asset_note', asset: ISUZU, event: 'บำรุง', detail: 'ถ่ายน้ำมันเครื่อง เดโล่ สปอร์ท 15W-40 + เปลี่ยนไส้กรองน้ำมันเครื่อง', shop: 'โชคงามยนตการ', place: '', date: thIso(250), mileage: 596866, current_mileage: 601723, amount: 0, plates: [], photos: [0, 1], state: 'done', unsure: ['shop', 'asset'] },
+    { type: 'reminder', text: `ถ่ายน้ำมันเครื่อง ${ISUZU} (ที่ 601866 กม.)`, due_km: 601866, date: '', time: '', repeat: '', lead_days: 0 },
+    { type: 'reminder', text: `น้ำมันเกียร์ เฟืองท้าย ${ISUZU} (ที่ 611660 กม.)`, due_km: 611660, date: thIso(70), time: '', repeat: '6 เดือน', lead_days: 7 },
+  ] };
+};
+test('แชต: ส่งรูปป้ายถ่ายน้ำมันเครื่องย้อนหลัง + หน้าปัด → แยกไมล์วันทำ/หน้าปัด · ไม่ทับสถานะรถ · นัดตามไมล์ 2 รายการ เหลือ 143 กม. · บันทึกแล้ว odometer 601723', async ({ page, be, errors }) => {
+  await tap(page.locator('.tab-btn[data-tab="log"]'));
+  await page.locator('#chatFile').setInputFiles([{ name: 'tag.png', mimeType: 'image/png', buffer: PNG_1PX }, { name: 'odo.png', mimeType: 'image/png', buffer: PNG_1PX }]);
+  await page.waitForFunction(() => chatPics.length === 2, null, { timeout: 10000 });
+  await tap(page.locator('[onclick^="chatSend"]').first()); // ส่งรูปอย่างเดียว ไม่พิมพ์
+  await page.locator('.chb-btn.is-go').waitFor({ timeout: 10000 });
+  const card = page.locator('.ch-card').last(), txt = await card.innerText();
+  expect(txt.includes('ไมล์วันทำ') && txt.includes('596,866'), 'การ์ดไม่แสดง "ไมล์วันทำ 596,866"');
+  expect(txt.includes('ไมล์ปัจจุบัน (หน้าปัด)') && txt.includes('601,723'), 'การ์ดไม่แสดง "ไมล์ปัจจุบัน (หน้าปัด) 601,723"');
+  expect(!txt.includes('รับรถกลับแล้ว'), 'งานย้อนหลังยังขึ้นสถานะ "รับรถกลับแล้ว → พร้อมใช้"');
+  expect(!txt.includes('ไม่เห็นทะเบียนในรูป'), 'การ์ดป้ายบำรุงยังขึ้นป้ายส้ม "ไม่เห็นทะเบียนในรูป"');
+  expect(!txt.includes('วันที่นี้ผ่านไปแล้ว'), 'นัดตามไมล์ยังขึ้น "วันที่นี้ผ่านไปแล้ว"');
+  expect(txt.includes('601,866 กม.') && txt.includes('611,660 กม.'), 'ไม่เห็นนัดครบกำหนด 601,866 กม. และ 611,660 กม. ครบ 2 รายการ');
+  expect(txt.includes('เหลืออีก 143 กม.'), 'ไม่บอก "เหลืออีก 143 กม." ของนัดถ่ายน้ำมันเครื่อง');
+  expect(txt.includes('เหลืออีก 9,937 กม.'), 'ไม่บอกระยะที่เหลือของนัดน้ำมันเกียร์ (9,937 กม.)');
+  await tap(page.locator('.chb-btn.is-go'));
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('raioy_chat')).msgs.some((m) => m.state === 'saved'), null, { timeout: 10000 });
+  const ops = be.calls.find((c) => c.fn === 'chatApply').args[0], aop = ops.find((o) => o.fn === 'asset');
+  expect(aop && aop.state === '' && aop.mileage === 596866 && aop.current_mileage === 601723, `ส่งประวัติรถ ${JSON.stringify(aop)}`);
+  const car = be.state.assets.find((a) => a.name === ISUZU);
+  expect(car.odometer === '601723', `odometer ในชีต ${car.odometer} (ต้อง 601723)`);
+  expect(car.status === 'อยู่ร้านช่าง', `สถานะรถถูกทับเป็น "${car.status}" ทั้งที่เป็นป้ายย้อนหลัง`);
+  const rems = be.state.reminders.filter((r) => r.due_km);
+  expect(rems.length === 2 && rems.map((r) => r.due_km).sort().join() === '601866,611660', `นัดตามไมล์ในชีต ${JSON.stringify(rems.map((r) => r.due_km))} (ต้อง 601866, 611660)`);
+  expect(rems.every((r) => r.date === '' && r.repeat === ''), `นัดตามไมล์มีวัน/ซ้ำติดมา ${JSON.stringify(rems.map((r) => [r.date, r.repeat]))}`);
+  const tile = await page.evaluate((n) => vehKm(gData.assets.find((a) => a.name === n)), ISUZU);
+  expect(tile === 601723, `แอปเห็นไมล์ล่าสุด ${tile} (ต้อง 601723)`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, { setup: oilTag });
+
 // ===== สต็อก + รถจ้าง (รีวิวก้อน 8) =====
 async function openStockDialog(page, name, mode) {
   await tap(page.locator('.tab-btn[data-tab="stock"]'));

@@ -4,7 +4,8 @@
 const REM_REP_ = ['วัน', 'สัปดาห์', 'เดือน', 'ปี'];
 // '6 เดือน' (ตัวเลข+เดือน) = ทุก N เดือน (22 พ.ย. 69 บำรุงรถตามระยะ เช่น กรองโซล่าทุก 6 เดือน) · ทำแล้ว = นับรอบใหม่จากวันที่ทำจริง
 const remRepOk_ = r => REM_REP_.indexOf(r) !== -1 || /^\d{1,2} เดือน$/.test(r);
-const REM_H_ = ['rem_id', 'created', 'date', 'time', 'text', 'repeat', 'lead_days', 'status', 'done_at', 'on_event'];
+const REM_H_ = ['rem_id', 'created', 'date', 'time', 'text', 'repeat', 'lead_days', 'status', 'done_at', 'on_event', 'due_km'];
+// due_km (1 ธ.ค. 69) = นัดตามเลขไมล์รถ (ป้ายแขวน "ครั้งต่อไป เลขกิโลเมตรที่") · ไม่มีวันบนป้าย = date ว่าง (เดิมแชตเดาวัน +6 เดือนจากวันบนป้าย ได้วันในอดีต)
 // on_event (23 พ.ย. 69) = "รับรถ:<ชื่อรถ>" → ยังไม่มีวัน (date ว่าง) · กดรับรถกลับ (แชต/หน้ารถ) แล้วลงวันนั้นให้เอง (remPickup_)
 //   "อยู่ร้าน:<ชื่อรถ>" = เตือนโทรเช็คร้าน (ซ้ำทุกสัปดาห์) ปิดเองตอนรับรถกลับ
 // ผู้ใช้: "วันรับรถกลับจากร้านช่างนุ อาจต้องเตือนให้เปลี่ยนแบตด้วย" แชตเดิมตั้งเป็นวันนี้
@@ -21,10 +22,13 @@ function remAdd_(ss, p, id) {
   const ti = REM_H_.indexOf('text'), st = REM_H_.indexOf('status');
   // รีวิวก้อน 13: เรื่องเดียวกันแต่คนละวัน = นัดใหม่ (เดิมทิ้งเงียบ) · ไม่มีวันฝั่งใดฝั่งหนึ่ง = ถือว่าซ้ำเหมือนเดิม
   const di = REM_H_.indexOf('date'), dt = x => { const v = remDate_(x); return v ? v.getTime() : 0; }, nd = p.date ? dt(remBE_(p.date)) : 0;
-  if (kz(p.text) && f0.d.some((r, i) => i > 0 && r[st] === 'open' && kz(r[ti]) === kz(p.text) && (!nd || !dt(r[di]) || dt(r[di]) === nd))) return false;
-  const rep = remRepOk_(String(p.repeat || '').trim()) ? String(p.repeat).trim() : '';
+  // ไมล์นัด: ทั้งคู่มี due_km แต่คนละระยะ = คนละนัด (ป้ายเดียวกันรอบถัดไป) ไม่ถือว่าซ้ำ
+  const ki = REM_H_.indexOf('due_km'), km = Math.max(0, Math.round(Number(p.due_km) || 0)), kmOf = r => Math.round(Number(String(r[ki] || '').replace(/,/g, '')) || 0);
+  if (kz(p.text) && f0.d.some((r, i) => i > 0 && r[st] === 'open' && kz(r[ti]) === kz(p.text) && (!nd || !dt(r[di]) || dt(r[di]) === nd) && (!km || !kmOf(r) || kmOf(r) === km))) return false;
   const ev = /^(รับรถ|อยู่ร้าน):.+/.test(String(p.on_event || '')) ? String(p.on_event).slice(0, 80) : '', pk = /^รับรถ:/.test(ev);
-  appendRows_(sh, [[String(id), getTodayStr(), (pk || p.todo) && !p.date ? '' : remBE_(p.date), /* todo = งานรอทำ ยังไม่มีวัน (25 พ.ย. 69) */ String(p.time || '').slice(0, 5), String(p.text || '').slice(0, /^⚠️ แชตเข้าใจผิด/.test(String(p.text || '')) ? 1500 : 200), pk ? '' : rep, Math.max(0, Math.round(Number(p.lead_days) || 0)), 'open', '', ev]]);
+  const kmOnly = km > 0 && !p.date; // นัดตามไมล์ไม่มีวัน = ไม่ตั้งวันเอง ไม่ซ้ำตามเวลา
+  const rep = !kmOnly && remRepOk_(String(p.repeat || '').trim()) ? String(p.repeat).trim() : '';
+  appendRows_(sh, [[String(id), getTodayStr(), (pk || p.todo || kmOnly) && !p.date ? '' : remBE_(p.date), /* todo = งานรอทำ ยังไม่มีวัน (25 พ.ย. 69) */ String(p.time || '').slice(0, 5), String(p.text || '').slice(0, /^⚠️ แชตเข้าใจผิด/.test(String(p.text || '')) ? 1500 : 200), pk ? '' : rep, Math.max(0, Math.round(Number(p.lead_days) || 0)), 'open', '', ev, km || '']]);
   return true;
 }
 // จดเรื่องรถคันนี้ (แวะร้าน/ช่างบอกอะไร/เข้าร้าน) = ได้ติดต่อร้านแล้ว → เตือน "โทรเช็คร้าน" ที่ถึงวันแล้ว เลื่อนไปสัปดาห์หน้า

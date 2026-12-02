@@ -555,21 +555,46 @@ test('หน้ารถ: นัดตามไมล์ (due_km / "ที่ 48
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
 });
 
-test('สรุปงานคนงาน: ขึ้นเงินเบิกค่าแรงที่ยังไม่หัก (ไม่เอาเบิกค่าซ่อม/ก้อนที่หักแล้ว) ทั้งบนจอและข้อความก๊อป LINE', async ({ page, errors }) => {
+test('สรุปงานคนงาน: เงินเบิกกรองตามช่วงวัน · เฝ้าไร่ระบุช่วงวันไม่นับคืนเกิน · งานพรเช้า/บ่ายเรียงถูกรุ่นสั้น TS6020', async ({ page, errors }) => {
   const r = await page.evaluate(() => {
+    gData.plots = (gData.plots || []).concat([{ plot_id: 'PNK', plot_name: 'หนองกระทู้ (กล้วย-ใหม่)' }]);
     gData.advances = [
       { adv_id: 'AT1', date: '01/12/2569', to: 'จำปา', kind: 'ค่าแรง', job: '', amount: '10,000', status: 'open' },
       { adv_id: 'AT2', date: '01/12/2569', to: 'ร้านช่างวุท', kind: 'ซ่อม/ต่อรถ', job: 'ต่อกล่อง', amount: '50,000', status: 'open' },
       { adv_id: 'AT3', date: '20/11/2569', to: 'หำ', kind: 'ค่าแรง', job: '', amount: '3,000', status: 'settled' },
     ];
+    gData.guards = [
+      { guard_id: 'GT1', start: '15/11/2569', start_part: 'เย็น', end: '', status: 'open', area: 'หนองบวบหอม', plot_ids: '', workers: 'หม่อง + จิตร' },
+    ];
+    gData.activities = [
+      { log_id: 'LP1', timestamp: '02/12/2569', plot_id: 'PNK', activity_group: 'รถไถเตรียมดิน/บำรุง', activity_detail: 'สับหญ้า', equipment: 'New Holland TS6020', operator: 'พร', remark: 'กำลังทำ' },
+    ];
+    gData.notes = [
+      { date: '02/12/2569', workers: 'พร', text: 'รถไถใหญ่ (New Holland TS6020) (สับหญ้า) ตลาดนัดข้างขนส่งทุ่งคอก · เลิกเที่ยง' },
+    ];
     let copied = ''; navigator.clipboard.writeText = (t) => { copied = t; return Promise.resolve(); }; window.alert = () => {};
-    const h = workSumHtml();
-    gData.activities = gData.activities || []; try { wsCopy(); } catch (e) {}
-    return { h, copied };
+    wsFrom = '2026-12-01'; wsTo = '2026-12-31';
+    const hDec = workSumHtml(); copied = ''; wsCopy(); const cDec = copied;
+    wsFrom = '2026-11-01'; wsTo = '2026-11-30';
+    const hNov = workSumHtml(); copied = ''; wsCopy(); const cNov = copied;
+    return { hDec, cDec, hNov, cNov };
   });
-  expect(r.h.includes('เบิกค่าแรงล่วงหน้า') && r.h.includes('จำปา') && r.h.includes('10,000'), 'สรุปบนจอไม่ขึ้นเงินเบิกจำปา');
-  expect(!r.h.includes('ร้านช่างวุท') && !r.h.includes('3,000'), 'สรุปบนจอเอาเบิกค่าซ่อม/ก้อนที่หักแล้วมาปน');
-  expect(!r.copied || (r.copied.includes('จำปา 10,000 บ.') && !r.copied.includes('ร้านช่างวุท')), `ข้อความ LINE ไม่ถูก: ${r.copied.slice(-120)}`);
+  // (a) เงินเบิกค่าแรง 10,000 โอน 01/12/2569 ขึ้นรอบ ธ.ค. ไม่ขึ้นซ้ำรอบ พ.ย. และไม่เอาเบิกซ่อม/settled
+  expect(r.hDec.includes('เบิกค่าแรงล่วงหน้า') && r.hDec.includes('จำปา') && r.hDec.includes('10,000'), 'รอบ ธ.ค. บนจอไม่ขึ้นเงินเบิกจำปา');
+  expect(!r.hDec.includes('ร้านช่างวุท') && !r.hDec.includes('3,000'), 'รอบ ธ.ค. เอาเบิกค่าซ่อม/ก้อนที่หักแล้วมาปน');
+  expect(r.cDec.includes('จำปา 10,000 บ.') && !r.cDec.includes('ร้านช่างวุท'), `ข้อความ LINE ธ.ค. เงินเบิกไม่ถูก: ${r.cDec.slice(-140)}`);
+  expect(!r.hNov.includes('จำปา') && !r.hNov.includes('10,000') && !r.cNov.includes('จำปา'), 'เงินเบิกโอน 1 ธ.ค. โผล่ซ้ำในสรุป พ.ย.');
+  // (b) เฝ้าไร่ พ.ย. ขึ้น 16 คืน (15–30 พ.ย. 69) ไม่มี "(นับถึงคืนนี้)" และไม่นับคืนเกิน
+  expect(r.hNov.includes('หม่อง + จิตร') && r.hNov.includes('16') && r.hNov.includes('(15–30 พ.ย. 69)'), `เฝ้าไร่ พ.ย. บนจอไม่ถูก: ${r.hNov.slice(0, 400)}`);
+  expect(!r.hNov.includes('นับถึงคืนนี้') && !r.cNov.includes('นับถึงคืนนี้'), 'ยังมีคำว่า (นับถึงคืนนี้) หลงเหลืออยู่');
+  expect(r.cNov.includes('หม่อง + จิตร เฝ้าไร่ หนองบวบหอม 16 คืน (15–30 พ.ย. 69)'), `เฝ้าไร่ พ.ย. ใน LINE ไม่ถูก: ${r.cNov}`);
+  expect(!r.cNov.includes('ยังเฝ้าอยู่'), 'เดือนเก่า พ.ย. ไม่ควรขึ้น ยังเฝ้าอยู่');
+  // (c) งานพร 2 ธ.ค. 69 เรียงช่วงเช้าก่อนช่วงบ่าย ทั้งสองบรรทัดมี TS6020 และไม่มี New Holland
+  const lines = r.cDec.split('\n').filter((l) => l.includes('• พร :'));
+  expect(lines.length === 2, `จำนวนบรรทัดงานพรไม่ถูก (${lines.length}): ${r.cDec}`);
+  expect(lines[0].includes('ช่วงเช้า') && lines[0].includes('(นอกไร่)') && lines[1].includes('ช่วงบ่าย') && lines[1].includes('หนองกระทู้'), `ลำดับเช้า→บ่ายไม่ถูก: ${lines.join(' || ')}`);
+  expect(lines.every((l) => l.includes('TS6020') && !l.includes('New Holland') && !l.includes('(TS6020)')), `รูปแบบรุ่นรถไม่ถูก: ${lines.join(' || ')}`);
+  expect((lines[0].match(/เลิกเที่ยง/g) || []).length === 1, `คำว่า เลิกเที่ยง ซ้ำซ้อน: ${lines[0]}`);
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
 });
 

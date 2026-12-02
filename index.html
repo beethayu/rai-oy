@@ -7890,7 +7890,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const per = {};
       logs.forEach(l => l.people.forEach(w => { (per[w] = per[w] || {})[l.iso] = (per[w][l.iso] || []).concat(l); }));
       const order = (gData.assets || []).filter(a => a.category === 'Worker').map(a => a.name);
-      (gData.guards || []).forEach(g => String(g.workers || '').split(/\s*[+,]\s*/).filter(Boolean).forEach(w => { const st = guardStat(g); if (st.s <= wsTo && st.e >= wsFrom) per[w] = per[w] || {}; }));
+      const guardLastN = st => { const p = new Date(st.e + 'T00:00:00'); p.setDate(p.getDate() - 1); return `${p.getFullYear()}-${pad(p.getMonth() + 1)}-${pad(p.getDate())}`; };
+      (gData.guards || []).forEach(g => String(g.workers || '').split(/\s*[+,]\s*/).filter(Boolean).forEach(w => { const st = guardStat(g); const ln = guardLastN(st); if (st.s <= wsTo && ln >= wsFrom && st.s <= ln) per[w] = per[w] || {}; }));
       const names = Object.keys(per).sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
       const rows = names.map(w => {
         const days = Object.keys(per[w]).sort();
@@ -7898,17 +7899,21 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         days.forEach(d => { const ls = per[w][d]; if (ls.some(l => wsTags(l.remark).includes('ค้างคืน'))) night++; if (ls.every(l => wsTags(l.remark).includes('เลิกเที่ยง'))) half++; });
         const mine = days.flatMap(d => per[w][d]).filter(l => l.activity_group === 'ฉีดยา');
         const mates = [...new Set(mine.flatMap(l => l.people).filter(x => x !== w))];
-        let gNight = 0; const gAt = [];
+        let gNight = 0, gFrom = '', gTo = '', gOpen = false; const gAt = [];
         (gData.guards || []).filter(g => String(g.workers || '').split(/\s*[+,]\s*/).includes(w)).forEach(g => {
-          const st = guardStat(g), prev = new Date(st.e + 'T00:00:00'); prev.setDate(prev.getDate() - 1);
-          const lastN = st.open ? st.e : `${prev.getFullYear()}-${pad(prev.getMonth() + 1)}-${pad(prev.getDate())}`; // คืนสุดท้ายที่ค้าง (ยังเฝ้าอยู่ = คืนนี้)
+          const st = guardStat(g), lastN = guardLastN(st); // คืนสุดท้ายที่ค้างผ่านไปแล้ว = วันก่อน st.e ทั้งกรณี open และ done
           const a = st.s > wsFrom ? st.s : wsFrom, b = lastN < wsTo ? lastN : wsTo, n = a <= b ? dayDiff(a, b) + 1 : 0;
-          if (n) { gNight += n; gAt.push(guardWhere(g)); }
+          if (n) {
+            gNight += n; gAt.push(guardWhere(g));
+            if (!gFrom || a < gFrom) gFrom = a;
+            if (!gTo || b > gTo) gTo = b;
+            if (st.open && wsTo >= todayISO()) gOpen = true;
+          }
         });
-        return { w, team: [w], days, night, half, by: per[w], tank: tankOf(mine), mates, gNight, gAt: [...new Set(gAt)] };
+        return { w, team: [w], days, night, half, by: per[w], tank: tankOf(mine), mates, gNight, gFrom, gTo, gOpen, gAt: [...new Set(gAt)] };
       });
       // คนที่ทำงานชุดเดียวกันทุกรายการในช่วงนี้ (เช่น หำ + ผัน, หม่อง + จิตร) → รวมเป็นแถวทีมเดียว (ผู้ใช้ 15 พ.ย. 69)
-      const sig = r => JSON.stringify([r.days.map(d => r.by[d].map(l => l.log_id || l.iso + l.plot + l.activity_group).sort()), r.gAt, r.gNight]);
+      const sig = r => JSON.stringify([r.days.map(d => r.by[d].map(l => l.log_id || l.iso + l.plot + l.activity_group).sort()), r.gAt, r.gNight, r.gFrom, r.gTo, r.gOpen]);
       const teams = [];
       rows.forEach(r => { const k = sig(r), t = teams.find(x => x.k === k); if (t) { t.r.w += ' + ' + r.w; t.r.team.push(r.team[0]); } else { r.team = [r.w]; teams.push({ k, r }); } });
       teams.forEach(t => { t.r.mates = t.r.mates.filter(m => !t.r.team.includes(m)); });
@@ -7931,7 +7936,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
             ${r.tank ? `<div>ฉีดยา <b style="color:#B42318">${r1(r.tank)} ถัง</b>${r.mates.length ? ` <span class="text-muted small">(ทำกับ ${esc(r.mates.join(', '))} · ถังนับรวมทีม ไม่ใช่คนละ ${r1(r.tank)})</span>` : r.team.length > 1 ? ' <span class="text-muted small">(รวมทั้งทีม)</span>' : ''}</div>
             ${(c => c ? `<div class="text-muted small">${esc(c)}</div>` : '')(logChems(r.days.flatMap(d => r.by[d]).filter(l => l.activity_group === 'ฉีดยา')))}` : ''}
             ${(b => b ? `<div class="small">⛽ ${esc(fuelLine(b))} <span class="text-muted">(ค่าประมาณ)</span></div>` : '')(fuelForTeam(r.team))}
-            ${r.gAt.length ? `<div>🛡️ เฝ้าไร่ ${esc(r.gAt.join(', '))} <b>${r.gNight}</b> คืน <span class="text-muted small">(นับถึงคืนนี้)</span></div>` : ''}${detail}</div>`;
+            ${r.gAt.length ? `<div>🛡️ เฝ้าไร่ ${esc(r.gAt.join(', '))} <b>${r.gNight}</b> คืน <span class="text-muted small">${esc(wsGuardNote(r))}</span></div>` : ''}${detail}</div>`;
       }).join('') || '<div class="ws6-r text-muted">ช่วงนี้ยังไม่มีงานที่บันทึกชื่อคนงาน</div>';
       return `
         <div class="ws6-hd"><b>สรุปงานคนงาน</b><button type="button" class="ws6-cp" onclick="wsCopy()">ก๊อปส่ง LINE</button></div>
@@ -7942,41 +7947,79 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         <div class="ws6-foot">นับวันจากงานที่บันทึก (${logs.length} รายการ) · งานหลายวันนับเฉพาะวันที่กดบันทึก ถ้าทำต่อเนื่องให้กด "+ บันทึก" ทุกวัน · กดชื่อเพื่อดูรายวัน</div>`;
     }
 
+    const wsGuardNote = r => {
+      if (!r.gFrom) return '';
+      const rng = r.gFrom === r.gTo ? thDate(r.gFrom)
+        : r.gFrom.slice(0, 7) === r.gTo.slice(0, 7) ? `${+r.gFrom.slice(8)}–${thDate(r.gTo)}`
+        : `${thDate(r.gFrom)}–${thDate(r.gTo)}`;
+      return `(${rng}${r.gOpen ? ' · ยังเฝ้าอยู่' : ''})`;
+    };
+    const wsEqLabel = eq => {
+      const s = eqS(eq).trim();
+      if (!s || s === '-') return '';
+      if (/^TS6020\b/i.test(s)) return 'รถไถใหญ่ ' + s;
+      if (/^B2420\b/i.test(s)) return 'รถไถเล็ก ' + s;
+      return s;
+    };
+    const wsNoteDet = t => eqS(t).replace(/\(\s*([A-Z]{1,4}\d{2,5}[A-Z0-9-]*)\s*\)/gi, '$1').replace(/\s{2,}/g, ' ').trim();
     // สรุปคนงานรายวัน แบบเดียวกับปฏิทิน (18 พ.ย. ผู้ใช้: "ขึ้นให้ตรง อันไหนทำ อันไหนเสร็จ"): งาน + ถัง / แปลง … เสร็จ / แปลง … กำลังฉีด
     // แปลงที่ปิดเสร็จวันนี้จากงานวันก่อน (เสร็จ d/m/y) ขึ้นเป็น เสร็จ ในวันนั้นด้วย
     function wsDayGroups(ls, d, allLs) {
       const pname = id => ((gData.plots || []).find(p => p.plot_id === id) || {}).plot_name || id, finOf = l => { const m = String(l.remark || '').match(/เสร็จ (\d{1,2}\/\d{1,2}\/\d{4})/); return m ? beToISO(m[1]) : ''; };
+      const eqOf = l => l.activity_group === 'รถไถเตรียมดิน/บำรุง' ? wsEqLabel(l.equipment) : '';
       const G = {};
-      ls.forEach(l => { const det = l.activity_detail && l.activity_detail !== '-' ? l.activity_detail : '', k = l.activity_group + '|' + det;
-        const g = G[k] = G[k] || { grp: l.activity_group, det, logs: [], done: [], doing: [], tags: new Set() };
+      ls.forEach(l => { const det = l.activity_detail && l.activity_detail !== '-' ? l.activity_detail : '', eq = eqOf(l), k = l.activity_group + '|' + det + '|' + eq;
+        const g = G[k] = G[k] || { grp: l.activity_group, det, eq, logs: [], done: [], doing: [], tags: new Set() };
         g.logs.push(l); wsTags(l.remark).forEach(t => g.tags.add(t));
         if (!l.plot_id || l.activity_group === 'งานนอกไร่') return;
         const fd = finOf(l), going = String(l.remark || '').includes('กำลังทำ') || (fd && fd > d);
         const L2 = going ? g.doing : g.done; if (!L2.includes(l.plot_id) && !g.done.includes(l.plot_id)) L2.push(l.plot_id); });
-      (allLs || []).forEach(l => { if (finOf(l) !== d || l.iso === d) return; const det = l.activity_detail && l.activity_detail !== '-' ? l.activity_detail : '', g = G[l.activity_group + '|' + det];
+      (allLs || []).forEach(l => { if (finOf(l) !== d || l.iso === d) return; const det = l.activity_detail && l.activity_detail !== '-' ? l.activity_detail : '', g = G[l.activity_group + '|' + det + '|' + eqOf(l)];
         if (g && !g.done.includes(l.plot_id)) { g.done.push(l.plot_id); g.doing = g.doing.filter(x => x !== l.plot_id); } });
       return Object.values(G).map(g => { g.doing = g.doing.filter(x => !g.done.includes(x)); const sp = g.grp === 'ฉีดยา';
-        return { ...g, sp, what: g.grp === 'งานนอกไร่' ? g.det + ' (นอกไร่)' : sp ? (g.det || 'ฉีดยา') : g.grp + (g.det ? ` (${g.det})` : ''), tank: sp ? tankOf(g.logs) : 0,
+        return { ...g, sp, what: g.grp === 'งานนอกไร่' ? wsNoteDet(g.det) + ' (นอกไร่)' : sp ? (g.det || 'ฉีดยา') : (g.eq || g.grp) + (g.det ? ` (${g.det})` : ''), tank: sp ? tankOf(g.logs) : 0,
           doneTxt: g.done.length ? djWhere(g.done, pname).replace(/<[^>]+>/g, '') : '', doingTxt: g.doing.length ? djWhere(g.doing, pname).replace(/<[^>]+>/g, '') : '', ogW: sp ? 'กำลังฉีด' : 'กำลังทำ' }; });
     }
-    // เงินเบิกค่าแรงที่ยังไม่หัก (เบิกค่าซ่อม/ต่อรถ ไปหักในบิลร้าน ไม่ขึ้นที่นี่)
-    const wsAdvs = () => advOpenList().filter(a => a.kind === 'ค่าแรง');
+    // เงินเบิกค่าแรงที่ยังไม่หักในช่วงวันที่ที่เลือก (เบิกค่าซ่อม/ต่อรถ ไปหักในบิลร้าน ไม่ขึ้นที่นี่)
+    const wsAdvs = () => advOpenList().filter(a => {
+      if (a.kind !== 'ค่าแรง') return false;
+      const iso = beToISO(a.date);
+      return !!(iso && (!wsFrom || iso >= wsFrom) && (!wsTo || iso <= wsTo));
+    });
     function wsCopy() {
       const { logs, rows } = workSumData();
-      if (!logs.length) return alert('ช่วงนี้ยังไม่มีงานที่บันทึกชื่อคนงาน');
+      if (!logs.length && !rows.length) return alert('ช่วงนี้ยังไม่มีงานที่บันทึกชื่อคนงาน');
       let t = `📌 สรุปงานคนงาน (${thDate(wsFrom)} – ${thDate(wsTo)})\n`;
       [...new Set(logs.map(l => l.iso))].sort().forEach(d => {
         t += `\nวันที่ ${thDate(d)}\n`;
         // E4 (16 พ.ย. 69): ให้ตรงกับจอ — งานหลายแปลงชุดเดียวกันรวมบรรทัดเดียว · ฉีดยาติดถัง + ยา (ผู้ใช้: "เวลาก๊อปไปต้องติดถังไปด้วย")
         const B = {};
         logs.filter(l => l.iso === d && l.people.length).forEach(l => { const k = String(l.log_id || l.plot + l.activity_group).split('_')[0] + '|' + l.people.join('+'); (B[k] = B[k] || []).push(l); });
-        Object.values(B).forEach(ls => {
-          const l = ls[0], tg = wsTags(l.remark), det = l.activity_detail && l.activity_detail !== '-' ? l.activity_detail : '';
+        const items = Object.values(B).map((ls, idx) => {
+          const l = ls[0], det = l.activity_detail && l.activity_detail !== '-' ? l.activity_detail : '';
+          const isAM = noteHalf(det) || wsTags(l.remark).includes('เลิกเที่ยง') || /ช่วงเช้า|แค่เช้า/.test(det + ' ' + (l.remark || ''));
+          return { ls, l, det, who: l.people.join('+'), isAM, idx };
+        });
+        const cnt = {}, hasAM = {}, firstIdx = {};
+        items.forEach(it => { cnt[it.who] = (cnt[it.who] || 0) + 1; if (it.isAM) hasAM[it.who] = true; if (!(it.who in firstIdx)) firstIdx[it.who] = it.idx; });
+        items.sort((a, b) => {
+          const fa = cnt[a.who] > 1 && hasAM[a.who] ? firstIdx[a.who] : a.idx;
+          const fb = cnt[b.who] > 1 && hasAM[b.who] ? firstIdx[b.who] : b.idx;
+          if (fa !== fb) return fa - fb;
+          if (a.who === b.who && cnt[a.who] > 1 && hasAM[a.who] && a.isAM !== b.isAM) return a.isAM ? -1 : 1;
+          return a.idx - b.idx;
+        });
+        items.forEach(it => {
+          const { ls, l, det, who, isAM } = it, tg = wsTags(l.remark);
           const tk = l.activity_group === 'ฉีดยา' ? tankOf(ls) : 0, ch = l.activity_group === 'ฉีดยา' ? logChems(ls) : '';
-          if (l.activity_group === 'งานนอกไร่') { t += `• ${l.people.join(' + ')} : ${det} (นอกไร่)\n`; return; }
-          const g = wsDayGroups(ls, d, logs.filter(x => x.people.join('+') === l.people.join('+')))[0];
+          const split = cnt[who] > 1 && hasAM[who];
+          const preOf = txt => !split ? '' : isAM ? (/ช่วงเช้า/.test(txt) ? '' : 'ช่วงเช้า ') : (/ช่วงบ่าย/.test(txt) ? '' : 'ช่วงบ่าย ');
+          if (l.activity_group === 'งานนอกไร่') { const txt = wsNoteDet(det); t += `• ${l.people.join(' + ')} : ${preOf(txt)}${txt} (นอกไร่)\n`; return; }
+          const g = wsDayGroups(ls, d, logs.filter(x => x.people.join('+') === who))[0];
           const st = [g.doneTxt ? g.doneTxt + ' เสร็จ' : '', g.doingTxt ? g.doingTxt + ' ' + g.ogW : ''].filter(Boolean).join(' / ');
-          t += `• ${l.people.join(' + ')} : ${g.what}${tk ? ` ${r1(tk)} ถัง` : ''}${tg.length ? ' (' + tg.join(' ') + ')' : ''}\n` + (st ? `   ${st}\n` : '') + (ch ? `   ${ch}\n` : '');
+          const tg2 = tg.filter(x => !g.what.includes(x)), head = `• ${l.people.join(' + ')} : ${preOf(g.what)}${g.what}${tk ? ` ${r1(tk)} ถัง` : ''}${tg2.length ? ' (' + tg2.join(' ') + ')' : ''}`;
+          if (!tk && !ch && st && !st.includes(' / ')) t += `${head} ${st}\n`;
+          else t += `${head}\n` + (st ? `   ${st}\n` : '') + (ch ? `   ${ch}\n` : '');
         });
       });
       t += `\nรวม\n` + rows.map(r => {
@@ -7984,7 +8027,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         const parts = [];
         if (r.days.length) parts.push(`${r1(r.days.length - r.half / 2)} วัน${r.half ? ` (ครึ่งวัน ${r.half} วัน)` : ''}${r.night ? ' ค้างคืน ' + r.night : ''}`);
         if (r.tank) parts.push(`ฉีดยา ${r1(r.tank)} ถัง`);
-        if (r.gAt.length) parts.push(`เฝ้าไร่ ${r.gAt.join(', ')} ${r.gNight} คืน (นับถึงคืนนี้)`);
+        if (r.gAt.length) parts.push(`เฝ้าไร่ ${r.gAt.join(', ')} ${r.gNight} คืน ${wsGuardNote(r)}`);
         return `• ${r.w} ${parts.join(' · ') || '0 วัน'}` + (ch ? `\n   ${ch}` : '');
       }).join('\n');
       const adv = wsAdvs(); // 2 ธ.ค. 69 ผู้ใช้: สรุปส่ง LINE ต้องผูกเงินเบิกค่าแรงที่ยังไม่หักไว้ด้วย (ตอนจ่ายจะได้หักไม่ลืม)

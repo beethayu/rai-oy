@@ -51,6 +51,7 @@ async function openApp(opt = {}) {
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify(res) });
     }
     if (u.hostname === 'cdn.jsdelivr.net') return route.continue(); // Bootstrap (หน้าต่าง/Modal ต้องใช้)
+    if (u.hostname === 'cdnjs.cloudflare.com' && u.pathname.includes('/leaflet/')) return route.continue(); // Leaflet (เคสแผนที่ไร่) · ภาพแผนที่ยังตัดทิ้ง
     return route.abort(); // เว็บภายนอกอื่น (ฟอนต์ อากาศ แผนที่ ราคา) ไม่ใช้ในเทสต์ · ตัดทิ้งให้เร็วและไม่พังเพราะเว็บอื่นล่ม
   });
   // opt.storage = {key: value} ใส่ localStorage ก่อนเปิดแอป (จำลองของที่ค้างในเครื่องจากครั้งก่อน)
@@ -710,6 +711,75 @@ test('สีตัวเลขความเร่งด่วน (WCAG กล�
   expect(res[3].cls === 'u-pill-crit' && res[4].cls === 'u-pill-warn' && res[5].cls === 'u-ok', `เกณฑ์วันไม่ตรง: ${JSON.stringify(res.slice(3, 6))}`);
   expect(res[6].color === 'rgb(17, 24, 39)' && res[7].color === 'rgb(75, 85, 99)', `สีตัวเลขหลัก/รองไม่ตรง: ${JSON.stringify(res.slice(6))}`);
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+});
+
+// ===== 2 ธ.ค. 69: หมุดจุดปัญหาบนแผนที่ไร่ (ชีตใหม่ Pins: เขียน/ปิด/ลบ) =====
+// แปลง P01 มีขอบรอบพิกัด 15.300, 100.300 · หมุดในขอบ = เดาแปลงให้เอง
+const PIN_BOX = '15.297,100.297;15.297,100.303;15.303,100.303;15.303,100.297';
+const withPinPlot = (s) => { s.plots[0].boundary = PIN_BOX; s.plots[0].center_lat = '15.3'; s.plots[0].center_lng = '100.3'; };
+async function openFarmMapT(page) {
+  await page.evaluate(() => openFarmMap());
+  await page.locator('#farmMapModal.show').waitFor();
+  await page.waitForFunction(() => window.L && typeof fmMap !== 'undefined' && fmMap, null, { timeout: 15000 });
+  await page.locator('#fmFabs').waitFor();
+  await page.waitForFunction(() => !fmNeedFit, null, { timeout: 5000 }); // รอซูมพอดีแปลงรอบหลัง (600 ms) หมุดไม่ขยับตอนแตะ
+  await page.evaluate(() => { fmMap.invalidateSize(); fmMap.setView([15.3008, 100.3], 17, { animate: false }); }); // ล็อกมุมมองให้หมุดอยู่กลางจอทุกครั้ง (ซูมพอดีแปลงของแอปขึ้นกับจังหวะเปิดหน้าต่าง)
+}
+const pinMk = (page, emoji) => page.locator('#fmMap .fm-pin-mk:not(.is-draft)', { hasText: emoji });
+
+test('หมุดจุดปัญหา: ปักพร้อมรูป เน็ตหลุดแล้วกดซ้ำ → ชีตได้แถวเดียว รูปชุดเดียว · ปิดเลเยอร์หมุดไว้ก็เห็นหมุดที่เพิ่งปัก', async ({ page, be, errors }) => {
+  await openFarmMapT(page);
+  await tap(page.locator('#fmAddPinBtn'));
+  await page.locator('#btnFmPinSave').waitFor();
+  await page.evaluate(() => fmMap.fire('click', { latlng: L.latLng(15.3005, 100.3005) })); // = แตะจุดบนแผนที่ (ในขอบแปลง P01)
+  await page.waitForFunction(() => fmPinForm && fmPinForm.plot_id === 'P01');
+  expect((await page.locator('#fmPinLocTxt').innerText()).includes('ทดสอบ หน้าบ้าน'), 'ไม่เดาแปลงจากจุดที่แตะ');
+  await tap(page.locator('#fmPanel .fm-pin-tag', { hasText: 'ท่อแตก/รั่ว' }));
+  await page.locator('#fmPinNote').fill('ท่อเมนรั่วหัวแปลง');
+  await page.locator('#fmPinFile').setInputFiles({ name: 'p.png', mimeType: 'image/png', buffer: PNG1 });
+  await page.locator('#fmPinPics .fm-pin-th').waitFor();
+  // ครั้งแรก: ลงชีตแล้วแต่คำตอบหาย → แอปเด้งแจ้ง ฟอร์มยังอยู่
+  const [dlg] = await Promise.all([page.waitForEvent('dialog', { timeout: 15000 }), page.locator('#btnFmPinSave').click()]);
+  expect(dlg.message().includes('เชื่อมต่อไม่ได้'), `ข้อความที่แจ้ง: "${dlg.message()}"`);
+  await page.waitForFunction(() => !document.getElementById('btnFmPinSave').disabled, null, { timeout: 15000 });
+  errors.length = 0;
+  await tap(page.locator('#btnFmPinSave')); // กดซ้ำด้วยฟอร์มเดิม
+  await page.waitForFunction(() => !fmPinForm && fmSel && fmSel.kind === 'pin');
+  expect(be.count('savePin') === 2, `ส่ง savePin ${be.count('savePin')} ครั้ง (ต้อง 2)`);
+  expect(be.state.pins.length === 1, `ชีต Pins มี ${be.state.pins.length} แถว (ต้อง 1 = ไม่ลงซ้ำ)`);
+  const p = be.state.pins[0];
+  expect(p.plot_id === 'P01' && p.tag === 'ท่อแตก/รั่ว' && p.note === 'ท่อเมนรั่วหัวแปลง' && p.status === 'open', `ข้อมูลหมุดผิด: ${JSON.stringify(p)}`);
+  expect(String(p.photo_ids).split(',').filter(Boolean).length === 1, `รูปต้องมี 1 รูป (ได้ "${p.photo_ids}")`);
+  await pinMk(page, '🔧').waitFor().catch(() => { throw new Error('ปิดเลเยอร์หมุดไว้ ปักแล้วไม่เห็นหมุดบนแผนที่'); });
+  expect(await page.evaluate(() => localStorage.getItem('raioy_fmpins')) === '1', 'ไม่ได้จำว่าเปิดเลเยอร์หมุดกลับแล้ว');
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, { setup: withPinPlot, dropFirst: 'savePin', storage: { raioy_fmpins: '0' } });
+
+test('หมุดจุดปัญหา: "แก้ไขแล้ว" → ถามก่อน ชีตเป็น done หมุดหาย · "ลบ" → ถามก่อน แถวหาย หมุดอื่นไม่โดน', async ({ page, be, confirms, errors }) => {
+  await openFarmMapT(page);
+  await pinMk(page, '💧').waitFor();
+  expect(await page.locator('#fmMap .fm-pin-mk').count() === 2, 'หมุดเปิดอยู่ต้องขึ้น 2 จุด');
+  await tap(pinMk(page, '💧'));
+  await tap(page.locator('#fmPanel button', { hasText: '✓ แก้ไขแล้ว' }));
+  await page.waitForFunction(() => gData.pins.find((x) => x.pin_id === 'PN1').status === 'done');
+  const a = be.state.pins.find((x) => x.pin_id === 'PN1');
+  expect(a.status === 'done' && a.done_at === beDate(), `หลังบ้านไม่ปิดหมุด: ${JSON.stringify(a)}`);
+  await pinMk(page, '💧').waitFor({ state: 'detached' });
+  await tap(pinMk(page, '🌿'));
+  await page.locator('#fmPinPhotos img').first().waitFor().catch(() => { throw new Error('แตะหมุดแล้วรูปไม่ขึ้น'); });
+  await tap(page.locator('#fmPanel button', { hasText: /^ลบ$/ }));
+  await pinMk(page, '🌿').waitFor({ state: 'detached' });
+  expect(be.state.pins.length === 1 && be.state.pins[0].pin_id === 'PN1', `ลบผิดแถว: ${JSON.stringify(be.state.pins.map((x) => x.pin_id))}`);
+  expect(confirms.length === 2, `ต้องถามยืนยัน 2 ครั้ง (ได้ ${confirms.length})`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, {
+  setup: (s) => {
+    withPinPlot(s);
+    s.pins = [
+      { pin_id: 'PN1', created: s.today, plot_id: 'P01', lat: '15.300500', lng: '100.299000', tag: 'น้ำขัง', note: 'แอ่งหัวแปลง', photo_ids: '', status: 'open', done_at: '' },
+      { pin_id: 'PN2', created: s.today, plot_id: 'P01', lat: '15.301500', lng: '100.300500', tag: 'วัชพืช', note: '', photo_ids: 'PHX1', status: 'open', done_at: '' },
+    ];
+  },
 });
 
 async function expectVisible(page, sel, msg) {

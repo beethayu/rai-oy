@@ -9,6 +9,7 @@ export const beDate = (ms = Date.now()) => {
   return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear() + 543}`;
 };
 const daysAgo = (n) => beDate(Date.now() - n * 86400e3);
+const PNG1_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=='; // รูป 1×1 แทนรูปใน Drive
 
 export function seedData() {
   return {
@@ -35,7 +36,7 @@ export function seedData() {
       { item_id: 'CH_1', category: 'Chemical', name: 'Becano', note: 'บีคาโน', unit: 'ml', pack_size: '100', pack_name: 'ขวด', per_tank: '20', stock: '1000', reorder_point: '0', updated_at: beDate() },
     ],
     stockLogs: [], watches: [], rockPoints: [], rockLogs: [],
-    lands: [], damages: [], guards: [], reminders: [], notes: [], soilChecks: [], waterPlans: [],
+    lands: [], damages: [], pins: [], guards: [], reminders: [], notes: [], soilChecks: [], waterPlans: [],
     flows: [], flowDef: [], plotPhotos: [], yields: [], rainLog: [],
     settings: { hasToken: false },
   };
@@ -232,6 +233,31 @@ export function createBackend(setup) {
       state.inventory.push({ item_id: 'NEW' + seq++, category: it.category, name: it.name, note: it.note || '', unit: it.unit, pack_size: String(it.pack_size), pack_name: it.pack_name, per_tank: '', stock: '0', reorder_point: '0', updated_at: beDate() });
       return state;
     },
+    // ===== หมุดจุดปัญหา (gas/Geo.gs savePin / closePin / deletePin) · รูปเปิดผ่าน chatPhotos =====
+    // savePin: pin_id เดิม = คืนของเดิม ไม่เพิ่มแถว/ไม่อัปรูปซ้ำ (เน็ตหลุดแล้วกดซ้ำ)
+    savePin: ([o = {}]) => {
+      state.pins = state.pins || [];
+      const open = () => state.pins.filter((p) => p.status !== 'deleted');
+      const reqId = String(o.pin_id || '').trim();
+      if (reqId && state.pins.some((p) => p.pin_id === reqId)) return { pins: open(), savedPin: reqId };
+      const lat = Number(o.lat), lng = Number(o.lng);
+      if (!isFinite(lat) || !isFinite(lng) || (!lat && !lng)) throw new Error('พิกัดไม่ถูกต้อง');
+      const id = reqId || 'PIN' + Date.now() + seq++;
+      const TAGS = ['น้ำขัง', 'ท่อแตก/รั่ว', 'แมลง/โรค', 'อ้อยล้ม', 'วัชพืช', 'อื่น ๆ'];
+      const ids = (Array.isArray(o.pics) ? o.pics.filter(Boolean).slice(0, 3) : []).map((_, i) => `PINPH${seq++}_${i}`);
+      state.pins.push({ pin_id: id, created: beDate(), plot_id: String(o.plot_id || '').trim(), lat: lat.toFixed(6), lng: lng.toFixed(6), tag: TAGS.includes(o.tag) ? o.tag : 'อื่น ๆ', note: String(o.note || '').trim().slice(0, 300), photo_ids: ids.join(','), status: 'open', done_at: '' });
+      return { pins: open(), savedPin: id };
+    },
+    closePin: ([id]) => {
+      const p = (state.pins || []).find((x) => x.pin_id === String(id));
+      if (p) Object.assign(p, { status: 'done', done_at: beDate() });
+      return { pins: (state.pins || []).filter((x) => x.status !== 'deleted') };
+    },
+    deletePin: ([id]) => {
+      state.pins = (state.pins || []).filter((x) => x.pin_id !== String(id));
+      return { pins: state.pins };
+    },
+    chatPhotos: ([ids]) => Object.fromEntries((ids || []).map((id) => [id, PNG1_B64])),
   };
   // ลงแถวบิล + รับเข้าสต็อก (ไม่ทำประวัติรถ/อะไหล่/รูป)
   function writeBill(billId, b) {

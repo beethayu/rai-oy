@@ -567,7 +567,7 @@
     .dj-g { font-size: 13px; font-weight: 600; color: #78350F; background: #FEF3C7; border-radius: 999px; padding: 1px 8px; vertical-align: 2px; white-space: nowrap; }
     .dj-w { font-size: 14.5px; color: #4A524D; margin-top: 2px; } .dj-w b { color: #1F5E3B; font-weight: 700; } .dj-x { font-size: 13.5px; color: #6B736E; margin-top: 2px; line-height: 1.45; }
     .dj-ok { color: #1F5E3B; font-size: 13px; background: #E8F2EC; border-radius: 999px; padding: 1px 8px; white-space: nowrap; } .dj-og { color: #78350F; font-size: 13px; font-weight: 700; background: #FEF3C7; border: 1px solid #FDE68A; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
-    .fm-full .modal-footer, .fm-full .fm-top { display: none !important; } .fm-full #fmLyBtn { top: 14px !important; } .fm-full #fmGoMeBtn { top: 124px !important; } .fm-full #fmFullBtn { top: 180px !important; } .fm-full .fm-rbar { bottom: calc(8px + env(safe-area-inset-bottom)); } /* เต็มจอไม่มี footer → คงปุ่มขวาและยกแถบฝน/ดาวเทียมพ้นแถบโฮม */
+    .fm-full .modal-header, .fm-full .modal-footer, .fm-full .fm-top { display: none !important; } .fm-full .fm-rbar { bottom: calc(8px + env(safe-area-inset-bottom)); } .fm-full .fm-fabs { bottom: calc(12px + var(--fmBot, 0px) + env(safe-area-inset-bottom)); } /* เต็มจอไม่มีหัว/footer → ปุ่มขวาล่างและแถบฝน/ดาวเทียมยกพ้นแถบโฮม */
     .burn-min { display: block; width: auto !important; margin: 4px auto 2px; border: 0; background: #E8EFEA; color: #1F5C3A; border-radius: 12px; padding: 3px 12px; min-height: 44px; font-size: 13px; font-weight: 600; }
     .dmg-rec { font-size: 13.5px; margin-top: 6px; padding: 6px 10px; background: #FFF6F2; border-radius: 10px; color: #1F2A23; } .dmg-rec small { color: #6B736E; font-size: 12px; }
     .burn-list { font-size: 14px; color: #1F2A23; max-height: 120px; overflow-y: auto; } .burn-list > div { padding: 3px 0; cursor: pointer; } .burn-list span, .burn-list small { color: #6B736E; }
@@ -906,7 +906,7 @@
     /* ปุ่มกลมขวาบน (เลเยอร์ / เข็มทิศ / ไปที่ฉัน) แบบ Google Maps */
     .mp-btn { position: absolute; right: 10px; z-index: 550; width: 48px; height: 48px; border-radius: 50%; border: 0; background: #fff; color: #1F5E3B; box-shadow: 0 2px 8px rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; padding: 0; }
     .mp-btn.on { background: #D4ECE3; }
-    #fmMap .leaflet-top.leaflet-right { top: calc(112px + var(--fmOff,0px)); }
+    #fmMap .leaflet-top.leaflet-right { top: calc(10px + var(--fmOff,0px)); }
     #wpMap .leaflet-top.leaflet-right { top: 62px; }
     .ly-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1100; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #fff; border-radius: 18px 18px 0 0; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 18px rgba(0,0,0,.2); animation: fmUp .2s ease-out; }
     .ly-hd { display: flex; align-items: center; justify-content: space-between; }
@@ -2823,12 +2823,18 @@
 #soil-body .sw-bar{height:6px;max-width:220px}
 /* แผนที่ไร่ v5 (แบบ Gemini drafts/subpages-map-v1.html · 24 พ.ย. 69) */
 .fm5{--brand:#1F5E3B;--brand-dark:#15452A;--brand-soft:#E8F3EC;--ink:#16241B;--ink-2:#4B5A51;--ink-3:#4B5563;--surface:#FFFFFF;--border:#DCE5DE;--shadow:0 1px 2px rgba(20,46,30,.06);--due:#9A3412;--due-soft:#FFF1E6;--due-border:#FBD3B5;--water:#0369A1;--water-soft:#E0F2FE;--radius:14px}
-.fm5 .fm5-back{display:inline-flex;align-items:center;border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:600;font-size:14px;border-radius:9px;padding:4px 10px 4px 6px;white-space:nowrap;min-width:70px}
-.fm5 .modal-header{justify-content:space-between}.fm5 .modal-header .modal-title{flex:1;text-align:center}
+.fm5 .fm5-back{display:inline-flex;align-items:center;gap:2px;border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:600;font-size:14px;border-radius:10px;padding:0 10px 0 6px;white-space:nowrap;min-height:44px;flex-shrink:0}
+.fm5 .modal-header.fm5-hd{display:flex;align-items:center;gap:8px;padding:6px 10px!important}
 .fm5 .fm-search{background:rgba(255,255,255,.97);border:1px solid rgba(22,36,27,.11);border-radius:12px;padding:3px 4px 3px 12px;box-shadow:0 4px 14px rgba(16,32,22,.16);gap:6px;align-items:center}
-.fm5 .fm-search input{height:44px;box-shadow:none;border-radius:0;padding:0;background:transparent;min-width:0;font-size:16px}
-.fm5 .fm-search button{height:44px;min-width:56px;padding:0 12px;border-radius:9px;font-size:13.5px;font-weight:600;box-shadow:none}
-.fm5 .fm-leg{display:flex;flex-wrap:nowrap;gap:6px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none;background:none;box-shadow:none;padding:2px 0}
+.fm5 .fm-search-hd{flex:1;min-width:0;padding:0 2px 0 10px;border:0;border-radius:10px;box-shadow:none;gap:4px;min-height:44px}
+.fm5 .fm-search input{height:44px;box-shadow:none;border-radius:0;padding:0;background:transparent;min-width:0;font-size:16px;color:var(--ink)}
+.fm5 .fm-search button{height:44px;min-width:44px;padding:0 10px;border-radius:9px;font-size:15px;font-weight:600;box-shadow:none}
+.fm5 .fm-search-hd button{background:transparent;color:var(--brand);min-width:44px;padding:0}
+.fm5 .fm-fabs{position:absolute;right:10px;bottom:calc(12px + var(--fmBot,0px));z-index:620;display:flex;flex-direction:column;gap:8px;transition:bottom .15s ease}
+.fm5 .fm-fabs .mp-btn{position:static;width:46px;height:46px;flex:none}
+.fm5 .fm-fabs .mp-btn.is-pin{background:#B42318;color:#fff}
+.fm5 .fm-fabs .mp-btn.is-pin.on{background:#7F1D1D;outline:3px solid #FEE2E2}
+.fm5 .fm-leg{display:flex;flex-wrap:nowrap;gap:6px;max-width:calc(100vw - 76px);overflow-x:auto;scrollbar-width:none;background:none;box-shadow:none;padding:2px 0}
 .fm5 .fm-leg::-webkit-scrollbar{display:none}
 .fm5 .fm-leg span{height:28px;padding:0 9px;border-radius:999px;border:1px solid rgba(22,36,27,.1);background:rgba(255,255,255,.94);color:#16241B;font-weight:600;flex-shrink:0;box-shadow:0 1px 4px rgba(16,32,22,.12)}
 .fm5 .fm-leg i{width:8px!important;height:8px!important;border-radius:50%!important}
@@ -2923,17 +2929,36 @@
 .fm5 .fm5-note{font-size:13px;color:var(--ink);line-height:1.4;padding:0 2px}
 .fm5 .fm-rbar,.fm5 .fm-hint{background:rgba(255,255,255,.97);border:1px solid var(--border);border-radius:13px;box-shadow:0 4px 12px rgba(20,46,30,.12),0 1px 3px rgba(20,46,30,.06);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #farmMapModal .modal-footer,#wpModal .modal-footer{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
-.fm5 .fm-satbar{position:absolute;left:8px;right:8px;bottom:8px;z-index:1001;max-height:50vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 10px 8px;gap:6px}
-.fm5 .fm-satbar.is-min{padding:4px 8px 6px;gap:4px}
-.fm5 .fm-sat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.fm5 .fm-satbar{position:absolute;left:8px;right:8px;bottom:8px;z-index:1001;max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 8px 8px;gap:6px}
+.fm5 .fm-satbar.is-min{padding:5px 8px 6px;gap:5px}
+.fm5 .fm-sat-top{display:flex;align-items:center;gap:6px;width:100%}
+.fm5 .fm-sat-top .fm-sat-mseg{flex:1;min-width:0}
+.fm5 .fm-sat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
 .fm5 .fm-sat-info{display:flex;align-items:center;gap:6px;min-width:0;flex:1;flex-wrap:wrap}
 .fm5 .fm-sat-mode{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
 .fm5 .fm-sat-date{font-size:13px;color:var(--ink-3);white-space:nowrap}
-.fm5 .fm-sat-tgl{min-height:44px;padding:0 12px;border-radius:9px;border:1px solid var(--border);background:#F4F7F5;color:var(--brand-dark);font-size:13px;font-weight:700;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.fm5 .fm-sat-tgl{min-height:44px;padding:0 10px;border-radius:9px;border:1px solid var(--border);background:#F4F7F5;color:var(--brand-dark);font-size:13px;font-weight:700;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:3px}
 .fm5 .fm-sat-mseg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
 .fm5 .fm-sat-mseg button{padding:0 2px;font-size:13px;white-space:nowrap;min-width:0;min-height:44px}
 .fm5 .fm-sat-strip{height:5px;border-radius:999px;width:100%}
 .fm5 .fm-sat-note{color:#5D6B60;font-size:13px;line-height:1.38}
+/* หมุดจุดปัญหา (Scouting Pin) */
+.fm-pin-mk{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
+.fm-pin-mk span{transform:rotate(45deg);font-size:15px;line-height:1}
+.fm-pin-mk.is-sel{outline:3px solid #FFD23F;transform:rotate(-45deg) scale(1.12)}
+.fm-pin-mk.is-draft{outline:3px dashed #B42318;background:#B42318}
+.fm5 .fm-pin-tags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fm5 .fm-pin-tag{min-height:44px;padding:4px 6px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--ink);font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.fm5 .fm-pin-tag.on{border-color:#B42318;background:#FEF2F2;color:#991B1B;box-shadow:0 0 0 1px #B42318}
+.fm5 .fm-pin-note{width:100%;min-height:66px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:16px;color:var(--ink);background:#fff;font-family:inherit;resize:vertical}
+.fm5 .fm-pin-pics{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fm5 .fm-pin-th{position:relative;width:72px;height:72px;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:#EEF2EE;flex:none}
+.fm5 .fm-pin-th img{width:100%;height:100%;object-fit:cover;display:block}
+.fm5 .fm-pin-rm{position:absolute;top:-6px;right:-6px;width:44px;height:44px;border:0;background:transparent;padding:0;display:flex;align-items:flex-start;justify-content:flex-end}
+.fm5 .fm-pin-rm span{width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin:6px}
+.fm5 .fm-pin-gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fm5 .fm-pin-gal button{border:1px solid var(--border);border-radius:10px;padding:0;overflow:hidden;background:#EEF2EE;aspect-ratio:1/1;min-height:44px}
+.fm5 .fm-pin-gal img{width:100%;height:100%;object-fit:cover;display:block}
 .fm5 .fm-hint{padding:8px 11px;font-size:13.5px;color:var(--ink);line-height:1.38}
 .fm5 .fm-hint b{font-weight:700}
 .fm5 .fm-rbar .fm-rseg{background:#E6ECE7;border-radius:9px;padding:2px;gap:2px}
@@ -4080,28 +4105,31 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
   </div>
 
   <input type="file" id="kmlFile" style="display:none" onchange="onKmlFile(this)">
+  <input type="file" id="fmPinFile" accept="image/*" multiple style="display:none" onchange="fmPinOnFile(this)">
   <div class="modal fade" id="farmMapModal" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-fullscreen">
       <div class="modal-content fm5">
-        <div class="modal-header mhd py-2">
+        <div class="modal-header mhd py-2 fm5-hd">
           <button type="button" id="fmBackBtn" class="pl5-back fm5-back" onclick="fmBack()" aria-label="ย้อนกลับ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span id="fmBackT">แปลง</span></button>
-          <h6 class="modal-title">แผนที่ไร่</h6>
-          <span id="fmXBtn" style="width:70px"></span>
+          <form class="fm-search fm-search-hd" onsubmit="event.preventDefault();fmSearch()">
+            <input id="fmQ" type="search" placeholder="ค้นหาแปลง / สถานที่ / พิกัด" enterkeyhint="search" autocomplete="off">
+            <button type="submit" aria-label="ค้นหา">🔍</button>
+          </form>
         </div>
         <div class="modal-body">
           <div id="fmMap"></div>
           <div class="fm-top">
-            <form class="fm-search" onsubmit="event.preventDefault();fmSearch()">
-              <input id="fmQ" type="search" placeholder="ค้นหาสถานที่ / รหัสแปลง / วางพิกัด" enterkeyhint="search" autocomplete="off">
-              <button type="submit">ค้นหา</button>
-            </form>
             <div class="fm-res" id="fmRes" style="display:none"></div>
             <div class="fm-hint" id="fmHint" style="display:none"></div>
           </div>
           <div style="display:none"><button type="button" id="fmLayerBtn"></button><button type="button" id="fmPoiBtn"></button><button type="button" id="fmLandBtn"></button><button type="button" id="fmRainBtn"></button><button type="button" id="fmSatBtn"></button></div>
-          <button type="button" class="mp-btn" style="top:calc(68px + var(--fmOff,0px))" id="fmLyBtn" onclick="lyToggle('fm')" aria-label="เลเยอร์"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3 2.5 8.2 12 13.4l9.5-5.2z" fill="#1F5E3B"/><path d="M4.6 11.6 2.5 12.8 12 18l9.5-5.2-2.1-1.2L12 15.7z" fill="#1F5E3B" opacity=".55"/></svg></button>
-          <button type="button" class="mp-btn" style="top:calc(182px + var(--fmOff,0px))" id="fmGoMeBtn" onclick="fmGoMe()" aria-label="ไปที่ฉัน"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="#1E6FD9" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="#1E6FD9"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke="#1E6FD9" stroke-width="2" stroke-linecap="round"/></svg></button>
-          <button type="button" class="mp-btn" style="top:calc(240px + var(--fmOff,0px))" id="fmFullBtn" onclick="fmFull()" aria-label="ดูแผนที่เต็มจอ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F5E3B" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          <div class="fm-fabs" id="fmFabs">
+            <button type="button" class="mp-btn is-pin" id="fmAddPinBtn" onclick="fmPinStart()" aria-label="ปักหมุดจุดปัญหา"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></button>
+            <button type="button" class="mp-btn" id="fmLyBtn" onclick="lyToggle('fm')" aria-label="เลเยอร์"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3 2.5 8.2 12 13.4l9.5-5.2z" fill="#1F5E3B"/><path d="M4.6 11.6 2.5 12.8 12 18l9.5-5.2-2.1-1.2L12 15.7z" fill="#1F5E3B" opacity=".55"/></svg></button>
+            <button type="button" class="mp-btn" id="fmFitBtn" onclick="fmFitAll()" aria-label="ซูมเห็นทุกแปลง"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F5E3B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg></button>
+            <button type="button" class="mp-btn" id="fmGoMeBtn" onclick="fmGoMe()" aria-label="ไปที่ฉัน"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="#1E6FD9" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="#1E6FD9"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke="#1E6FD9" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <button type="button" class="mp-btn" id="fmFullBtn" onclick="fmFull()" aria-label="ดูแผนที่เต็มจอ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F5E3B" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          </div>
           <div class="ly-sheet" id="fmLy" style="display:none"></div>
           <div class="fm-rbar fm-satbar is-min" id="fmSatBar" style="display:none"></div>
           <div class="fm-rbar" id="fmRainBar" style="display:none">
@@ -4436,7 +4464,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         dbg('init: หลังบ้านคืนข้อมูลไม่ครบ ไม่ทับของเดิม'); return;
       }
       if (d && d.partial && gData) { d = Object.assign({}, gData, d); delete d.partial; } // หลังบ้านคืนเฉพาะส่วน (readSome_) → รวมกับของเดิม
-      gData = d; if (!gData.lands) gData.lands = []; if (!gData.damages) gData.damages = []; if (!gData.guards) gData.guards = []; if (!gData.rainLog) gData.rainLog = []; if (!gData.watches) gData.watches = []; if (!gData.yields) gData.yields = []; if (!gData.rockPoints) gData.rockPoints = []; if (!gData.rockLogs) gData.rockLogs = [];
+      gData = d; if (!gData.lands) gData.lands = []; if (!gData.damages) gData.damages = []; if (!gData.pins) gData.pins = []; if (!gData.guards) gData.guards = []; if (!gData.rainLog) gData.rainLog = []; if (!gData.watches) gData.watches = []; if (!gData.yields) gData.yields = []; if (!gData.rockPoints) gData.rockPoints = []; if (!gData.rockLogs) gData.rockLogs = [];
       if (!uiRestored) { uiRestored = true; uiRestore(); }
       if (!fromCache) saveCache(d); popOpts(); switchTab(curTab, true); renderFleet(); renderStock(); setDateMax(); uiSave();
       if (!fromCache) setTimeout(() => { try { flSeedLeaf(); } catch (e) {} }, 1500);
@@ -13327,10 +13355,18 @@ Export.table.toDrive({
     let fmSatOn = false, fmSatMode = 'n', fmSatWant = false, fmSatExp = false, fmSatLayer = null, fmSatDate = {}, fmSatOv = {};
     function fmSyncBars() {
       const m = $('farmMapModal'), full = !!(m && m.classList.contains('fm-full'));
-      const hide = !full && !!(fmSel || fmSpot || fmEdit || kmItems || fmTools) && !fmSheetMin;
+      const hide = !full && !!(fmSel || fmSpot || fmEdit || kmItems || fmTools || fmPinForm) && !fmSheetMin;
       const sb = $('fmSatBar'), rb = $('fmRainBar');
       if (sb) sb.style.display = fmSatOn && !hide ? '' : 'none';
       if (rb) rb.style.display = fmRain && !hide ? '' : 'none';
+      const mb = m && m.querySelector('.modal-body');
+      const setBot = () => {
+        if (!mb) return;
+        const h = (sb && sb.style.display !== 'none' ? sb.offsetHeight + 8 : 0) || (rb && rb.style.display !== 'none' ? rb.offsetHeight + 8 : 0);
+        mb.style.setProperty('--fmBot', h + 'px');
+      };
+      setBot();
+      requestAnimationFrame(setBot);
     }
     // ภาพ "ก่อน" ที่ใช้เทียบในแผงล่าง = ภาพใสก่อนหน้า (แห้งลง = คู่ภาพเดียวกับที่คำนวณ) · เทียบละเอียดอยู่ในโหมดเต็มจอ cmpOpen
     let fmSatBef = {};
@@ -13341,6 +13377,7 @@ Export.table.toDrive({
       fmSatOn = on === undefined ? !fmSatOn : !!on;
       $('fmSatBtn').classList.toggle('on', fmSatOn); $('farmMapModal').classList.toggle('fm-sat-ui', fmSatOn); $('fmMap').classList.toggle('fm-saton', fmSatOn);
       if (fmSatOn && fmRain) fmRainToggle();
+      if (fmSatOn && !fmSheetMin) fmSheetSet(true);
       if (!fmSatOn) { fmSatExp = false; fmSatDate = {}; if (fmSatLayer) fmSatLayer.clearLayers(); fmSatOv = {}; fmSyncBars(); fmRender(); return; }
       fmSyncBars();
       satEnsure(() => { fmSatBarHtml(); fmSyncBars(); fmRender(); fmSatDraw(); });
@@ -13353,16 +13390,18 @@ Export.table.toDrive({
       const dTxt = F ? (spotBusy ? 'กำลังสร้างภาพ…' : '2 ปีย้อนหลัง') : 'ภาพ ' + (latest ? satDs(latest) : '-');
       const strip = B ? 'linear-gradient(90deg,#9E100A,#F05A14,#E5E7EB)' : F ? 'linear-gradient(90deg,#9ECCFF,#5A9EF2,#1F6BD9,#0D3A9E)' : W ? 'linear-gradient(90deg,#CC261F,#F58C33,#EDE6B8,#2E8C38)' : 'linear-gradient(90deg,#A0703A,#D9A23A,#F2D94D,#B9C64A,#62A045,#2E7D32)';
       sb.classList.toggle('is-min', !fmSatExp);
-      const head = `<div class="fm-sat-head"><div class="fm-sat-info"><span class="fm-sat-mode">🛰️ ${mLbl}</span><span class="fm-sat-date">${dTxt}</span></div><button type="button" class="fm-sat-tgl" aria-expanded="${fmSatExp ? 'true' : 'false'}" onclick="fmSatExp=!fmSatExp;fmSatBarHtml()">${fmSatExp ? '▾ ย่อ' : '▴ ตัวเลือก'}</button></div>`;
+      const modes = `<div class="fm-sat-top"><div class="fm-rseg fm-sat-mseg"><button type="button" class="${fmSatMode === 'n' ? 'on' : ''}" onclick="fmSatSetMode('n')">สีปกติ</button><button type="button" class="${W ? 'on' : ''}" onclick="fmSatSetMode('w')">จุดอ่อน</button><button type="button" class="${F ? 'on' : ''}" onclick="fmSatSetMode('f')">น้ำขัง</button><button type="button" class="${B ? 'on' : ''}" onclick="fmSatSetMode('b')">แห้งลง</button></div><button type="button" class="fm-sat-tgl" aria-expanded="${fmSatExp ? 'true' : 'false'}" onclick="fmSatExp=!fmSatExp;fmSatBarHtml()">${fmSatExp ? '▾ ย่อ' : '▴ ข้อมูล'}</button></div>`;
       if (!fmSatExp) {
-        sb.innerHTML = `${head}<div class="fm-sat-strip" style="background:${strip}"></div>`;
+        sb.innerHTML = `${modes}<div class="fm-sat-strip" style="background:${strip}"></div>`;
+        fmSyncBars();
         return;
       }
-      sb.innerHTML = `${head}<div class="fm-rseg fm-sat-mseg"><button type="button" class="${fmSatMode === 'n' ? 'on' : ''}" onclick="fmSatSetMode('n')">สีปกติ</button><button type="button" class="${W ? 'on' : ''}" onclick="fmSatSetMode('w')">จุดอ่อน</button><button type="button" class="${F ? 'on' : ''}" onclick="fmSatSetMode('f')">น้ำขัง 2 ปี</button><button type="button" class="${B ? 'on' : ''}" onclick="fmSatSetMode('b')">แห้งลง</button></div>
+      sb.innerHTML = `${modes}<div class="fm-sat-head"><div class="fm-sat-info"><span class="fm-sat-mode">🛰️ ${mLbl}</span><span class="fm-sat-date">${dTxt}</span></div></div>
         ${(gData.damages || []).some(x => pPath(x.boundary).length >= 3) ? `<button type="button" class="fm-dmgtg" onclick="fmDmgShow=!fmDmgShow;try{localStorage.setItem('raioy_dmgshow',fmDmgShow?'1':'0')}catch(e){};fmRender();fmSatBarHtml()"><span>🔥 แสดงรอยเสียหายที่วาดไว้</span><span class="fm-sw ${fmDmgShow ? 'on' : ''}"></span></button>` : ''}
         ${B ? burnBarHtml() : F ? `<div class="fm-sat-strip" style="background:${strip}"></div><div class="sat-key1"><span><i style="background:#9ECCFF"></i>1 ครั้ง</span><span><i style="background:#5A9EF2"></i>2</span><span><i style="background:#1F6BD9"></i>3–4</span><span><i style="background:#0D3A9E"></i>5+</span><span><i style="background:#8C8C8C"></i>ข้อมูลน้อย</span></div><div class="fm-sat-note">นับเฉพาะตอนอ้อยเล็ก/หลังตัด · สีเข้ม = แอ่งน้ำขังบ่อย</div>`
         : W ? `<div class="fm-sat-strip" style="background:${strip}"></div><div class="sat-key1"><span><i style="background:#CC261F"></i>อ่อนมาก</span><span><i style="background:#F58C33"></i>อ่อนกว่า</span><span><i style="background:#EDE6B8"></i>ปกติ</span><span><i style="background:#2E8C38"></i>ดีกว่า</span></div>`
           : `<div><div class="sat-legend"></div><div class="fm-rrow"><small>ดินโล่ง</small><small>กำลังโต</small><small>เขียวเต็ม</small></div><div class="fm-sat-note">เลือกดัชนีตามอายุอ้อยให้เอง: อ้อยเล็ก &lt; 3 เดือน MSAVI · โตกว่านั้น NDVI${satNextTxt()}</div></div>`}<div class="fm-attr">ภาพพื้นหลัง © Esri · Leaflet</div>`;
+      fmSyncBars();
     }
     function fmSatDraw() {
       if (!fmMap || !fmSatOn || !satInfo) return;
@@ -13651,12 +13690,14 @@ Export.table.toDrive({
     }
 
     function openFarmMap(pid, edit) {
-      fmSel = null; fmEdit = null; fmTools = false; $('fmRes').style.display = 'none'; $('fmQ').value = ''; if (lyOpen) lyToggle(lyOpen);
+      fmSel = null; fmEdit = null; fmTools = false; fmPinForm = null; if (fmPinFormMk) { fmPinFormMk.remove(); fmPinFormMk = null; } $('fmRes').style.display = 'none'; $('fmQ').value = ''; if (lyOpen) lyToggle(lyOpen);
       showM('farmMapModal');
-      if (!window.fmTopRO && window.ResizeObserver) { // แผ่นลอยใต้ช่องค้นหาสูงขึ้น (ดาวเทียม/คำบอกโหมดวาด) → ปุ่มกลมขวาเลื่อนลงตาม ไม่ถูกบัง
+      if (!window.fmTopRO && window.ResizeObserver) { // แผ่นลอยด้านบน/ล่างเปลี่ยนความสูง → ปุ่มเข็มทิศและปุ่มขวาล่างขยับหลบอัตโนมัติ
         const top = document.querySelector('#farmMapModal .fm-top'), mb = $('farmMapModal').querySelector('.modal-body');
-        window.fmTopRO = new ResizeObserver(() => mb.style.setProperty('--fmOff', Math.max(0, top.offsetHeight - 52) + 'px'));
+        window.fmTopRO = new ResizeObserver(() => { mb.style.setProperty('--fmOff', Math.max(0, top.offsetHeight) + 'px'); fmSyncBars(); });
         window.fmTopRO.observe(top);
+        if ($('fmSatBar')) window.fmTopRO.observe($('fmSatBar'));
+        if ($('fmRainBar')) window.fmTopRO.observe($('fmRainBar'));
       }
       loadLeaflet().then(() => {
         if (!fmMap) {
@@ -13672,6 +13713,7 @@ Export.table.toDrive({
             $('fmRes').style.display = 'none';
             if (kmItems) return;
             if (lyOpen === 'fm') return lyToggle('fm');
+            if (fmPinForm) { fmPinSetLoc(e.latlng.lat, e.latlng.lng, 'จุดที่แตะบนแผนที่'); return; }
             if (fmEdit && fmEdit.step === 'info') return; // กำลังกรอกรายละเอียด แตะแผนที่ไม่เพิ่มหมุด/ไม่วาดทับฟอร์ม
             if (fmEdit) { fmEdit.pts.push(fmSnap(e.latlng)); fmDrawEdit(); }
             else if (fmSpot) spotClose();
@@ -13695,7 +13737,8 @@ Export.table.toDrive({
     }
     function fmClose() {
       if (fmEdit && fmEdit.pts.length && !confirm('ยังไม่ได้บันทึกขอบที่วาด ปิดเลยไหม?')) return;
-      fmEdit = null; if (kmItems) kmCancel(); fmFull(false); hideModal('farmMapModal');
+      if (fmPinForm && (fmPinForm.note || fmPinForm.pics.length) && !confirm('ยังไม่ได้บันทึกหมุดจุดปัญหา ปิดเลยไหม?')) return;
+      fmEdit = null; fmPinForm = null; if (fmPinFormMk) { fmPinFormMk.remove(); fmPinFormMk = null; } if (kmItems) kmCancel(); fmFull(false); hideModal('farmMapModal');
     }
     function fmFit(pts) { if (pts.length) fmMap.fitBounds(L.latLngBounds(pts), { padding: [50, 50], maxZoom: 18 }); }
     function fmFitAll() {
@@ -13766,8 +13809,12 @@ Export.table.toDrive({
 
     // วาดแปลง/ที่ดินทั้งหมด (ยกเว้นอันที่กำลังแก้)
     // G (16 พ.ย. 69): ตอนวาด หัวเป็น "← ย้อน" (กลับแผงแปลงในแผนที่ ไม่ปิดแผนที่) · ไม่ได้วาด = ✕ ปิดแผนที่เหมือนเดิม
-    function fmHdr() { const t = $('fmBackT'); if (t) t.textContent = fmEdit ? 'ย้อน' : 'แปลง'; } // v5: ‹ แปลง ปุ่มเดียว (แก้ขอบอยู่ = ‹ ย้อน)
+    function fmHdr() {
+      const t = $('fmBackT'); if (t) t.textContent = fmEdit || fmPinForm ? 'ย้อน' : 'แปลง';
+      const pb = $('fmAddPinBtn'); if (pb) pb.classList.toggle('on', !!fmPinForm);
+    } // v5: ‹ แปลง ปุ่มเดียว (แก้ขอบ/ปักหมุดอยู่ = ‹ ย้อน)
     function fmBack() {
+      if (fmPinForm) return fmPinCancel();
       const e = fmEdit; if (!e) return fmClose();
       if (e.kind === 'dmg' && e.step === 'info') { e.step = 'draw'; return fmEditPanel(); }
       if (e.pts.length && !e.ask) { e.ask = 1; return fmEditPanel(); }
@@ -13795,21 +13842,28 @@ Export.table.toDrive({
         const pts = pPath(p.boundary); if (pts.length < 3 || (fmEdit && fmEdit.kind === 'plot' && fmEdit.id === p.plot_id)) return;
         const col = FM_ST[fmStOf(p, ripe)][0], on = sel('plot', p.plot_id);
         L.polygon(pts, fmSatOn ? { color: '#FFFFFF', weight: on ? 4 : 1.5, fillOpacity: 0 } : { color: on ? '#FFFFFF' : col, weight: on ? 4 : 2.5, fillColor: col, fillOpacity: on ? .45 : .25 })
-                    .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit) return fmMap.fire('click', e); fmTap = e.latlng; fmSpot = null; spotMk(); fmSel = { kind: 'plot', id: p.plot_id }; fmSheetMin = false; fmRender(); })
+                    .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit || fmPinForm) return fmMap.fire('click', e); fmTap = e.latlng; fmSpot = null; spotMk(); fmSel = { kind: 'plot', id: p.plot_id }; fmSheetMin = false; fmRender(); })
           .addTo(fmLayer);
       });
       if (!fmDmgHidden()) (gData.damages || []).forEach(x => {
         const pts = pPath(x.boundary); if (pts.length < 3 || (fmEdit && fmEdit.kind === 'dmg' && fmEdit.id === x.dmg_id)) return;
         const c = dmgT(x.type)[2], on = sel('dmg', x.dmg_id);
         L.polygon(pts, { color: c, weight: on ? 4 : 2.5, dashArray: '6 4', fillColor: c, fillOpacity: on ? .45 : .3 })
-          .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit) return fmMap.fire('click', e); fmSel = { kind: 'dmg', id: x.dmg_id }; fmRender(); })
+          .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit || fmPinForm) return fmMap.fire('click', e); fmSel = { kind: 'dmg', id: x.dmg_id }; fmRender(); })
           .addTo(fmLayer);
       });
       (gData.lands || []).forEach(l => {
         const pts = pPath(l.boundary); if (pts.length < 3 || (fmEdit && fmEdit.kind === 'land' && fmEdit.id === l.land_id) || !fmLandVisible(l)) return;
         const on = sel('land', l.land_id);
         L.polygon(pts, { color: on ? '#FFFFFF' : '#B48CE8', weight: on ? 4 : 2.5, dashArray: '6 6', fillColor: '#B48CE8', fillOpacity: fmSatOn ? 0 : on ? .4 : .2 })
-                    .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit) return fmMap.fire('click', e); fmTap = e.latlng; fmSpot = null; spotMk(); fmSel = { kind: 'land', id: l.land_id }; fmSheetMin = false; fmRender(); })
+                    .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit || fmPinForm) return fmMap.fire('click', e); fmTap = e.latlng; fmSpot = null; spotMk(); fmSel = { kind: 'land', id: l.land_id }; fmSheetMin = false; fmRender(); })
+          .addTo(fmLayer);
+      });
+      if (fmShowPins) (gData.pins || []).filter(x => x.status === 'open').forEach(x => {
+        const la = num(x.lat), ln = num(x.lng); if (!la && !ln) return;
+        const t = fmPinTagInfo(x.tag), on = sel('pin', x.pin_id);
+        L.marker([la, ln], { zIndexOffset: on ? 700 : 600, icon: L.divIcon({ className: 'pin44', iconSize: [44, 44], iconAnchor: [22, 38], html: `<div class="fm-pin-mk${on ? ' is-sel' : ''}" style="background:${t[2]}"><span>${t[1]}</span></div>` }) })
+          .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit || fmPinForm) return fmMap.fire('click', e); fmSpot = null; spotMk(); fmSel = { kind: 'pin', id: x.pin_id }; fmSheetMin = false; fmRender(); })
           .addTo(fmLayer);
       });
       fmLabels(); fmLandBtn(); fmLegend();
@@ -13825,7 +13879,9 @@ Export.table.toDrive({
       const d = $('fmLeg'); if (!d) return;
       d.style.display = fmSatOn || fmRain || fmEdit ? 'none' : '';
       d.innerHTML = Object.values(FM_ST).map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')
-        + ((gData.damages || []).some(x => pPath(x.boundary).length >= 3) ? '<span>🔥 เสียหาย</span>' : '') + (guardOpen().length ? '<span>🛡️ เฝ้า</span>' : '');
+        + ((gData.damages || []).some(x => pPath(x.boundary).length >= 3) ? '<span>🔥 เสียหาย</span>' : '')
+        + (fmShowPins && (gData.pins || []).some(x => x.status === 'open') ? '<span>📍 หมุดปัญหา</span>' : '')
+        + (guardOpen().length ? '<span>🛡️ เฝ้า</span>' : '');
     }
 
     // ป้ายชื่อ: ซูมใกล้ (≥ 15) = ชื่อแปลงทีละแปลง · ซูมออก = ป้ายเดียวต่อพื้นที่ "หนองบวบหอม · 4 แปลง" แตะแล้วซูมเข้า
@@ -13927,7 +13983,9 @@ Export.table.toDrive({
     }
     function fmRainToggle() {
       if (!fmRain && fmSatOn) fmSatToggle(false);
-      fmRain = !fmRain; $('fmRainBtn').classList.toggle('on', fmRain); $('fmMap').classList.toggle('fm-raining', fmRain); fmSyncBars();
+      fmRain = !fmRain; $('fmRainBtn').classList.toggle('on', fmRain); $('fmMap').classList.toggle('fm-raining', fmRain);
+      if (fmRain && !fmSheetMin) fmSheetSet(true);
+      fmSyncBars();
       if (fmRain) { fmRainT = 0; fmRainMode(fmRainM); wxLoad();
         const all = gData.plots.flatMap(p => pPath(p.boundary)).concat(num(S('HOME_LAT')) ? [[num(S('HOME_LAT')), num(S('HOME_LNG'))]] : []);
         if (all.length) fmMap.fitBounds(L.latLngBounds(all), { paddingTopLeft: [30, 130], paddingBottomRight: [30, 200], maxZoom: 14 }); } else { if (fmRainOv) { fmMap.removeLayer(fmRainOv); fmRainOv = null; } fmLabels(); }
@@ -14005,7 +14063,8 @@ Export.table.toDrive({
       pl: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
       pn: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="4 6 14 4 20 10 16 20 5 17"/></svg>',
       cl: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg>',
-      fl: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>' };
+      fl: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+      pin: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' };
     const fm5Row = (ic, cls, t, sub, act) => `<button type="button" class="status-row is-clickable" onclick="${act}"><div class="status-row-left"><span class="status-icon-box ${cls}" aria-hidden="true">${ic}</span><div class="status-info"><div class="status-title">${t}</div>${sub ? `<div class="status-sub">${sub}</div>` : ''}</div></div>${FM5I.chev}</button>`;
     function fm5ToolsRow() { const left = gData.plots.filter(p => !p.boundary).length; return fm5Row(FM5I.to, 'is-muted', 'เครื่องมือ', 'วาดขอบแปลง · วัดที่ดิน · นำเข้า' + (left ? ` · ยังไม่วาด ${left}` : ''), 'fmTools=true;fmPanel()'); }
     function fm5Sheet(title, sub, sel, body, extra) {
@@ -14025,6 +14084,7 @@ Export.table.toDrive({
       fmSyncBars();
       if (fmEdit) { fmEditPanel(); return; }
       if (kmItems) { kmPanel(); return; }
+      if (fmPinForm) { fmPinFormPanel(); return; }
       H.style.display = 'none';
       if (fmSpot) { P.innerHTML = spotPanel(); return; }
       const nav = (la, ln) => hasXY(la, ln) ? `<a class="task-inline-btn" href="${gmNav(la, ln)}" target="_blank" rel="noopener">นำทาง</a>` : '';
@@ -14055,6 +14115,7 @@ Export.table.toDrive({
               ${x.note ? `<div class="an-l4">${esc(x.note)}</div>` : ''}</button>`; }).join('')}
           <div class="plot-action-row" role="group" aria-label="คำสั่งแปลงนี้">
             <button type="button" class="task-inline-btn" onclick="fmStartEdit('plot','${p.plot_id}')">แก้ขอบ</button>
+            <button type="button" class="task-inline-btn is-danger" onclick="fmPinStart(fmTap?fmTap.lat:${num(p.center_lat) || 'null'},fmTap?fmTap.lng:${num(p.center_lng) || 'null'},'${esc(qa(p.plot_id))}')">📍 ปักหมุด</button>
             <button type="button" class="task-inline-btn is-due" onclick="fmStartDmg('${p.plot_id}')">+ จุดเสียหาย</button>
             ${navA}
             <button type="button" class="task-inline-btn is-doing" onclick="fmEdit=null;hideModal('farmMapModal');setTimeout(()=>openDossier('${p.plot_id}'),300)">ดูแปลง</button>
@@ -14102,9 +14163,170 @@ Export.table.toDrive({
           ${fm5WpSpot('land', l.land_id, l.center_lat, l.center_lng)}`);
         return;
       }
+      if (fmSel && fmSel.kind === 'pin') {
+        const x = (gData.pins || []).find(o => o.pin_id === fmSel.id);
+        if (!x) { fmSel = null; return fmPanel(still); }
+        const t = fmPinTagInfo(x.tag), p = x.plot_id ? gData.plots.find(o => o.plot_id === x.plot_id) : null;
+        const d0 = beToISO(String(x.created || '').split(' ')[0]);
+        const phTitle = `${x.tag}${p ? ' · ' + p.plot_name : ''}`;
+        const ids = String(x.photo_ids || '').split(',').map(s => s.trim()).filter(Boolean);
+        P.innerHTML = fm5Sheet(`<span>${t[1]} ${esc(x.tag)}</span>${p ? `<span class="st-pill muted">${esc(p.plot_name)}</span>` : ''}`,
+          `${esc(thDate(d0) || x.created || '')}${hasXY(x.lat, x.lng) ? ` · ${num(x.lat).toFixed(5)}, ${num(x.lng).toFixed(5)}` : ''}`, true,
+          `<div class="grouped-card is-danger-accent">
+            <div class="setting-row"><span class="setting-label">วันที่ปักหมุด</span><span class="setting-val tabular">${esc(thDate(d0) || x.created || '—')}</span></div>
+            <div class="setting-row"><span class="setting-label">แปลง</span><span class="setting-val">${p ? esc(p.plot_name) : '<span class="is-muted">นอกขอบแปลง</span>'}</span></div>
+            ${x.note ? `<div class="setting-row"><span class="setting-label">หมายเหตุ</span><span class="setting-val">${esc(x.note)}</span></div>` : ''}
+          </div>
+          ${ids.length ? `<div id="fmPinPhotos" class="fm-pin-gal"><div class="an-l4">⏳ กำลังโหลดรูป (${ids.length})…</div></div>` : ''}
+          <div class="plot-action-row">
+            ${nav(x.lat, x.lng)}
+            <button type="button" class="task-inline-btn is-doing" onclick="fmClosePin('${esc(qa(x.pin_id))}',this)">✓ แก้ไขแล้ว</button>
+            <button type="button" class="task-inline-btn is-danger" onclick="fmDelPin('${esc(qa(x.pin_id))}',this)">ลบ</button>
+          </div>`);
+        if (ids.length) fmPinLoadPhotos(x.photo_ids, phTitle, x.pin_id);
+        return;
+      }
       P.innerHTML = fmTools ? fm5Sheet('เครื่องมือ', 'วาดขอบแปลง · วัดที่ดิน · นำเข้า', false, fmPickHtml(), `<button type="button" class="sec-toggle-btn" onclick="fmTools=false;fmPanel()">‹ กลับ</button>`)
         : fm5Sheet('แตะแปลงบนแผนที่เพื่อดู/แก้', 'กดค้างตรงไหนก็ได้ = ตรวจว่ารถเข้าตรงนั้นได้ไหม', false,
-          `<div class="grouped-card">${fm5Row(FM5I.tr, 'is-ok', 'ตรงที่ยืนอยู่ รถเข้าได้ไหม', 'ดูว่าดินแฉะ/น้ำขังไหม ตรงตำแหน่งฉัน', 'spotHere()')}${fm5ToolsRow()}</div>`);
+          `<div class="grouped-card">${fm5Row(FM5I.pin, 'is-danger', 'ปักหมุดจุดปัญหาพร้อมรูป', 'ดึง GPS หรือแตะบนแผนที่ · แนบได้สูงสุด 3 รูป', 'fmPinStart()')}${fm5Row(FM5I.tr, 'is-ok', 'ตรงที่ยืนอยู่ รถเข้าได้ไหม', 'ดูว่าดินแฉะ/น้ำขังไหม ตรงตำแหน่งฉัน', 'spotHere()')}${fm5ToolsRow()}</div>`);
+    }
+
+    // ===== 📍 ปักหมุดจุดปัญหาพร้อมแนบรูป (Scouting Pin) =====
+    const FM_PIN_TAGS = [['น้ำขัง', '💧', '#0369A1'], ['ท่อแตก/รั่ว', '🔧', '#B42318'], ['แมลง/โรค', '🐛', '#B45309'], ['อ้อยล้ม', '🌾', '#7C3AED'], ['วัชพืช', '🌿', '#15803D'], ['อื่น ๆ', '📌', '#4B5563']];
+    const fmPinTagInfo = t => FM_PIN_TAGS.find(x => x[0] === t) || FM_PIN_TAGS[FM_PIN_TAGS.length - 1];
+    let fmShowPins = lsGet('raioy_fmpins') !== '0';
+    let fmPinForm = null, fmPinFormMk = null;
+    function fmTogglePins() { fmShowPins = !fmShowPins; lsSet('raioy_fmpins', fmShowPins ? '1' : '0'); fmRender(); }
+    function fmPinStart(lat, lng, pid) {
+      if (fmEdit) return alert('กำลังวาดขอบอยู่ กดบันทึกหรือย้อนก่อน');
+      fmSel = null; fmSpot = null; spotMk(); fmTools = false; fmSheetMin = false;
+      if (lyOpen === 'fm') lyToggle('fm');
+      const f = fmPinForm = { id: 'PIN' + Date.now(), lat: null, lng: null, plot_id: pid || '', plot_name: '', tag: 'น้ำขัง', note: '', pics: [], src: 'กำลังหาตำแหน่ง GPS…', manual: false };
+      if (lat != null && lng != null && isFinite(+lat) && isFinite(+lng) && (+lat || +lng)) {
+        fmPinSetLoc(+lat, +lng, 'ตำแหน่งที่เลือก', pid);
+      } else if (rkLastPos && Date.now() - rkLastPos.t < 120000) {
+        fmPinSetLoc(rkLastPos.lat, rkLastPos.lng, 'ตำแหน่ง GPS ปัจจุบัน', pid);
+      } else {
+        if (fmMap) { const c = fmMap.getCenter(); fmPinSetLoc(c.lat, c.lng, 'กำลังหา GPS (แตะแผนที่เพื่อย้ายได้)', pid); }
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(q => {
+            if (fmPinForm !== f || f.manual) return;
+            fmPinSetLoc(q.coords.latitude, q.coords.longitude, 'ตำแหน่ง GPS ปัจจุบัน');
+            if (fmMap) fmMap.setView([q.coords.latitude, q.coords.longitude], Math.max(fmMap.getZoom(), 16));
+          }, () => {
+            if (fmPinForm !== f || f.manual) return;
+            f.src = 'หา GPS ไม่ได้ · แตะจุดบนแผนที่เพื่อปักหมุด';
+            const el = $('fmPinLocTxt'); if (el) el.textContent = fmPinLocLabel();
+          }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+        }
+      }
+      fmHdr(); fmPanel();
+    }
+    function fmPinLocLabel() {
+      const f = fmPinForm; if (!f) return '';
+      const pl = f.plot_name || 'นอกขอบแปลง';
+      const xy = f.lat != null && f.lng != null ? `${f.lat.toFixed(5)}, ${f.lng.toFixed(5)}` : 'รอพิกัด…';
+      return `${pl} · ${xy} (${f.src})`;
+    }
+    function fmPinSetLoc(lat, lng, src, forcePid) {
+      const f = fmPinForm; if (!f) return;
+      f.lat = +lat; f.lng = +lng; f.src = src || '';
+      if (src === 'จุดที่แตะบนแผนที่') f.manual = true;
+      const w = spotWhere({ lat: f.lat, lng: f.lng });
+      if (w.kind === 'plot') { f.plot_id = w.p.plot_id; f.plot_name = w.p.plot_name; }
+      else if (forcePid) { const p = gData.plots.find(x => x.plot_id === forcePid); f.plot_id = p ? p.plot_id : ''; f.plot_name = p ? p.plot_name : 'นอกขอบแปลง'; }
+      else { f.plot_id = ''; f.plot_name = 'นอกขอบแปลง'; }
+      if (fmMap) {
+        if (fmPinFormMk) fmPinFormMk.setLatLng([f.lat, f.lng]);
+        else fmPinFormMk = L.marker([f.lat, f.lng], { zIndexOffset: 800, icon: L.divIcon({ className: 'pin44', iconSize: [44, 44], iconAnchor: [22, 38], html: '<div class="fm-pin-mk is-draft"><span>📍</span></div>' }) }).addTo(fmMap);
+      }
+      const el = $('fmPinLocTxt'); if (el) el.textContent = fmPinLocLabel();
+    }
+    function fmPinCancel() {
+      const f = fmPinForm;
+      if (f) {
+        const note = ($('fmPinNote') || {}).value || f.note;
+        if ((note || f.pics.length) && !confirm('ยกเลิกการปักหมุดนี้?')) return;
+      }
+      fmPinForm = null;
+      if (fmPinFormMk) { fmPinFormMk.remove(); fmPinFormMk = null; }
+      $('fmHint').style.display = 'none';
+      fmHdr(); fmPanel();
+    }
+    function fmPinPickTag(t) {
+      if (!fmPinForm) return;
+      fmPinForm.tag = t;
+      document.querySelectorAll('#fmPanel .fm-pin-tag').forEach(b => b.classList.toggle('on', b.dataset.tag === t));
+    }
+    function fmPinPicsHtml() {
+      const f = fmPinForm; if (!f) return '';
+      return f.pics.map((b64, i) => `<div class="fm-pin-th"><img src="data:image/jpeg;base64,${b64}" alt="รูปที่ ${i + 1}"><button type="button" class="fm-pin-rm" aria-label="ลบรูป" onclick="fmPinRmPic(${i})"><span>×</span></button></div>`).join('')
+        + (f.pics.length < 3 ? `<button type="button" class="task-inline-btn" onclick="$('fmPinFile').value='';$('fmPinFile').click()">📷 ถ่าย/แนบรูป (${f.pics.length}/3)</button>` : '');
+    }
+    function fmPinOnFile(inp) {
+      const f = fmPinForm, files = [...(inp.files || [])]; if (!f || !files.length) return;
+      const room = Math.max(0, 3 - f.pics.length); if (!room) return;
+      Promise.all(files.slice(0, room).map(shrinkImage)).then(arr => {
+        if (fmPinForm !== f) return;
+        f.pics.push(...arr);
+        const box = $('fmPinPics'); if (box) box.innerHTML = fmPinPicsHtml();
+      }).catch(e => alert(e.message || 'ย่อรูปไม่สำเร็จ'));
+    }
+    function fmPinRmPic(i) {
+      if (!fmPinForm) return;
+      fmPinForm.pics.splice(i, 1);
+      const box = $('fmPinPics'); if (box) box.innerHTML = fmPinPicsHtml();
+    }
+    function fmPinFormPanel() {
+      const P = $('fmPanel'), H = $('fmHint'), f = fmPinForm; if (!f) return;
+      H.innerHTML = '📍 <b>แตะจุดบนแผนที่</b> เพื่อย้ายตำแหน่งหมุดได้'; H.style.display = 'block';
+      P.innerHTML = fm5Sheet('📍 ปักหมุดจุดปัญหา', `<span id="fmPinLocTxt">${esc(fmPinLocLabel())}</span>`, false,
+        `<div class="fm-pin-tags">${FM_PIN_TAGS.map(t => `<button type="button" class="fm-pin-tag${f.tag === t[0] ? ' on' : ''}" data-tag="${esc(t[0])}" onclick="fmPinPickTag('${esc(qa(t[0]))}')">${t[1]} ${esc(t[0])}</button>`).join('')}</div>
+        <textarea id="fmPinNote" class="fm-pin-note" rows="2" placeholder="หมายเหตุเพิ่มเติม (เช่น ท่อเมนรั่ว แอ่งลึก…)" oninput="if(fmPinForm)fmPinForm.note=this.value">${esc(f.note)}</textarea>
+        <div id="fmPinPics" class="fm-pin-pics">${fmPinPicsHtml()}</div>
+        <div class="plot-action-row">
+          <button type="button" class="task-inline-btn" onclick="fmPinCancel()">ยกเลิก</button>
+          <button type="button" class="task-inline-btn is-solid" id="btnFmPinSave" onclick="fmPinSubmit(this)">บันทึกหมุด</button>
+        </div>`,
+        `<button type="button" class="sec-toggle-btn" onclick="fmPinCancel()">ยกเลิก</button>`);
+    }
+    function fmPinSubmit(btn) {
+      const f = fmPinForm; if (!f) return;
+      f.note = (($('fmPinNote') || {}).value || f.note || '').trim();
+      if (f.lat == null || f.lng == null) return alert('ยังไม่มีพิกัด กรุณาแตะจุดบนแผนที่หรือรอ GPS');
+      call('savePin', [{ pin_id: f.id, plot_id: f.plot_id, lat: f.lat, lng: f.lng, tag: f.tag, note: f.note, pics: f.pics }], d => {
+        gData.pins = (d && d.pins) || []; saveCache(gData);
+        fmPinForm = null; if (fmPinFormMk) { fmPinFormMk.remove(); fmPinFormMk = null; }
+        $('fmHint').style.display = 'none';
+        fmSel = d && d.savedPin ? { kind: 'pin', id: d.savedPin } : null;
+        if (!fmShowPins) { fmShowPins = true; lsSet('raioy_fmpins', '1'); } // ปิดเลเยอร์หมุดไว้ → เปิดให้เห็นหมุดที่เพิ่งปัก
+        fmRender();
+      }, btn, '⏳ กำลังบันทึกหมุด...');
+    }
+    function fmPinLoadPhotos(idsStr, title, pinId) {
+      const still = () => fmSel && fmSel.kind === 'pin' && fmSel.id === pinId; // แตะหมุดอื่นระหว่างโหลด → ไม่เอารูปหมุดเก่าไปทับ
+      const ids = String(idsStr || '').split(',').map(s => s.trim()).filter(Boolean);
+      const draw = () => {
+        if (!still()) return;
+        const box = $('fmPinPhotos'); if (!box) return;
+        box.innerHTML = ids.map(id => !(id in photoCache)
+          ? '<div class="an-l4" style="padding:8px">⏳ โหลดรูป…</div>'
+          : photoCache[id]
+            ? `<button type="button" aria-label="ดูรูปขนาดเต็ม" onclick="viewPhotos('${esc(qa(title))}','${esc(qa(idsStr))}')"><img src="data:image/jpeg;base64,${photoCache[id]}" alt="รูปจุดปัญหา"></button>`
+            : '<div class="an-l4" style="padding:8px">ไม่พบรูป</div>').join('');
+      };
+      draw();
+      const need = ids.filter(id => !(id in photoCache));
+      if (need.length) callApi('chatPhotos', [need]).then(r => { need.forEach(id => { photoCache[id] = (r || {})[id] || ''; }); draw(); })
+        .catch(() => { if (!still()) return; const box = $('fmPinPhotos'); if (box) box.innerHTML = '<div class="an-l4">โหลดรูปไม่ได้ ลองแตะหมุดอีกครั้ง</div>'; });
+    }
+    function fmClosePin(id, btn) {
+      if (!confirm('ทำเครื่องหมายว่าแก้ไขจุดปัญหานี้แล้ว?')) return;
+      call('closePin', [id], d => { gData.pins = (d && d.pins) || []; saveCache(gData); fmSel = null; fmRender(); }, btn, '⏳ กำลังบันทึก...');
+    }
+    function fmDelPin(id, btn) {
+      if (!confirm('ลบหมุดจุดปัญหานี้และรูปที่แนบ?')) return;
+      call('deletePin', [id], d => { gData.pins = (d && d.pins) || []; saveCache(gData); fmSel = null; fmRender(); }, btn, '⏳ กำลังลบ...');
     }
 
     // ===== 🚜 ตรงนี้รถเข้าได้ไหม (23 พ.ย. 69) — จุดที่แตะ / กดค้างบนแผนที่ / ตรงที่ยืน =====
@@ -14546,8 +14768,8 @@ Export.table.toDrive({
         base = [{ on: fmUseSat, l: 'ภาพคมชัด', s: 'Esri · ไม่บอกวันถ่าย อาจเก่าหลายปี', th: LY_TH.sat, a: 'if(!fmUseSat)fmToggleLayer()' }, { on: !fmUseSat, l: 'แผนที่ถนน', th: LY_TH.street, a: 'if(fmUseSat)fmToggleLayer()' }];
         // I-6 (16 พ.ย. 69): บอกให้ชัดว่าภาพไหนเก่า/ใหม่ · ภาพล่าสุด = Sentinel-2 วันที่ล่าสุดที่มี
         const sLast = satInfo && satInfo.items ? satInfo.items.map(i => i.last && i.last.d).filter(Boolean).sort().pop() : '';
-        const nl = (gData.lands || []).length;
-        items = [{ on: fmShowLbl, l: 'ชื่อแปลง', ic: '<span style="background:#fff;border-radius:5px;padding:0 4px;font:700 11px sans-serif;color:#1F2A24;box-shadow:0 1px 3px rgba(0,0,0,.3)">ไร่ 3</span>', a: 'fmToggleLbl()' }, { on: poiOn, l: 'ชื่อสถานที่', ic: '📍', a: 'poiToggle()' }].concat(nl ? [{ on: fmShowLands, l: 'ที่ดินดูไว้', s: nl + ' แปลง', ic: '<span style="width:30px;height:24px;border:3px dashed #B48CE8;border-radius:4px"></span>', a: 'fmToggleLands()' }] : [],
+        const nl = (gData.lands || []).length, np = (gData.pins || []).filter(x => x.status === 'open').length;
+        items = [{ on: fmShowPins, l: 'หมุดจุดปัญหา', s: np ? np + ' จุดเปิดอยู่' : 'ปักหมุดจุดปัญหาพร้อมรูป', ic: '📍', a: 'fmTogglePins()' }, { on: fmShowLbl, l: 'ชื่อแปลง', ic: '<span style="background:#fff;border-radius:5px;padding:0 4px;font:700 11px sans-serif;color:#1F2A24;box-shadow:0 1px 3px rgba(0,0,0,.3)">ไร่ 3</span>', a: 'fmToggleLbl()' }, { on: poiOn, l: 'ชื่อสถานที่', ic: '🗺️', a: 'poiToggle()' }].concat(nl ? [{ on: fmShowLands, l: 'ที่ดินดูไว้', s: nl + ' แปลง', ic: '<span style="width:30px;height:24px;border:3px dashed #B48CE8;border-radius:4px"></span>', a: 'fmToggleLands()' }] : [],
           [{ on: fmRain, l: 'ฝน', s: 'พยากรณ์', ic: '🌧️', a: 'fmRainToggle();if(fmRain)lyToggle(\'fm\')' }, { on: fmSatOn, l: 'ภาพล่าสุด', s: sLast ? `Sentinel · ภาพ ${satDs(sLast)}` : 'Sentinel · ความเขียว/น้ำขัง', ic: '🛰️', a: 'fmSatToggle();if(fmSatOn)lyToggle(\'fm\')' }]);
       } else {
         if (!wp) return;

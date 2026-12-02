@@ -208,3 +208,71 @@ function deleteGuard(id) {
     return { guards: readSheet_(ss, 'Guards') };
   });
 }
+
+// ===== หมุดจุดปัญหาพร้อมแนบรูป (Scouting Pin) =====
+// ชีต Pins: เก็บพิกัดจุดปัญหาบนแผนที่ไร่ + รูปใน Drive ผ่าน chatFolder_() (ดูรูปด้วย chatPhotos(ids) เดิมได้ทันที)
+const PIN_H_ = ['pin_id', 'created', 'plot_id', 'lat', 'lng', 'tag', 'note', 'photo_ids', 'status', 'done_at'];
+const PIN_T_ = ['น้ำขัง', 'ท่อแตก/รั่ว', 'แมลง/โรค', 'อ้อยล้ม', 'วัชพืช', 'อื่น ๆ'];
+
+function savePin(o) {
+  return withLock_(() => {
+    const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = getOrCreate_(ss, 'Pins', PIN_H_);
+    o = o || {};
+    const d = sh.getDataRange().getDisplayValues();
+    const reqId = String(o.pin_id || '').trim();
+    const r = reqId ? d.findIndex((row, i) => i > 0 && row[0] === reqId) : -1;
+    // idempotency: ส่งซ้ำด้วย pin_id เดิม (เช่น เน็ตหลุดหลังบันทึกแล้ว) → คืนข้อมูลเดิม ไม่เพิ่มแถว/ไม่อัปรูปซ้ำ
+    if (r > 0) {
+      return { pins: readSheet_(ss, 'Pins').filter(p => p.status !== 'deleted'), savedPin: d[r][0] };
+    }
+    const lat = Number(o.lat), lng = Number(o.lng);
+    if (!isFinite(lat) || !isFinite(lng) || (!lat && !lng)) throw new Error('พิกัดไม่ถูกต้อง');
+    const pinId = reqId || ('PIN' + Date.now());
+    const plotId = String(o.plot_id || '').trim();
+    const tag = PIN_T_.indexOf(o.tag) >= 0 ? o.tag : 'อื่น ๆ';
+    const note = String(o.note || '').trim().slice(0, 300);
+    const ids = [];
+    const pics = Array.isArray(o.pics) ? o.pics.filter(Boolean).slice(0, 3) : [];
+    if (pics.length) {
+      const folder = chatFolder_();
+      pics.forEach((p, i) => {
+        const b64 = String(p).replace(/^data:[^;]+;base64,/, '');
+        if (!b64) return;
+        const f = folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', 'pin_' + pinId + '_' + (i + 1) + '.jpg'));
+        ids.push(f.getId());
+      });
+    }
+    appendRows_(sh, [[pinId, getTodayStr(), plotId, lat.toFixed(6), lng.toFixed(6), tag, note, ids.join(','), 'open', '']]);
+    return { pins: readSheet_(ss, 'Pins').filter(p => p.status !== 'deleted'), savedPin: pinId };
+  });
+}
+
+function closePin(pinId) {
+  return withLock_(() => {
+    const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('Pins');
+    if (!sh) return { pins: [] };
+    const d = sh.getDataRange().getDisplayValues();
+    const r = d.findIndex((row, i) => i > 0 && row[0] === String(pinId));
+    if (r > 0) sh.getRange(r + 1, 9, 1, 2).setNumberFormat('@').setValues([['done', getTodayStr()]]);
+    return { pins: readSheet_(ss, 'Pins').filter(p => p.status !== 'deleted') };
+  });
+}
+
+function deletePin(pinId) {
+  return withLock_(() => {
+    const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('Pins');
+    if (!sh) return { pins: [] };
+    const d = sh.getDataRange().getDisplayValues();
+    const r = d.findIndex((row, i) => i > 0 && row[0] === String(pinId));
+    let gone = '';
+    if (r > 0) { gone = String(d[r][7] || ''); sh.deleteRow(r + 1); }
+    if (gone) {
+      const left = new Set();
+      sh.getDataRange().getDisplayValues().slice(1).forEach(row => String(row[7] || '').split(',').forEach(x => { if (x.trim()) left.add(x.trim()); }));
+      gone.split(',').map(x => x.trim()).filter(x => x && !left.has(x)).forEach(id => {
+        try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {}
+      });
+    }
+    return { pins: readSheet_(ss, 'Pins').filter(p => p.status !== 'deleted') };
+  });
+}

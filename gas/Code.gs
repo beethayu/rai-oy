@@ -299,6 +299,7 @@ function readAll_(ss) {
     ...readRock_(ss),
     lands: readSheet_(ss, 'Lands'),
     damages: readSheet_(ss, 'Damages'),
+    pins: readSheet_(ss, 'Pins').filter(p => p.status !== 'deleted'),
     guards: readSheet_(ss, 'Guards'),
     reminders: readRem_(ss),
     notes: readSheet_(ss, 'Notes'),

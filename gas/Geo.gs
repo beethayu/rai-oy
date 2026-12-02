@@ -258,6 +258,20 @@ function closePin(pinId) {
   });
 }
 
+function movePin(pinId, lat, lng, plotId) {
+  return withLock_(() => {
+    const la = Number(lat), ln = Number(lng);
+    if (!isFinite(la) || !isFinite(ln) || (!la && !ln)) throw new Error('พิกัดไม่ถูกต้อง');
+    const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('Pins');
+    if (!sh) throw new Error('ไม่พบหมุดนี้');
+    const d = sh.getDataRange().getDisplayValues();
+    const r = d.findIndex((row, i) => i > 0 && row[0] === String(pinId));
+    if (r < 1) throw new Error('ไม่พบหมุดนี้');
+    sh.getRange(r + 1, 3, 1, 3).setNumberFormat('@').setValues([[String(plotId || '').trim(), la.toFixed(6), ln.toFixed(6)]]);
+    return { pins: readSheet_(ss, 'Pins').filter(p => p.status !== 'deleted') };
+  });
+}
+
 function deletePin(pinId) {
   return withLock_(() => {
     const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('Pins');

@@ -782,6 +782,82 @@ test('หมุดจุดปัญหา: "แก้ไขแล้ว" → �
   },
 });
 
+// สร้างไฟล์ JPEG 1×1 จริงพร้อม EXIF GPS (Little-Endian) สำหรับทดสอบ exifGps + shrinkImage
+const JPG1 = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64');
+function makeExifJpg(lat, lng) {
+  const tiff = Buffer.alloc(128);
+  tiff.write('II', 0, 'ascii'); tiff.writeUInt16LE(42, 2); tiff.writeUInt32LE(8, 4);
+  // IFD0 (offset 8): 1 entry → GPSInfoIFDPointer (0x8825) = 26
+  tiff.writeUInt16LE(1, 8);
+  tiff.writeUInt16LE(0x8825, 10); tiff.writeUInt16LE(4, 12); tiff.writeUInt32LE(1, 14); tiff.writeUInt32LE(26, 18);
+  // GPS IFD (offset 26): 4 entries
+  tiff.writeUInt16LE(4, 26);
+  const ent = (i, tag, type, cnt, val) => {
+    const o = 28 + i * 12;
+    tiff.writeUInt16LE(tag, o); tiff.writeUInt16LE(type, o + 2); tiff.writeUInt32LE(cnt, o + 4);
+    if (typeof val === 'string') tiff.write(val, o + 8, 'ascii'); else tiff.writeUInt32LE(val, o + 8);
+  };
+  ent(0, 1, 2, 2, lat < 0 ? 'S\0' : 'N\0');
+  ent(1, 2, 5, 3, 80);
+  ent(2, 3, 2, 2, lng < 0 ? 'W\0' : 'E\0');
+  ent(3, 4, 5, 3, 104);
+  const putDms = (off, v) => {
+    const a = Math.abs(v), d = Math.floor(a), m = Math.floor((a - d) * 60), s = Math.round(((a - d) * 60 - m) * 6000);
+    tiff.writeUInt32LE(d, off); tiff.writeUInt32LE(1, off + 4);
+    tiff.writeUInt32LE(m, off + 8); tiff.writeUInt32LE(1, off + 12);
+    tiff.writeUInt32LE(s, off + 16); tiff.writeUInt32LE(100, off + 20);
+  };
+  putDms(80, lat); putDms(104, lng);
+  const app1 = Buffer.alloc(10 + tiff.length);
+  app1.writeUInt16BE(0xFFE1, 0); app1.writeUInt16BE(8 + tiff.length, 2);
+  app1.write('Exif\0\0', 4, 'ascii'); tiff.copy(app1, 10);
+  return Buffer.concat([JPG1.subarray(0, 2), app1, JPG1.subarray(2)]);
+}
+
+test('หมุดจุดปัญหา: อ่าน EXIF GPS จากรูปถ่ายย้ายหมุดร่างอัตโนมัติ · ไฟล์ไม่มี EXIF ไม่ error', async ({ page, errors }) => {
+  await openFarmMapT(page);
+  await tap(page.locator('#fmAddPinBtn'));
+  await page.locator('#btnFmPinSave').waitFor();
+  // แนบไฟล์ไม่มี EXIF ก่อน → ต้องไม่ error และแนบรูปได้ปกติ
+  await page.locator('#fmPinFile').setInputFiles({ name: 'noexif.png', mimeType: 'image/png', buffer: PNG1 });
+  await page.locator('#fmPinPics .fm-pin-th').first().waitFor();
+  // แนบ JPEG ที่มี EXIF GPS ในขอบแปลง P01 (15.301, 100.302) → หมุดร่างต้องย้ายตามและขึ้น "พิกัดจากรูปถ่าย"
+  await page.locator('#fmPinFile').setInputFiles({ name: 'field.jpg', mimeType: 'image/jpeg', buffer: makeExifJpg(15.301, 100.302) });
+  await page.waitForFunction(() => fmPinForm && fmPinForm.src === 'พิกัดจากรูปถ่าย');
+  const locTxt = await page.locator('#fmPinLocTxt').innerText();
+  expect(locTxt.includes('พิกัดจากรูปถ่าย') && locTxt.includes('ทดสอบ หน้าบ้าน'), `ข้อความพิกัดจากรูปไม่ตรง: ${locTxt}`);
+  const xy = await page.evaluate(() => ({ lat: fmPinForm.lat, lng: fmPinForm.lng, pid: fmPinForm.plot_id }));
+  expect(Math.abs(xy.lat - 15.301) < 0.0005 && Math.abs(xy.lng - 100.302) < 0.0005 && xy.pid === 'P01', `พิกัด EXIF ไม่ตรง: ${JSON.stringify(xy)}`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, { setup: withPinPlot });
+
+test('หมุดจุดปัญหา: ย้ายหมุดเดิมที่บันทึกแล้ว → แตะจุดใหม่ ส่ง movePin อัปเดตพิกัดและ plot_id', async ({ page, be, errors }) => {
+  await openFarmMapT(page);
+  await tap(pinMk(page, '💧'));
+  await tap(page.locator('#fmPanel button', { hasText: '📍 ย้ายหมุด' }));
+  await page.locator('#btnFmPinMoveSave').waitFor();
+  // แตะจุดใหม่ในขอบแปลง P02 (15.310, 100.310)
+  await page.evaluate(() => fmMap.fire('click', { latlng: L.latLng(15.310, 100.310) }));
+  await page.waitForFunction(() => fmPinMove && fmPinMove.plot_id === 'P02');
+  const mvTxt = await page.locator('#fmPinMoveLocTxt').innerText();
+  expect(mvTxt.includes('ทดสอบ หลังโรงเรือน'), `ไม่เดาแปลงใหม่ P02: ${mvTxt}`);
+  await tap(page.locator('#btnFmPinMoveSave'));
+  await page.waitForFunction(() => !fmPinMove && fmSel && fmSel.kind === 'pin');
+  expect(be.count('movePin') === 1, `ต้องส่ง movePin 1 ครั้ง (ได้ ${be.count('movePin')})`);
+  const p = be.state.pins.find((x) => x.pin_id === 'PN1');
+  expect(p.plot_id === 'P02' && p.lat === '15.310000' && p.lng === '100.310000', `หลังบ้านไม่อัปเดตตำแหน่งหมุด: ${JSON.stringify(p)}`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+}, {
+  setup: (s) => {
+    withPinPlot(s);
+    s.plots[1].boundary = '15.307,100.307;15.307,100.313;15.313,100.313;15.313,100.307';
+    s.plots[1].center_lat = '15.31'; s.plots[1].center_lng = '100.31';
+    s.pins = [
+      { pin_id: 'PN1', created: s.today, plot_id: 'P01', lat: '15.300500', lng: '100.299000', tag: 'น้ำขัง', note: 'แอ่งหัวแปลง', photo_ids: '', status: 'open', done_at: '' },
+    ];
+  },
+});
+
 async function expectVisible(page, sel, msg) {
   expect(await page.locator(sel).isVisible(), msg);
 }

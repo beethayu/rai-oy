@@ -253,6 +253,14 @@ export function createBackend(setup) {
       if (p) Object.assign(p, { status: 'done', done_at: beDate() });
       return { pins: (state.pins || []).filter((x) => x.status !== 'deleted') };
     },
+    movePin: ([id, lat, lng, plotId]) => {
+      const la = Number(lat), ln = Number(lng);
+      if (!isFinite(la) || !isFinite(ln) || (!la && !ln)) throw new Error('พิกัดไม่ถูกต้อง');
+      const p = (state.pins || []).find((x) => x.pin_id === String(id));
+      if (!p) throw new Error('ไม่พบหมุดนี้');
+      Object.assign(p, { plot_id: String(plotId || '').trim(), lat: la.toFixed(6), lng: ln.toFixed(6) });
+      return { pins: (state.pins || []).filter((x) => x.status !== 'deleted') };
+    },
     deletePin: ([id]) => {
       state.pins = (state.pins || []).filter((x) => x.pin_id !== String(id));
       return { pins: state.pins };

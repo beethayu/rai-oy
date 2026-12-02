@@ -13356,7 +13356,7 @@ Export.table.toDrive({
     let fmSatOn = false, fmSatMode = 'n', fmSatWant = false, fmSatExp = false, fmSatLayer = null, fmSatDate = {}, fmSatOv = {};
     function fmSyncBars() {
       const m = $('farmMapModal'), full = !!(m && m.classList.contains('fm-full'));
-      const hide = !full && !!(fmSel || fmSpot || fmEdit || kmItems || fmTools || fmPinForm) && !fmSheetMin;
+      const hide = !full && !!(fmSel || fmSpot || fmEdit || kmItems || fmTools || fmPinForm || fmPinMove) && !fmSheetMin;
       const sb = $('fmSatBar'), rb = $('fmRainBar');
       if (sb) sb.style.display = fmSatOn && !hide ? '' : 'none';
       if (rb) rb.style.display = fmRain && !hide ? '' : 'none';
@@ -13691,7 +13691,7 @@ Export.table.toDrive({
     }
 
     function openFarmMap(pid, edit) {
-      fmSel = null; fmEdit = null; fmTools = false; fmPinForm = null; if (fmPinFormMk) { fmPinFormMk.remove(); fmPinFormMk = null; } $('fmRes').style.display = 'none'; $('fmQ').value = ''; if (lyOpen) lyToggle(lyOpen);
+      fmSel = null; fmEdit = null; fmTools = false; fmPinForm = null; if (fmPinFormMk) { fmPinFormMk.remove(); fmPinFormMk = null; } fmPinMove = null; if (fmPinMoveMk) { fmPinMoveMk.remove(); fmPinMoveMk = null; } $('fmRes').style.display = 'none'; $('fmQ').value = ''; if (lyOpen) lyToggle(lyOpen);
       showM('farmMapModal');
       if (!window.fmTopRO && window.ResizeObserver) { // แผ่นลอยด้านบน/ล่างเปลี่ยนความสูง → ปุ่มเข็มทิศและปุ่มขวาล่างขยับหลบอัตโนมัติ
         const top = document.querySelector('#farmMapModal .fm-top'), mb = $('farmMapModal').querySelector('.modal-body');
@@ -13714,6 +13714,7 @@ Export.table.toDrive({
             $('fmRes').style.display = 'none';
             if (kmItems) return;
             if (lyOpen === 'fm') return lyToggle('fm');
+            if (fmPinMove) { fmPinMoveSet(e.latlng.lat, e.latlng.lng, 'จุดที่แตะบนแผนที่'); return; }
             if (fmPinForm) { fmPinSetLoc(e.latlng.lat, e.latlng.lng, 'จุดที่แตะบนแผนที่'); return; }
             if (fmEdit && fmEdit.step === 'info') return; // กำลังกรอกรายละเอียด แตะแผนที่ไม่เพิ่มหมุด/ไม่วาดทับฟอร์ม
             if (fmEdit) { fmEdit.pts.push(fmSnap(e.latlng)); fmDrawEdit(); }
@@ -13739,7 +13740,7 @@ Export.table.toDrive({
     function fmClose() {
       if (fmEdit && fmEdit.pts.length && !confirm('ยังไม่ได้บันทึกขอบที่วาด ปิดเลยไหม?')) return;
       if (fmPinForm && (fmPinForm.note || fmPinForm.pics.length) && !confirm('ยังไม่ได้บันทึกหมุดจุดปัญหา ปิดเลยไหม?')) return;
-      fmEdit = null; fmPinForm = null; if (fmPinFormMk) { fmPinFormMk.remove(); fmPinFormMk = null; } if (kmItems) kmCancel(); fmFull(false); hideModal('farmMapModal');
+      fmEdit = null; fmPinForm = null; if (fmPinFormMk) { fmPinFormMk.remove(); fmPinFormMk = null; } fmPinMove = null; if (fmPinMoveMk) { fmPinMoveMk.remove(); fmPinMoveMk = null; } if (kmItems) kmCancel(); fmFull(false); hideModal('farmMapModal');
     }
     function fmFit(pts) { if (pts.length) fmMap.fitBounds(L.latLngBounds(pts), { padding: [50, 50], maxZoom: 18 }); }
     function fmFitAll() {
@@ -13811,10 +13812,11 @@ Export.table.toDrive({
     // วาดแปลง/ที่ดินทั้งหมด (ยกเว้นอันที่กำลังแก้)
     // G (16 พ.ย. 69): ตอนวาด หัวเป็น "← ย้อน" (กลับแผงแปลงในแผนที่ ไม่ปิดแผนที่) · ไม่ได้วาด = ✕ ปิดแผนที่เหมือนเดิม
     function fmHdr() {
-      const t = $('fmBackT'); if (t) t.textContent = fmEdit || fmPinForm ? 'ย้อน' : 'แปลง';
-      const pb = $('fmAddPinBtn'); if (pb) pb.classList.toggle('on', !!fmPinForm);
-    } // v5: ‹ แปลง ปุ่มเดียว (แก้ขอบ/ปักหมุดอยู่ = ‹ ย้อน)
+      const t = $('fmBackT'); if (t) t.textContent = fmEdit || fmPinForm || fmPinMove ? 'ย้อน' : 'แปลง';
+      const pb = $('fmAddPinBtn'); if (pb) pb.classList.toggle('on', !!(fmPinForm || fmPinMove));
+    } // v5: ‹ แปลง ปุ่มเดียว (แก้ขอบ/ปักหมุด/ย้ายหมุดอยู่ = ‹ ย้อน)
     function fmBack() {
+      if (fmPinMove) return fmPinMoveCancel();
       if (fmPinForm) return fmPinCancel();
       const e = fmEdit; if (!e) return fmClose();
       if (e.kind === 'dmg' && e.step === 'info') { e.step = 'draw'; return fmEditPanel(); }
@@ -13843,28 +13845,29 @@ Export.table.toDrive({
         const pts = pPath(p.boundary); if (pts.length < 3 || (fmEdit && fmEdit.kind === 'plot' && fmEdit.id === p.plot_id)) return;
         const col = FM_ST[fmStOf(p, ripe)][0], on = sel('plot', p.plot_id);
         L.polygon(pts, fmSatOn ? { color: '#FFFFFF', weight: on ? 4 : 1.5, fillOpacity: 0 } : { color: on ? '#FFFFFF' : col, weight: on ? 4 : 2.5, fillColor: col, fillOpacity: on ? .45 : .25 })
-                    .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit || fmPinForm) return fmMap.fire('click', e); fmTap = e.latlng; fmSpot = null; spotMk(); fmSel = { kind: 'plot', id: p.plot_id }; fmSheetMin = false; fmRender(); })
+                    .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit || fmPinForm || fmPinMove) return fmMap.fire('click', e); fmTap = e.latlng; fmSpot = null; spotMk(); fmSel = { kind: 'plot', id: p.plot_id }; fmSheetMin = false; fmRender(); })
           .addTo(fmLayer);
       });
       if (!fmDmgHidden()) (gData.damages || []).forEach(x => {
         const pts = pPath(x.boundary); if (pts.length < 3 || (fmEdit && fmEdit.kind === 'dmg' && fmEdit.id === x.dmg_id)) return;
         const c = dmgT(x.type)[2], on = sel('dmg', x.dmg_id);
         L.polygon(pts, { color: c, weight: on ? 4 : 2.5, dashArray: '6 4', fillColor: c, fillOpacity: on ? .45 : .3 })
-          .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit || fmPinForm) return fmMap.fire('click', e); fmSel = { kind: 'dmg', id: x.dmg_id }; fmRender(); })
+          .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit || fmPinForm || fmPinMove) return fmMap.fire('click', e); fmSel = { kind: 'dmg', id: x.dmg_id }; fmRender(); })
           .addTo(fmLayer);
       });
       (gData.lands || []).forEach(l => {
         const pts = pPath(l.boundary); if (pts.length < 3 || (fmEdit && fmEdit.kind === 'land' && fmEdit.id === l.land_id) || !fmLandVisible(l)) return;
         const on = sel('land', l.land_id);
         L.polygon(pts, { color: on ? '#FFFFFF' : '#B48CE8', weight: on ? 4 : 2.5, dashArray: '6 6', fillColor: '#B48CE8', fillOpacity: fmSatOn ? 0 : on ? .4 : .2 })
-                    .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit || fmPinForm) return fmMap.fire('click', e); fmTap = e.latlng; fmSpot = null; spotMk(); fmSel = { kind: 'land', id: l.land_id }; fmSheetMin = false; fmRender(); })
+                    .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit || fmPinForm || fmPinMove) return fmMap.fire('click', e); fmTap = e.latlng; fmSpot = null; spotMk(); fmSel = { kind: 'land', id: l.land_id }; fmSheetMin = false; fmRender(); })
           .addTo(fmLayer);
       });
       if (fmShowPins) (gData.pins || []).filter(x => x.status === 'open').forEach(x => {
+        if (fmPinMove && x.pin_id === fmPinMove.id) return;
         const la = num(x.lat), ln = num(x.lng); if (!la && !ln) return;
         const t = fmPinTagInfo(x.tag), on = sel('pin', x.pin_id);
         L.marker([la, ln], { zIndexOffset: on ? 700 : 600, icon: L.divIcon({ className: 'pin44', iconSize: [44, 44], iconAnchor: [22, 38], html: `<div class="fm-pin-mk${on ? ' is-sel' : ''}" style="background:${t[2]}"><span>${t[1]}</span></div>` }) })
-          .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit || fmPinForm) return fmMap.fire('click', e); fmSpot = null; spotMk(); fmSel = { kind: 'pin', id: x.pin_id }; fmSheetMin = false; fmRender(); })
+          .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit || fmPinForm || fmPinMove) return fmMap.fire('click', e); fmSpot = null; spotMk(); fmSel = { kind: 'pin', id: x.pin_id }; fmSheetMin = false; fmRender(); })
           .addTo(fmLayer);
       });
       fmLabels(); fmLandBtn(); fmLegend();
@@ -14085,6 +14088,7 @@ Export.table.toDrive({
       fmSyncBars();
       if (fmEdit) { fmEditPanel(); return; }
       if (kmItems) { kmPanel(); return; }
+      if (fmPinMove) { fmPinMovePanel(); return; }
       if (fmPinForm) { fmPinFormPanel(); return; }
       H.style.display = 'none';
       if (fmSpot) { P.innerHTML = spotPanel(); return; }
@@ -14179,7 +14183,8 @@ Export.table.toDrive({
             ${x.note ? `<div class="setting-row"><span class="setting-label">หมายเหตุ</span><span class="setting-val">${esc(x.note)}</span></div>` : ''}
           </div>
           ${ids.length ? `<div id="fmPinPhotos" class="fm-pin-gal"><div class="an-l4">⏳ กำลังโหลดรูป (${ids.length})…</div></div>` : ''}
-          <div class="plot-action-row">
+          <div class="plot-action-row is-wrap">
+            <button type="button" class="task-inline-btn" onclick="fmPinMoveStart('${esc(qa(x.pin_id))}')">📍 ย้ายหมุด</button>
             ${nav(x.lat, x.lng)}
             <button type="button" class="task-inline-btn is-doing" onclick="fmClosePin('${esc(qa(x.pin_id))}',this)">✓ แก้ไขแล้ว</button>
             <button type="button" class="task-inline-btn is-danger" onclick="fmDelPin('${esc(qa(x.pin_id))}',this)">ลบ</button>
@@ -14196,13 +14201,68 @@ Export.table.toDrive({
     const FM_PIN_TAGS = [['น้ำขัง', '💧', '#0369A1'], ['ท่อแตก/รั่ว', '🔧', '#B42318'], ['แมลง/โรค', '🐛', '#B45309'], ['อ้อยล้ม', '🌾', '#7C3AED'], ['วัชพืช', '🌿', '#15803D'], ['อื่น ๆ', '📌', '#4B5563']];
     const fmPinTagInfo = t => FM_PIN_TAGS.find(x => x[0] === t) || FM_PIN_TAGS[FM_PIN_TAGS.length - 1];
     let fmShowPins = lsGet('raioy_fmpins') !== '0';
-    let fmPinForm = null, fmPinFormMk = null;
+    let fmPinForm = null, fmPinFormMk = null, fmPinMove = null, fmPinMoveMk = null;
     function fmTogglePins() { fmShowPins = !fmShowPins; lsSet('raioy_fmpins', fmShowPins ? '1' : '0'); fmRender(); }
+    // อ่านพิกัด EXIF GPS จากไฟล์ JPEG ต้นฉบับก่อนย่อรูป (JS ล้วน · ไม่มี EXIF หรืออ่านไม่ได้คืน null เงียบๆ)
+    async function exifGps(file) {
+      try {
+        if (!file || typeof file.arrayBuffer !== 'function') return null;
+        const buf = await file.arrayBuffer(), v = new DataView(buf);
+        if (v.byteLength < 12 || v.getUint16(0, false) !== 0xFFD8) return null;
+        let off = 2;
+        while (off + 4 <= v.byteLength) {
+          const mk = v.getUint16(off, false);
+          if (mk === 0xFFDA || mk === 0xFFD9 || (mk & 0xFF00) !== 0xFF00) break;
+          const len = v.getUint16(off + 2, false);
+          if (len < 2 || off + 2 + len > v.byteLength) break;
+          if (mk === 0xFFE1 && len >= 16 && v.getUint32(off + 4, false) === 0x45786966 && v.getUint16(off + 8, false) === 0) {
+            const tiff = off + 10, end = off + 2 + len;
+            const endian = v.getUint16(tiff, false);
+            if (endian !== 0x4949 && endian !== 0x4D4D) { off += 2 + len; continue; }
+            const le = endian === 0x4949;
+            if (v.getUint16(tiff + 2, le) !== 42) { off += 2 + len; continue; }
+            const ifd0 = tiff + v.getUint32(tiff + 4, le);
+            if (ifd0 + 2 > end) { off += 2 + len; continue; }
+            const n0 = v.getUint16(ifd0, le);
+            let gpsOff = 0;
+            for (let i = 0; i < n0; i++) {
+              const e = ifd0 + 2 + i * 12;
+              if (e + 12 > end) break;
+              if (v.getUint16(e, le) === 0x8825) { gpsOff = tiff + v.getUint32(e + 8, le); break; }
+            }
+            if (gpsOff && gpsOff + 2 <= end) {
+              const ng = v.getUint16(gpsOff, le);
+              const dms = p => {
+                if (p < tiff || p + 24 > end) return NaN;
+                const r = i => { const d = v.getUint32(p + i * 8 + 4, le); return d ? v.getUint32(p + i * 8, le) / d : NaN; };
+                return r(0) + r(1) / 60 + r(2) / 3600;
+              };
+              let latRef = '', lngRef = '', lat = NaN, lng = NaN;
+              for (let i = 0; i < ng; i++) {
+                const e = gpsOff + 2 + i * 12;
+                if (e + 12 > end) break;
+                const tag = v.getUint16(e, le);
+                if (tag === 1) latRef = String.fromCharCode(v.getUint8(e + 8));
+                else if (tag === 2) lat = dms(tiff + v.getUint32(e + 8, le));
+                else if (tag === 3) lngRef = String.fromCharCode(v.getUint8(e + 8));
+                else if (tag === 4) lng = dms(tiff + v.getUint32(e + 8, le));
+              }
+              if (latRef === 'S') lat = -lat;
+              if (lngRef === 'W') lng = -lng;
+              if (isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng)) return { lat, lng };
+            }
+          }
+          off += 2 + len;
+        }
+      } catch (e) {}
+      return null;
+    }
     function fmPinStart(lat, lng, pid) {
       if (fmEdit) return alert('กำลังวาดขอบอยู่ กดบันทึกหรือย้อนก่อน');
+      if (fmPinMove) fmPinMoveCancel();
       fmSel = null; fmSpot = null; spotMk(); fmTools = false; fmSheetMin = false;
       if (lyOpen === 'fm') lyToggle('fm');
-      const f = fmPinForm = { id: 'PIN' + Date.now(), lat: null, lng: null, plot_id: pid || '', plot_name: '', tag: 'น้ำขัง', note: '', pics: [], src: 'กำลังหาตำแหน่ง GPS…', manual: false };
+      const f = fmPinForm = { id: 'PIN' + Date.now(), lat: null, lng: null, plot_id: pid || '', plot_name: '', tag: 'น้ำขัง', note: '', pics: [], src: 'กำลังหาตำแหน่ง GPS…', manual: false, photoGps: null };
       if (lat != null && lng != null && isFinite(+lat) && isFinite(+lng) && (+lat || +lng)) {
         fmPinSetLoc(+lat, +lng, 'ตำแหน่งที่เลือก', pid);
       } else if (rkLastPos && Date.now() - rkLastPos.t < 120000) {
@@ -14232,14 +14292,16 @@ Export.table.toDrive({
     function fmPinSetLoc(lat, lng, src, forcePid) {
       const f = fmPinForm; if (!f) return;
       f.lat = +lat; f.lng = +lng; f.src = src || '';
-      if (src === 'จุดที่แตะบนแผนที่') f.manual = true;
+      if (src === 'จุดที่แตะบนแผนที่' || src === 'ลากหมุดเอง' || src === 'พิกัดจากรูปถ่าย') f.manual = true; // GPS ตอบช้ากว่า → ไม่ทับจุดที่ผู้ใช้เลือก/พิกัดรูป
       const w = spotWhere({ lat: f.lat, lng: f.lng });
       if (w.kind === 'plot') { f.plot_id = w.p.plot_id; f.plot_name = w.p.plot_name; }
       else if (forcePid) { const p = gData.plots.find(x => x.plot_id === forcePid); f.plot_id = p ? p.plot_id : ''; f.plot_name = p ? p.plot_name : 'นอกขอบแปลง'; }
       else { f.plot_id = ''; f.plot_name = 'นอกขอบแปลง'; }
       if (fmMap) {
         if (fmPinFormMk) fmPinFormMk.setLatLng([f.lat, f.lng]);
-        else fmPinFormMk = L.marker([f.lat, f.lng], { zIndexOffset: 800, icon: L.divIcon({ className: 'pin44', iconSize: [44, 44], iconAnchor: [22, 38], html: '<div class="fm-pin-mk is-draft"><span>📍</span></div>' }) }).addTo(fmMap);
+        else fmPinFormMk = L.marker([f.lat, f.lng], { draggable: true, autoPan: true, zIndexOffset: 800, icon: L.divIcon({ className: 'pin44', iconSize: [44, 44], iconAnchor: [22, 38], html: '<div class="fm-pin-mk is-draft"><span>📍</span></div>' }) })
+          .on('dragend', e => { const ll = e.target.getLatLng(); fmPinSetLoc(ll.lat, ll.lng, 'ลากหมุดเอง'); })
+          .addTo(fmMap);
       }
       const el = $('fmPinLocTxt'); if (el) el.textContent = fmPinLocLabel();
     }
@@ -14264,10 +14326,36 @@ Export.table.toDrive({
       return f.pics.map((b64, i) => `<div class="fm-pin-th"><img src="data:image/jpeg;base64,${b64}" alt="รูปที่ ${i + 1}"><button type="button" class="fm-pin-rm" aria-label="ลบรูป" onclick="fmPinRmPic(${i})"><span>×</span></button></div>`).join('')
         + (f.pics.length < 3 ? `<button type="button" class="task-inline-btn" onclick="$('fmPinFile').value='';$('fmPinFile').click()">📷 ถ่าย/แนบรูป (${f.pics.length}/3)</button>` : '');
     }
+    function fmPinPhotoGpsHtml() {
+      const f = fmPinForm; if (!f || !f.photoGps) return '';
+      return `<button type="button" class="task-inline-btn is-doing" id="btnFmPinPhotoGps" onclick="fmPinUsePhotoGps()">📍 ใช้พิกัดจากรูปนี้</button>`;
+    }
+    function fmPinUsePhotoGps() {
+      const f = fmPinForm; if (!f || !f.photoGps) return;
+      const { lat, lng } = f.photoGps;
+      f.photoGps = null;
+      fmPinSetLoc(lat, lng, 'พิกัดจากรูปถ่าย');
+      if (fmMap) fmMap.setView([lat, lng], Math.max(fmMap.getZoom(), 16));
+      const box = $('fmPinPhotoGps'); if (box) box.innerHTML = '';
+    }
     function fmPinOnFile(inp) {
       const f = fmPinForm, files = [...(inp.files || [])]; if (!f || !files.length) return;
       const room = Math.max(0, 3 - f.pics.length); if (!room) return;
-      Promise.all(files.slice(0, room).map(shrinkImage)).then(arr => {
+      const picked = files.slice(0, room);
+      Promise.all(picked.map(exifGps)).then(list => {
+        if (fmPinForm !== f) return;
+        const gps = list.find(Boolean);
+        if (!gps) return;
+        if (!f.manual) {
+          f.photoGps = null;
+          fmPinSetLoc(gps.lat, gps.lng, 'พิกัดจากรูปถ่าย');
+          if (fmMap) fmMap.setView([gps.lat, gps.lng], Math.max(fmMap.getZoom(), 16));
+        } else {
+          f.photoGps = gps;
+          const box = $('fmPinPhotoGps'); if (box) box.innerHTML = fmPinPhotoGpsHtml();
+        }
+      }).catch(() => {});
+      Promise.all(picked.map(shrinkImage)).then(arr => {
         if (fmPinForm !== f) return;
         f.pics.push(...arr);
         const box = $('fmPinPics'); if (box) box.innerHTML = fmPinPicsHtml();
@@ -14280,15 +14368,75 @@ Export.table.toDrive({
     }
     function fmPinFormPanel() {
       const P = $('fmPanel'), H = $('fmHint'), f = fmPinForm; if (!f) return;
-      H.innerHTML = '📍 <b>แตะจุดบนแผนที่</b> เพื่อย้ายตำแหน่งหมุดได้'; H.style.display = 'block';
+      H.innerHTML = '📍 <b>แตะแผนที่หรือลากหมุด</b> เพื่อย้ายตำแหน่ง'; H.style.display = 'block';
       P.innerHTML = fm5Sheet('📍 ปักหมุดจุดปัญหา', `<span id="fmPinLocTxt">${esc(fmPinLocLabel())}</span>`, false,
         `<div class="fm-pin-tags">${FM_PIN_TAGS.map(t => `<button type="button" class="fm-pin-tag${f.tag === t[0] ? ' on' : ''}" data-tag="${esc(t[0])}" onclick="fmPinPickTag('${esc(qa(t[0]))}')">${t[1]} ${esc(t[0])}</button>`).join('')}</div>
         <textarea id="fmPinNote" class="fm-pin-note" rows="2" placeholder="หมายเหตุเพิ่มเติม (เช่น ท่อเมนรั่ว แอ่งลึก…)" oninput="if(fmPinForm)fmPinForm.note=this.value">${esc(f.note)}</textarea>
         <div id="fmPinPics" class="fm-pin-pics">${fmPinPicsHtml()}</div>
+        <div id="fmPinPhotoGps">${fmPinPhotoGpsHtml()}</div>
         <div class="plot-action-row">
           <button type="button" class="task-inline-btn" onclick="fmPinCancel()">ยกเลิก</button>
           <button type="button" class="task-inline-btn is-solid" id="btnFmPinSave" onclick="fmPinSubmit(this)">บันทึกหมุด</button>
         </div>`);
+    }
+    function fmPinMoveStart(id) {
+      if (fmEdit) return alert('กำลังวาดขอบอยู่ กดบันทึกหรือย้อนก่อน');
+      const x = (gData.pins || []).find(o => o.pin_id === id); if (!x) return;
+      fmPinForm = null; if (fmPinFormMk) { fmPinFormMk.remove(); fmPinFormMk = null; }
+      fmSpot = null; spotMk(); fmTools = false; fmSheetMin = false;
+      if (lyOpen === 'fm') lyToggle('fm');
+      fmPinMove = { id: x.pin_id, tag: x.tag, lat: num(x.lat), lng: num(x.lng), plot_id: x.plot_id || '', plot_name: '', src: 'ตำแหน่งเดิม' };
+      fmPinMoveSet(fmPinMove.lat, fmPinMove.lng, 'ตำแหน่งเดิม');
+      fmRender(); fmSheetSet(false);
+    }
+    function fmPinMoveLocLabel() {
+      const m = fmPinMove; if (!m) return '';
+      const pl = m.plot_name || 'นอกขอบแปลง';
+      return `${pl} · ${m.lat.toFixed(5)}, ${m.lng.toFixed(5)} (${m.src})`;
+    }
+    function fmPinMoveSet(lat, lng, src) {
+      const m = fmPinMove; if (!m) return;
+      m.lat = +lat; m.lng = +lng; m.src = src || '';
+      const w = spotWhere({ lat: m.lat, lng: m.lng });
+      if (w.kind === 'plot') { m.plot_id = w.p.plot_id; m.plot_name = w.p.plot_name; }
+      else { m.plot_id = ''; m.plot_name = 'นอกขอบแปลง'; }
+      if (fmMap) {
+        const t = fmPinTagInfo(m.tag);
+        if (fmPinMoveMk) fmPinMoveMk.setLatLng([m.lat, m.lng]);
+        else fmPinMoveMk = L.marker([m.lat, m.lng], { draggable: true, autoPan: true, zIndexOffset: 800, icon: L.divIcon({ className: 'pin44', iconSize: [44, 44], iconAnchor: [22, 38], html: `<div class="fm-pin-mk is-draft" style="background:${t[2]}"><span>${t[1]}</span></div>` }) })
+          .on('dragend', e => { const ll = e.target.getLatLng(); fmPinMoveSet(ll.lat, ll.lng, 'ลากหมุดเอง'); })
+          .addTo(fmMap);
+      }
+      const el = $('fmPinMoveLocTxt'); if (el) el.textContent = fmPinMoveLocLabel();
+    }
+    function fmPinMovePanel() {
+      const P = $('fmPanel'), H = $('fmHint'), m = fmPinMove; if (!m) return;
+      H.innerHTML = '📍 <b>แตะแผนที่หรือลากหมุด</b> เพื่อย้ายตำแหน่ง'; H.style.display = 'block';
+      P.innerHTML = fm5Sheet(`📍 ย้ายหมุด · ${esc(m.tag)}`, `<span id="fmPinMoveLocTxt">${esc(fmPinMoveLocLabel())}</span>`, false,
+        `<div class="plot-action-row">
+          <button type="button" class="task-inline-btn" onclick="fmPinMoveCancel()">ยกเลิก</button>
+          <button type="button" class="task-inline-btn is-solid" id="btnFmPinMoveSave" onclick="fmPinMoveSave(this)">บันทึกตำแหน่ง</button>
+        </div>`);
+    }
+    function fmPinMoveCancel() {
+      const id = fmPinMove ? fmPinMove.id : '';
+      fmPinMove = null;
+      if (fmPinMoveMk) { fmPinMoveMk.remove(); fmPinMoveMk = null; }
+      $('fmHint').style.display = 'none';
+      fmSel = id ? { kind: 'pin', id } : null;
+      fmRender();
+    }
+    function fmPinMoveSave(btn) {
+      const m = fmPinMove; if (!m) return;
+      call('movePin', [m.id, m.lat, m.lng, m.plot_id], d => {
+        gData.pins = (d && d.pins) || []; saveCache(gData);
+        const id = m.id;
+        fmPinMove = null;
+        if (fmPinMoveMk) { fmPinMoveMk.remove(); fmPinMoveMk = null; }
+        $('fmHint').style.display = 'none';
+        fmSel = { kind: 'pin', id };
+        fmRender();
+      }, btn, '⏳ กำลังบันทึกตำแหน่ง...');
     }
     function fmPinSubmit(btn) {
       const f = fmPinForm; if (!f) return;

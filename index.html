@@ -2630,10 +2630,12 @@
 .pl5 .meta-dot{color: var(--line);}
 .pl5 .kpi-3-grid{display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;}
 .pl5 .kpi-box{background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 9px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0;}
-.pl5 .kpi-box.is-due{border-color: var(--due-border); background: #FFFEFC;}
-.pl5 .kpi-label{font-size: 12px; font-weight: 600; color: var(--ink-3); line-height: 1.25;}
-.pl5 .kpi-val{font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.28;}
-.pl5 .kpi-box.is-due .kpi-val{color: var(--due);}
+.pl5 .kpi-box.is-due{border-color: #FDBA74; background: #FFF7ED;}
+.pl5 .kpi-box.is-crit{border-color: #FCA5A5; background: #FEF2F2;}
+.pl5 .kpi-label{font-size: 12px; font-weight: 600; color: #4B5563; line-height: 1.25;}
+.pl5 .kpi-val{font-size: 16px; font-weight: 700; color: #111827; line-height: 1.28; font-variant-numeric: tabular-nums;}
+.pl5 .kpi-box.is-due .kpi-val{color: #9A3412;}
+.pl5 .kpi-box.is-crit .kpi-val{color: #991B1B;}
 .pl5 .task-card{width: 100%; padding: 11px 12px 11px 13px; background: var(--surface); border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px;}
 .pl5 .task-card.st-doing{border-left-color: var(--brand);}
 .pl5 .task-card.st-due{border-left-color: var(--due); background: #FFFEFC;}
@@ -4852,8 +4854,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const ds = debtItems(); if (!ds.length) return '';
       const by = {}; ds.forEach(x => (by[x.shop] = by[x.shop] || []).push(x));
       const tot = ds.reduce((t, x) => t + x.amt, 0);
-      return `<div class="vh-cd warn" style="margin-bottom:14px"><div class="vh-k">ค้างจ่ายร้าน (เอาของมาก่อน)</div><div class="vh-ti o">รวม ${baht(tot)} บาท · ${Object.keys(by).length} ร้าน</div>
-        ${Object.keys(by).map(sh => `<div class="db-sh"><b>${esc(sh)}</b><span>${baht(by[sh].reduce((t, x) => t + x.amt, 0))} บ.</span></div><div class="vh-rows" style="margin-top:0">${by[sh].map(x => `<div class="vh-row"><div class="vh-dt"><b>${dShort(beToISO(x.date))}</b><small>${vehYY(beToISO(x.date))}</small></div><div class="vh-tx"><div class="vh-main">${esc(x.txt)}</div><div class="vh-sub">${x.amt ? baht(x.amt) + ' บ.' : 'ยังไม่ใส่ราคา'}${x.kind === 'bill' ? ` · <button type="button" class="linkbtn" onclick="openBillView('${qa(x.id)}')">ดูบิล</button>` : ''}</div></div><button type="button" class="vh-pay" onclick="debtPay('${x.kind}','${qa(x.id)}',this)">จ่ายแล้ว</button></div>`).join('')}</div>`).join('')}
+      return `<div class="vh-cd warn" style="margin-bottom:14px"><div class="vh-k">📒 ค้างจ่ายร้าน <span class="u-pill-warn">⚠️ ค้างจ่าย</span> · เอาของมาก่อน</div><div class="vh-ti">รวม <span class="u-num">${baht(tot)}</span> บาท · <span class="u-sub">${Object.keys(by).length} ร้าน</span></div>
+        ${Object.keys(by).map(sh => `<div class="db-sh"><b>${esc(sh)}</b><span class="u-num">${baht(by[sh].reduce((t, x) => t + x.amt, 0))} บ.</span></div><div class="vh-rows" style="margin-top:0">${by[sh].map(x => `<div class="vh-row"><div class="vh-dt"><b class="tabular">${dShort(beToISO(x.date))}</b><small class="u-sub">${vehYY(beToISO(x.date))}</small></div><div class="vh-tx"><div class="vh-main">${esc(x.txt)}</div><div class="vh-sub">${x.amt ? `<span class="u-num">${baht(x.amt)} บ.</span>` : '<span class="u-sub">ยังไม่ใส่ราคา</span>'}${x.kind === 'bill' ? ` · <button type="button" class="linkbtn" style="min-height:44px" onclick="openBillView('${qa(x.id)}')">ดูบิล</button>` : ''}</div></div><button type="button" class="vh-pay" style="min-height:44px" onclick="debtPay('${x.kind}','${qa(x.id)}',this)">จ่ายแล้ว</button></div>`).join('')}</div>`).join('')}
       </div>`;
     }
     // ===== 💸 เงินเบิกล่วงหน้า (2 ธ.ค. 69 ผู้ใช้: จำปาเบิกค่าแรง 10,000 · สิบล้อต่อกล่องเบิก 50,000) — ไม่ใช่ค่าใช้จ่าย (กันนับซ้ำ) รอหักตอนลงบิล/จ่ายจริง =====
@@ -4911,10 +4913,10 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const thisM = ym(n.getMonth() + 1, n.getFullYear()), pm = new Date(n.getFullYear(), n.getMonth() - 1, 1), lastM = ym(pm.getMonth() + 1, pm.getFullYear());
       const sumBy = suf => { const o = {}; (gData.expenses || []).filter(e => beToISO(String(e.timestamp || '').trim()).slice(0, 7) === suf).forEach(e => { o[e.category] = (o[e.category] || 0) + num(e.amount); }); return o; };
       const block = (title, o, prev) => { const tot = Object.values(o).reduce((a, b) => a + b, 0);
-        return `<div class="s6-mc${prev ? ' is-prev' : ''}"><i>${title}</i><b class="s6-big">${baht(tot)}</b><small>${BILL_CATS.filter(c => o[c]).map(c => `${c} <b>${baht(o[c])}</b>`).join(' · ') || '—'}</small></div>`; };
+        return `<div class="s6-mc${prev ? ' is-prev' : ''}"><i>${title}</i><b class="s6-big u-num">${baht(tot)}</b><small class="u-sub">${BILL_CATS.filter(c => o[c]).map(c => `${c} <b class="u-num">${baht(o[c])}</b>`).join(' · ') || '—'}</small></div>`; };
       return `<div class="sec-head"><h2>ค่าใช้จ่าย (บาท)</h2></div><div class="s6-m">${block('เดือนนี้', sumBy(thisM))}${block('เดือนก่อน', sumBy(lastM), 1)}</div>
-        <div class="sec-head"><h2>บิลล่าสุด <span class="sec-badge">${Math.min(15, bills.length)} บิล</span></h2></div>
-        <div class="srow-box">${bills.slice(0, 15).map(b => `<div class="exp-bill" onclick="openBillView('${qa(b.id)}')"><div style="min-width:0"><div class="s6-bd">${esc(b.date)}</div><div class="s6-bs">${esc(b.shop)}</div><div class="s6-bi">${esc(b.items.map(i => i.item).join(', ')).slice(0, 70)}</div></div><b>${baht(b.total)} บ.</b></div>`).join('')}</div>`;
+        <div class="sec-head"><h2>บิลล่าสุด <span class="sec-badge tabular">${Math.min(15, bills.length)} บิล</span></h2></div>
+        <div class="srow-box">${bills.slice(0, 15).map(b => `<div class="exp-bill" onclick="openBillView('${qa(b.id)}')"><div style="min-width:0"><div class="s6-bd u-sub">${esc(b.date)}</div><div class="s6-bs">${esc(b.shop)}${b.pay === 'ค้างจ่าย' ? ' <span class="u-pill-warn">⚠️ ค้างจ่าย</span>' : ''}</div><div class="s6-bi u-sub">${esc(b.items.map(i => i.item).join(', ')).slice(0, 70)}</div></div><b class="u-num">${baht(b.total)} บ.</b></div>`).join('')}</div>`;
     }
 
     function openBillView(id) {
@@ -5313,15 +5315,15 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const R = edgeRound(); if (!R || !R.left.length) return '';
       const short = R.short > 0, tight = !short && R.st && R.st.t - R.need < 0.5;
       return `<section>${td5Head('ฉีดรอบไร่ · ' + esc(R.loc))}<div class="grouped-card">${td5Row({ click: 'td5Edge()', icCls: short || tight ? 'is-due' : 'is-ok', ic: short || tight ? FM5I.wn : FM5I.ok,
-        t: `เหลือ ${R.left.length} แปลง${R.done.length ? ` · ฉีดแล้ว ${R.done.length}` : ''}`, pill: short ? '<span class="mini-pill-amber">ยาไม่พอ</span>' : tight ? '<span class="mini-pill-amber">ยาพอดี ๆ</span>' : '', warn: short,
+        t: `เหลือ ${R.left.length} แปลง${R.done.length ? ` · ฉีดแล้ว ${R.done.length}` : ''}`, pill: short ? '<span class="u-pill-crit">🔴 ยาไม่พอ</span>' : tight ? '<span class="u-pill-warn">⚠️ ยาพอดี ๆ</span>' : '', warn: short,
         s: esc(edgeLine(R).replace(/^เหลือ /, '')) })}</div></section>`;
     }
     function td5Edge() {
       const R = edgeRound(); if (!R) return;
       const row = (n, s, c) => `<div class="edge-r"><span>${esc(n)}</span><span class="tabular" style="${c ? 'color:' + c + ';font-weight:700' : ''}">${s}</span></div>`;
       td5Open('ฉีดรอบไร่ · ' + R.loc, `เริ่มรอบ ${thDate(R.start)}`,
-        td5Box('ยังเหลือ', R.left.map(x => row(edgeSub(x.p.plot_name, R.loc), `~${r1(x.t)} ถัง${x.when ? ' · ' + calLbl(x.when) : ''}<br><small style="color:#6B736E">${x.own ? 'จากครั้งก่อนของแปลงนี้' : `รอบแปลง ${x.m} ม. ÷ ${R.avg} ม./ถัง`}</small>`)).join(''))
-        + td5Box('ยา', (R.st ? row('ผสมได้อีก', `${r1(Math.floor(R.st.t * 2) / 2)} ถัง`) + R.st.mix.map(i => row(i.name, qtyPk(num(i.stock), i.name))).join('') : '') + row('ต้องใช้', `~${r1(R.need)} ถัง`, R.short > 0 ? '#B45309' : '') + (R.buy.length ? row('ควรซื้อเพิ่ม', esc(R.buy.join(' · ')), '#B45309') : ''))
+        td5Box('ยังเหลือ', R.left.map(x => row(edgeSub(x.p.plot_name, R.loc), `~${r1(x.t)} ถัง${x.when ? ' · ' + calLbl(x.when) : ''}<br><small style="color:#4B5563">${x.own ? 'จากครั้งก่อนของแปลงนี้' : `รอบแปลง ${x.m} ม. ÷ ${R.avg} ม./ถัง`}</small>`)).join(''))
+        + td5Box('ยา', (R.st ? row('ผสมได้อีก', `${r1(Math.floor(R.st.t * 2) / 2)} ถัง`) + R.st.mix.map(i => row(i.name, qtyPk(num(i.stock), i.name))).join('') : '') + row('ต้องใช้', `~${r1(R.need)} ถัง`, R.short > 0 ? '#991B1B' : '') + (R.buy.length ? row('ควรซื้อเพิ่ม', esc(R.buy.join(' · ')), '#9A3412') : ''))
         + td5Box('ฉีดแล้วรอบนี้', R.done.map(x => row(edgeSub(x.p.plot_name, R.loc), calLbl(x.iso))).join('') + R.skipped.map(p => row(edgeSub(p.plot_name, R.loc), beToISO(p.plant_date || '') ? 'ข้าม (มีนัดสับ)' : 'ข้าม · ยังไม่ปลูก ใช้รถไถสับ')).join(''))
         + `<div class="an-l4" style="margin:8px 4px">ค่าประมาณ · แปลงที่เคยฉีดใช้ถังของครั้งก่อน (ฉีดเฉพาะด้านที่มีหญ้า) · เฉลี่ยทั้งไร่ ${R.avg} ม./ถัง</div>`);
     }
@@ -6248,11 +6250,11 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         + `<div class="sheet-btn-stack">${td5Btn('ลบการให้ล่าสุด (ลงผิด)', `fuelUndo('${qa(b.lastGive.ref)}','${qa(dShort(b.lastGive.iso) + ' ' + r1(b.lastGive.qty) + ' ลิตร')}')`, 'danger-text')}</div>`);
     }
     function td5DqHtml(L) {
-      const ok = !L.length;
-      return `<section>${ok ? td5Head('ตรวจข้อมูล') : ''}<div class="grouped-card">${td5Row({ click: 'td5Dq()', icCls: ok ? 'is-ok' : 'is-audit', ic: ok ? TD5_IC.auditOk : TD5_IC.auditWarn, t: 'ตรวจข้อมูลอัตโนมัติ',
-        pill: ok ? '<span class="sec-badge is-ok">ไม่พบจุดผิด</span>' : `<span class="mini-pill-purple tabular">พบ ${L.length} จุด</span>`,
-        s: ok ? `ตรวจ ${DQ_DAYS} วันล่าสุดเรียบร้อย` : esc(L[0].t + (L[0].s ? ': ' + L[0].s : '')),
-        btn: `<button type="button" class="row-action-btn ${ok ? 'is-ghost' : 'is-ask'}" onclick="event.stopPropagation();td5Dq()">${ok ? 'ดู' : 'ดู'}</button>` })}</div></section>`;
+      const ok = !L.length, crit = !ok && L.some(o => o.stock || /ติดลบ|ข้างหน้า/.test(o.t || ''));
+      return `<section>${ok ? td5Head('ตรวจข้อมูล') : ''}<div class="grouped-card">${td5Row({ click: 'td5Dq()', icCls: ok ? 'is-ok' : crit ? 'is-car' : 'is-due', ic: ok ? TD5_IC.auditOk : TD5_IC.auditWarn, t: 'ตรวจข้อมูลอัตโนมัติ',
+        pill: ok ? '<span class="u-ok">✓ ไม่พบจุดผิด</span>' : crit ? `<span class="u-pill-crit">🔴 พบ ${L.length} จุด</span>` : `<span class="u-pill-warn">⚠️ พบ ${L.length} จุด</span>`,
+        s: ok ? `<span class="u-sub">ตรวจ ${DQ_DAYS} วันล่าสุดเรียบร้อย</span>` : esc(L[0].t + (L[0].s ? ': ' + L[0].s : '')),
+        btn: `<button type="button" class="row-action-btn ${ok ? 'is-ghost' : 'is-due'}" onclick="event.stopPropagation();td5Dq()">ดู</button>` })}</div></section>`;
     }
     function td5Dq() {
       const L = dqItems(), what = 'บันทึกซ้ำ · งานค้างนาน · ลงวันข้างหน้า · น้ำมันไม่มีงานฉีด · สต็อกติดลบ · ดาวเทียมแห้งลงไม่มีบันทึก';
@@ -7078,11 +7080,11 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         const pRow = ({ p, st }) => {
           const k = pl5St(st), pD = calcDays(p.plant_date), wD = calcDays(p.last_water_date), isNew = p.cane_type === 'อ้อยใหม่';
           const age = pD === null ? (isNew ? 'ยังไม่ปลูก' : '') : `${Math.floor(pD / 30)} ด.`, wc = waterChip(p, st, pD, wD);
-          const wTxt = !wc || wD === null ? '' : `<span class="water-ago tabular${wc.c === 'red' ? ' is-dry' : ''}">· ${wc.c === 'red' ? 'ขาดน้ำ' : 'น้ำ'} ${wD} วัน${wc.c === 'red' ? '' : 'ก่อน'}</span>`;
+          const wTxt = !wc || wD === null ? '' : wc.c === 'red' ? `<span class="u-pill-crit">🔴 ขาดน้ำ ${wD} วัน</span>` : wc.c === 'urg' ? `<span class="u-pill-warn">⚠️ น้ำ ${wD} วันก่อน</span>` : `<span class="water-ago u-sub">· น้ำ <span class="u-num">${wD}</span> วันก่อน</span>`;
           const tg = (plotTags(p).includes(TAG_SAND) ? '<span class="crop-tag">ทราย</span>' : '') + (watchesOf(p.plot_id).length ? '<span class="crop-tag" style="background:#F3EEFF;color:#5A2E8F">ฝากดู</span>' : '');
-          const pp = k === 'doing' ? '<span class="st-pill doing">กำลังทำ</span>' : k === 'due' ? '<span class="st-pill due">ถึงคิว</span>' : k === 'cut' ? '<span class="st-pill muted">ตัดแล้ว</span>' : '';
+          const pp = k === 'doing' ? '<span class="st-pill doing">กำลังทำ</span>' : k === 'due' ? (wc && wc.c === 'red' ? '<span class="u-pill-crit">🔴 ถึงคิว</span>' : '<span class="u-pill-warn">⚠️ ถึงคิว</span>') : k === 'cut' ? '<span class="st-pill muted">ตัดแล้ว</span>' : '';
           return `<button type="button" class="plot-row${k === 'doing' ? ' st-doing' : k === 'due' ? ' st-due' : ''}" onclick="openDossier('${p.plot_id}')"><div class="plot-row-left"><div class="plot-name">${esc(p.plot_name)}</div>
-            <div class="plot-meta-line tabular"><span class="plot-rai">${esc(p.area_rai)} ไร่</span><span class="crop-tag ${isNew ? 'is-new' : 'is-ratoon'}">${isNew ? 'อ้อยใหม่' : 'ตอ'}${age ? ' ' + age : ''}</span>${wTxt}${tg}</div></div><div class="plot-row-right">${pp}${PL5_CHEV}</div></button>`; };
+            <div class="plot-meta-line tabular"><span class="plot-rai u-num">${esc(p.area_rai)} ไร่</span><span class="crop-tag ${isNew ? 'is-new' : 'is-ratoon'}">${isNew ? 'อ้อยใหม่' : 'ตอ'}${age ? ` <span class="u-num">${age}</span>` : ''}</span>${wTxt}${tg}</div></div><div class="plot-row-right">${pp}${PL5_CHEV}</div></button>`; };
         // พื้นที่มีแปลงเดียว (เช่น แปดไร่) = ไม่มีหัวกาง/หุบ แสดงแถวแปลงเลย (24 พ.ย. 69 ผู้ใช้: "แปดไร่ขึ้นสองครั้ง กางหุบสับสน")
         if (g.rows.length === 1) { h += `<div class="zone-card is-open is-one${nD ? ' has-doing' : nU || nS ? ' has-due' : ''}"><div class="zone-plots">${g.show.map(pRow).join('')}</div>${nS ? `<div class="zone-one-sat">${pill}</div>` : ''}</div>`; return; }
         h += `<div class="zone-card${open ? ' is-open' : ''}${nD ? ' has-doing' : nU || nS ? ' has-due' : ''}"><button type="button" class="zone-head" aria-expanded="${open}" onclick="tglGrp('${qa(g.l)}')"><div class="zone-head-left"><div class="zone-title-line"><span class="zone-name">${esc(g.l)}</span>${pill}</div>
@@ -7114,7 +7116,9 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const next = an.isOngoing ? 'ลุยงานที่ค้างให้จบ (เสร็จแล้วกดปุ่ม งานเสร็จ)' : an.next ? esc(String(plain(an.next)).replace(/^[^\p{L}\d]+/u, '')) : '';
       const note = (p.status_note && p.status_note !== 'nan' && p.status_note !== '-') ? plain(p.status_note.replace('[กำลังทำ]', '')).replace(/\s*\|\s*/g, ' · ').replace(/(\d\d)\/(\d\d)\/(\d{4})/g, m => dShort(beToISO(m))).trim() : '';
       const W = watchesOf(pid);
-      h += `<section style="display:flex;flex-direction:column;gap:8px"><div class="kpi-3-grid tabular">${kpi(isNew ? 'อายุจากปลูก' : 'อายุตอ', ageM !== null ? (ageM ? ageM + ' เดือน' : ageD + ' วัน') : (isNew ? 'ยังไม่ปลูก' : '—'))}${kpi('น้ำล่าสุด', wD !== null ? (wD === 0 ? 'วันนี้' : wD + ' วันก่อน') : 'ยังไม่มี', wc && wc.c === 'red' ? 'is-due' : '')}${kpi('ฉีดยารวม', totalSprayTanks ? r1(totalSprayTanks) + ' ถัง' : '0 ถัง')}</div>
+      const wKpiCls = wc && wc.c === 'red' ? 'is-crit' : wc && wc.c === 'urg' ? 'is-due' : '';
+      const wKpiVal = wD !== null ? `${wc && wc.c === 'red' ? '🔴 ' : wc && wc.c === 'urg' ? '⚠️ ' : ''}${wD === 0 ? 'วันนี้' : wD + ' วันก่อน'}` : 'ยังไม่มี';
+      h += `<section style="display:flex;flex-direction:column;gap:8px"><div class="kpi-3-grid tabular">${kpi(isNew ? 'อายุจากปลูก' : 'อายุตอ', ageM !== null ? (ageM ? ageM + ' เดือน' : ageD + ' วัน') : (isNew ? 'ยังไม่ปลูก' : '—'))}${kpi('น้ำล่าสุด', wKpiVal, wKpiCls)}${kpi('ฉีดยารวม', totalSprayTanks ? r1(totalSprayTanks) + ' ถัง' : '0 ถัง')}</div>
         ${next || note || W.length ? `<div class="task-card ${an.isOngoing ? 'st-doing' : an.isUrg ? 'st-due' : 'st-ok'}"><div class="next-card-row"><div style="min-width:0;flex:1">
           ${an.isOngoing && note ? `<div class="next-kicker">กำลังทำ</div><div class="next-text" style="font-weight:600;margin-bottom:4px">${esc(note)}</div>` : ''}
           ${next ? `<div class="next-kicker">ถัดไป</div><div class="next-text">${next}</div>` : ''}
@@ -8317,13 +8321,14 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 
       const row = it => {
         const st = stockState(it), q = num(it.stock), pt = num(it.per_tank), open = stockOpenId === it.item_id;
-        const flag = st === 'neg' ? '<span class="srow-tag bad">ติดลบ</span>' : st === 'low' ? '<span class="srow-tag bad">ใกล้หมด</span>' : '';
+        const flag = st === 'neg' ? '<span class="u-pill-crit">🔴 ติดลบ</span>' : q === 0 ? '<span class="u-pill-crit">🔴 หมด</span>' : st === 'low' ? '<span class="u-pill-warn">⚠️ ใกล้หมด</span>' : '';
         const l = (gData.stockLogs || []).find(x => x.item_name === it.name && String(x.ref_log_id || '').indexOf('⚖') === 0);
-        const sub = l ? `นับล่าสุด ${esc(l.timestamp)}` : '<span style="color:#8A4100">ยังไม่เคยนับ</span>';
+        const sub = l ? `<span class="u-sub">นับล่าสุด ${esc(l.timestamp)}</span>` : '<span class="u-warn">⚠️ ยังไม่เคยนับ</span>';
+        const qCls = q <= 0 ? 'u-crit' : 'u-num';
         return `<div class="srow ${st === 'neg' || st === 'low' ? 'srow-bad' : q === 0 ? 's6-zero' : ''} ${open ? 'open' : ''}">
           <button type="button" class="srow-main" onclick="tglStockRow('${qa(it.item_id)}')">
             <span class="srow-l"><span class="srow-n">${esc(it.name)} ${flag}</span><span class="srow-s">${sub}</span></span>
-            <span class="srow-q ${q < 0 ? 'text-danger' : ''}">${fmtQty(it, q)}${pt > 0 && q > 0 ? `<span class="srow-s d-block text-end">≈ ${Math.floor(q / pt)} ถัง</span>` : ''}${q === 0 && st !== 'neg' && st !== 'low' ? '<span class="d-block text-end"><span class="s6-out">หมด</span></span>' : ''}</span>
+            <span class="srow-q ${qCls}">${fmtQty(it, q)}${pt > 0 && q > 0 ? `<span class="srow-s u-sub d-block text-end">≈ ${Math.floor(q / pt)} ถัง</span>` : ''}</span>
           </button>
           ${open ? `<div class="srow-act">
             ${it.note ? `<div class="small text-muted mb-2">${esc(it.note)}${pt > 0 ? ` · ใช้ ${pt} ${esc(it.unit)}/ถัง` : ''}</div>` : ''}
@@ -14149,13 +14154,13 @@ Export.table.toDrive({
       return { v, why, pct, f3, wait: ck && !rainAfter ? 0 : Math.max(0, needD - dr) };
     }
     function spotPanel() { // ก้อน 4 สถานะ 3: การ์ดผล แดง/ส้ม/เขียว + เหตุผลเป็นข้อ + ปุ่มบอกผล 2×2
-      const sp = fmSpot, w = sp.where, r = sp.res, ic = { 'ยังไม่ควรเข้า': ['🔴', 'st-danger', 'is-danger', 'danger', 'ไม่ควรเข้า'], 'ก้ำกึ่ง ลองเดินดู': ['🟠', 'st-amber', 'is-due', 'amber', 'ดูหน้างานก่อน'], 'น่าจะเข้าได้': ['🟢', 'st-ok', 'is-ok', 'done', 'เข้าได้'] };
+      const sp = fmSpot, w = sp.where, r = sp.res, ic = { 'ยังไม่ควรเข้า': ['🔴', 'st-danger', 'u-crit', 'u-pill-crit', '🔴 ไม่ควรเข้า'], 'ก้ำกึ่ง ลองเดินดู': ['⚠️', 'st-amber', 'u-warn', 'u-pill-warn', '⚠️ ดูหน้างานก่อน'], 'น่าจะเข้าได้': ['🟢', 'st-ok', 'u-ok', 'u-ok', '✓ เข้าได้'] };
       const head = (body) => fm5Sheet(`🚜 รถเข้า${sp.src}ได้ไหม`, `${esc(w.name)} · ${sp.ll.lat.toFixed(5)}, ${sp.ll.lng.toFixed(5)}`, false, body, `<button type="button" class="sec-toggle-btn" onclick="spotClose()">ปิด</button>`);
       if (!r) return head(sp.err ? `<button type="button" class="task-inline-btn is-doing" style="width:100%" onclick="spotOpen(fmSpot.ll,fmSpot.src)">${sp.err}</button>` : '<div class="an-l3" style="padding:6px 2px">⏳ กำลังดึงฝนของจุดนี้…</div>');
       const c = ic[r.v] || ic['ก้ำกึ่ง ลองเดินดู'];
       const st = [['น้ำขัง', 'is-danger'], ['แฉะ เข้าไม่ได้', 'is-danger'], ['ชื้น ก้ำกึ่ง', 'is-due'], ['หมาด เข้าได้', 'is-doing']];
       return head(`<div class="task-card ${c[1]}"><div class="an-l1">ผลประเมินจากฝนจริง ความชื้นดิน และประวัติจุดนี้</div>
-          <div class="an-l2 ${c[2]}"><span class="tabular">${c[0]} ${r.v}${r.v === 'ยังไม่ควรเข้า' && r.wait ? ` · รออีก ~${r.wait} วัน` : ''}</span><span class="st-pill ${c[3]}">${c[4]}</span></div>
+          <div class="an-l2 ${c[2]}"><span class="tabular">${c[0]} ${r.v}${r.v === 'ยังไม่ควรเข้า' && r.wait ? ` · รออีก ~${r.wait} วัน` : ''}</span><span class="${c[3]}">${c[4]}</span></div>
           <ul class="reason-list tabular">${r.why.map(x => `<li>${esc(x)}</li>`).join('')}<li>ฝนพยากรณ์ 3 วัน ~${r.f3} มม.${r.f3 >= 5 ? ' (ถ้าตก ต้องนับวันใหม่)' : ''}</li></ul>
           <div class="an-l4" style="margin-top:3px">ค่าประมาณ — ลองขุดลึกคืบ ปั้นดินแตกร่วน = เข้าได้ · เหนียวติดมือ/มีน้ำซึม = รอ · ดูแล้วกดบอกผล แอปจะจำจุดนี้</div></div>
         <div class="spot-feedback-grid" role="group" aria-label="บอกผลหน้างาน">${st.map(x => `<button type="button" class="task-inline-btn ${x[1]}" onclick="spotSave('${x[0]}',this)">${x[0]}</button>`).join('')}</div>`);

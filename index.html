@@ -9495,7 +9495,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           chat.msgs.forEach(m => { if (m.ai && m.state === 'draft' && chLive(m)) m.state = 'old'; }); // การ์ดวันก่อนที่ยังไม่บันทึก คงไว้ให้กดบันทึกได้ ไม่เอามารวมกับเรื่องใหม่
           const ph = r.photos || [], th = pics.length ? pics.map(p => p.th) : (reuse ? reuse.th : []);
           const items = (r.items || []).map(it => chatNorm(it, ph)).filter(Boolean);
-          chatDateFix(items, txt); chAssetGuard(items, txt, r, pics.length || (reuse ? 1 : 0)); chAddGuard(items, txt); chFixPlots(items, txt); chRemPlot(items, txt, r); chFinMerge(items); chPlotGuard(items, prevDraft.length ? chat.msgs.filter(m => m.me).slice(-4).map(m => String(m.t || '').split('→').pop()).join(' ') : txt, r); /* แก้การ์ดต่อ/ตอบชิป: ชื่อแปลงอยู่ในข้อความก่อน ๆ (เดิมถาม "ฉีดแปลงไหน" ซ้ำ) */ chJobGuard(items, txt, r); if (!prevDraft.length) chCarry(items, txt); chArea(items, txt); items.forEach(chSpray); chSprayMerge(items); chChemTanks(items, chat.msgs.filter(m => m.me).slice(-3).map(m => m.t || '').reverse()); chKeepDraft(items, prevDraft, txt); chOngoing(items, txt); chFutAct(items); chRemClose(items); chTodoAsk(items, txt, r);
+          chatDateFix(items, txt); chAssetGuard(items, txt, r, pics.length || (reuse ? 1 : 0)); chAddGuard(items, txt); chFixPlots(items, txt); chRemPlot(items, txt, r); chFinMerge(items); chPlotGuard(items, prevDraft.length ? chat.msgs.filter(m => m.me).slice(-4).map(m => String(m.t || '').split('→').pop()).join(' ') : txt, r); /* แก้การ์ดต่อ/ตอบชิป: ชื่อแปลงอยู่ในข้อความก่อน ๆ (เดิมถาม "ฉีดแปลงไหน" ซ้ำ) */ chJobGuard(items, txt, r); if (!prevDraft.length) chCarry(items, txt); chRoadNote(items, txt, r); chOngoingDup(items, r); chArea(items, txt); items.forEach(chSpray); chSprayMerge(items); chChemTanks(items, chat.msgs.filter(m => m.me).slice(-3).map(m => m.t || '').reverse()); chKeepDraft(items, prevDraft, txt); chOngoing(items, txt); chFutAct(items); chRemClose(items); chTodoAsk(items, txt, r);
           items.sort((a, b) => chGrp(a) - chGrp(b)); // งานที่ทำ → นัด → รอทำ
           const ask = (r.ask || []).filter(q => !(/ถัง/.test(q.q || '') && items.some(it => it.group === 'ฉีดยา') && items.every(it => it.group !== 'ฉีดยา' || chTanks(it.quantity)))); // รู้ถังแล้ว (เช่น คิดจากลิตร) ไม่ถามซ้ำ
           if (items.some(it => it.type === 'activity' && it.group === 'ฉีดยา' && !chTanks(it.quantity)) && !ask.some(q => /ถัง/.test(q.q || '')))
@@ -9570,6 +9570,31 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     // 23 พ.ย. 69 ทดสอบแชตด้วยข้อความจริง 15 ข้อ AI พลาด 3 แบบ → ด่านนี้แก้ให้แน่นอน (ไม่พึ่งกฎ prompt อย่างเดียว)
     // กฎกลาง "ใช้ต่อเนื่อง" (29 พ.ย. 69): งานเดียวกัน (กลุ่ม+รายละเอียด) ที่จดใน 3 วันก่อน แล้วข้อความนี้ไม่บอกคน/รถ = ใช้ของงานล่าสุดนั้น (พื้นที่เดียวกันก่อน) ใส่ unsure ให้ตรวจ
     // ทำฝั่งเว็บ เพราะ Gemini ไม่ทำตามกฎนี้ (ทดสอบจริง "ฉีดรอบไร่ต่อ กระทู้ ขวาถนน" ได้ workers ว่าง) · พูดว่า "คนงาน" ไม่บอกชื่อ = ไม่เติม
+    // 3 ธ.ค. 69: "พรไปดันหินคลุกแถวหนองกระทู้" AI ลงเป็นงานรถไถของ 4 แปลง → งานถนน/หินคลุกไม่ใช่งานของแปลง ("แถว…" = บอกที่) ลงเป็นบันทึกงานของคนงาน (นับวันทำงาน ไม่ลงผังแปลง)
+    function chRoadNote(items, txt, r) {
+      const pn = id => (gData.plots.find(p => p.plot_id === id) || {}).plot_name || id;
+      items.forEach((it, i) => {
+        if (it.type !== 'activity' || !/หินคลุก|ลงหิน|ดันหิน|เกลี่ยหิน|ซ่อมถนน|ถมถนน|ทำถนน|ปรับถนน/.test(String(it.detail || '') + ' ' + String(it.remark || ''))) return;
+        const veh = (it.equipment || []).map(e => String(e).replace(/^(New Holland|Kubota)\s+/i, '').replace(/\s+\d+\s*แรงม้า$/, '')).join(' + ');
+        const loc = [...new Set((it.plots || []).map(id => plotLoc(pn(id))))].join(', ');
+        const text = (veh ? `รถไถ ${veh} (${it.detail})` : it.detail) + (loc ? ` ถนนแถว${loc}` : '') + (it.remark ? ' · ' + it.remark : '');
+        items[i] = { type: 'note', cat: 'งานถนน', text, amount: 0, date: it.date, date_to: it.date_to || '', workers: (it.workers || []).slice(), photos: [], photo_ids: [], unsure: [], nid: 'N' + Date.now() + i };
+        if (r && Array.isArray(r.ask)) r.ask = r.ask.filter(q => !/แปลง/.test(String(q.k || '') + String(q.q || '')));
+      });
+    }
+    // 3 ธ.ค. 69: "สับหญ้า กล้วยใหม่ ค้างไว้ก่อน ยังไม่เสร็จ" แต่แปลงมีงานเดียวกัน "กำลังทำ" อยู่แล้ว (2 ธ.ค.) → AI จดงานใหม่ซ้อน (รถผิดคันด้วย) → ตัดออก บอกว่ายังค้างอยู่
+    function chOngoingDup(items, r) {
+      const pn = id => (gData.plots.find(p => p.plot_id === id) || {}).plot_name || id;
+      const said = [];
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i]; if (it.type !== 'activity' || !it.ongoing || !(it.plots || []).length) continue;
+        const on = (it.plots || []).map(id => (gData.activities || []).find(a => a.plot_id === id && /^\[⏳/.test(a.remark || '') && a.activity_group === it.group && dash(a.activity_detail) === String(it.detail || '').trim()));
+        if (on.some(a => !a)) continue;
+        items.splice(i, 1);
+        said.push(`${it.detail} ${it.plots.map(pn).join(', ')} ยังค้างอยู่แล้ว (เริ่ม ${thDate(beToISO(String(on[0].timestamp).split(' ')[0]))}${on[0].operator && on[0].operator !== '-' ? ' · ' + on[0].operator : ''}) ไม่ต้องจดใหม่ · ทำเสร็จเมื่อไรพิมพ์ "เสร็จแล้ว"`);
+      }
+      if (said.length && r) r.reply = said.join('\n') + (items.length ? '\n' + (r.reply || '') : '');
+    }
     function chCarry(items, txt) {
       if (/คนงาน/.test(String(txt || ''))) return;
       const pn = id => (gData.plots.find(p => p.plot_id === id) || {}).plot_name || id;

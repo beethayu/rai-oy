@@ -703,7 +703,7 @@
     .vh-k{font-size:13px;color:#4B5563;font-weight:600}.vh-ti{font-size:17px;font-weight:700;margin:2px 0 4px}.vh-ti.g{color:#1F5E3B}.vh-ti.o{color:#9A3412}.vh-ti.r{color:#991B1B}
     .vh-mi{display:flex;gap:10px;padding:8px 0;border-top:1px solid #EEECE4;align-items:center}
     .vh-ic{width:34px;height:34px;flex:none;border-radius:10px;background:#E3EFE6;display:flex;align-items:center;justify-content:center;font-size:18px}
-    .vh-x{flex:1;min-width:0}.vh-x b{font-size:15px}.vh-x div{font-size:13px;color:#6B736E}
+    .vh-mi-op{flex-wrap:wrap}.vh-mi-op .vh-dots{align-self:center}.vh-mi-op .vh-op{flex:1 1 100%}.vh-x{flex:1;min-width:0}.vh-x b{font-size:15px}.vh-x div{font-size:13px;color:#6B736E}
     .vh-bar{height:6px;background:#EEECE4;border-radius:4px;margin-top:5px}.vh-bar i{display:block;height:6px;border-radius:4px}
     .vh-gh{display:flex;justify-content:space-between;font-weight:700;color:#1F5E3B;font-size:16px;margin:14px 4px 6px}.vh-gh span+span{font-weight:500;color:#6B736E;font-size:14px}
     .vh-ro{position:relative;padding-left:20px}.vh-ro:before{content:'';position:absolute;left:6px;top:6px;bottom:0;width:2px;background:#D3D1C6}
@@ -3518,7 +3518,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2" id="actHeader">
           <h6 class="modal-title fw-bold" id="actTitle">บันทึกงาน</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3">
           <input type="hidden" id="act_pid"><input type="hidden" id="edit_log_id">
@@ -3702,7 +3702,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header text-white py-2" style="background:#1F5E3B">
           <button type="button" class="pl5-back" data-bs-dismiss="modal" aria-label="ย้อนกลับ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>แปลง</button><h6 class="modal-title fw-bold" id="dosTitle">📓 แฟ้มประวัติแปลงแบบละเอียด</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3 mbody" id="dosBody"></div>
       </div>
@@ -3715,7 +3715,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title fw-bold" id="inspTitle">📌 รายละเอียดงาน & บันทึกเหตุการณ์หน้างาน</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3">
           <div id="inspDetailBox" class="p-2 bg-light rounded border mb-3"></div>
@@ -3752,7 +3752,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title fw-bold" id="aeTitle">🔧 อัปเดตข้อมูลรถ / พญานาค / คนงาน</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3">
           <input type="hidden" id="ae_name"><input type="hidden" id="ae_cat">
@@ -3824,7 +3824,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header bg-dark text-white py-2">
           <h6 class="modal-title fw-bold" id="phTitle">📷 รูป</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-2" id="phBody"></div>
       </div>
@@ -3834,7 +3834,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
   <div class="modal fade v5h" id="regModal" tabindex="-1" data-back="ทะเบียน">
     <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
       <div class="modal-content">
-        <div class="modal-header mhd py-2"><h6 class="modal-title fw-bold" id="regTitle">🪪 ต่อทะเบียน</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header mhd py-2"><h6 class="modal-title fw-bold" id="regTitle">🪪 ต่อทะเบียน</h6><button type="button" class="btn-close" aria-label="ปิด" data-bs-dismiss="modal"></button></div>
         <div class="modal-body p-3">
           <input type="hidden" id="rg_name">
           <div id="rg_newbox"><label class="small fw-bold">ชื่อรถ</label><input type="text" class="form-control mb-2" id="rg_newname" placeholder="เช่น หกล้อ ขาว / กระบะ"></div>
@@ -3863,7 +3863,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title" id="ahTitle">📜 ประวัติซ่อม</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3 mbody" id="ahBody"></div>
         <div class="modal-footer vh-foot" id="ahFoot"></div>
@@ -3878,7 +3878,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title">แบตเตอรี่รถ</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3 mbody">
           <input type="radio" class="d-none" name="bat_mode" id="bm_swap" checked>
@@ -3919,7 +3919,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title fw-bold">ตรวจบิลก่อนบันทึก</h6>
-          <button type="button" class="btn-close btn-close-white" onclick="cancelBill()"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" onclick="cancelBill()"></button>
         </div>
         <div class="modal-body p-3" id="bill-body"></div>
         <div class="modal-footer py-2 d-flex gap-2">
@@ -3935,7 +3935,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title fw-bold">บิล</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3" id="billview-body"></div>
       </div>
@@ -3947,7 +3947,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title">บันทึกผลผลิต</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3 mbody td5">
           <div class="v5b">
@@ -3976,7 +3976,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title">ฝากดูแปลง</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3 mbody td5"><div class="v5b">
           <div class="sec-head v5-sh"><div class="sec-title-wrap"><h2 class="sec-title">ต้องทำอะไร</h2></div><span class="status-sub">เลือก 1 อย่าง</span></div>
@@ -3996,7 +3996,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title" id="setTitle">ตั้งค่า</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3 mbody v6">
           <div class="seg-bar" id="setSeg"></div>
@@ -4104,7 +4104,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title" id="rockTitle">จุดหินคลุก</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3 mbody" id="rock-body"></div>
       </div>
@@ -4116,7 +4116,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title">ปักจุดลงหิน</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
           <div id="rkMap"></div>
@@ -4179,7 +4179,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title" id="wxTitle">พยากรณ์อากาศ</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3 mbody v6" id="wx-body"><div class="seg-bar" id="wxTopSeg"></div><div id="wx-in"></div><div id="sugar-body"></div></div>
       </div>
@@ -4191,7 +4191,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title">ฝนประจำพื้นที่</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3 mbody td5" id="clim-body"></div>
       </div>
@@ -4202,7 +4202,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title" id="wpTitle">แผนน้ำ</h6>
-          <button type="button" class="btn-close btn-close-white" onclick="wpClose()"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" onclick="wpClose()"></button>
         </div>
         <div class="modal-body">
           <div id="wpMap"></div>
@@ -4217,7 +4217,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
   <div class="modal fade v5h" id="chemModal" tabindex="-1" data-back="สต็อก">
     <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
       <div class="modal-content">
-        <div class="modal-header mhd py-2"><h6 class="modal-title">คลังยา + สูตรของไร่</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header mhd py-2"><h6 class="modal-title">คลังยา + สูตรของไร่</h6><button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button></div>
         <div class="modal-body v6" style="background:#F4F3EC" id="chem-body"></div>
       </div>
     </div>
@@ -4227,7 +4227,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title">ขั้นตอนอ้อยใหม่ / อ้อยตอ</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3 mbody" id="flow-body" style="background:#F4F5F1"></div>
       </div>
@@ -4238,7 +4238,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title">น้ำในดิน (ประมาณ)</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3 mbody td5" id="soil-body"></div>
       </div>
@@ -4249,7 +4249,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title">ดาวเทียมรายแปลง</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3 mbody" id="sat-body"></div>
       </div>
@@ -4261,7 +4261,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title">รูปคู่ ก่อน / หลัง</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3 mbody">
           <img id="rockPairImg" style="width:100%;border-radius:12px;display:block;" alt="รูปคู่ก่อนหลัง">
@@ -4279,7 +4279,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title">ฝนตก แปลงไหนบ้าง</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3 mbody">
           <div class="msub">ฝนตกนับเป็นการให้น้ำ วันน้ำของแปลงที่ติ๊กจะเริ่มนับใหม่จากวันที่ฝนตก</div>
@@ -4302,7 +4302,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title fw-bold" id="stTitle">📥 รับของเข้า</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3">
           <input type="hidden" id="st_name"><input type="hidden" id="st_mode">
@@ -4330,7 +4330,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       <div class="modal-content">
         <div class="modal-header mhd py-2">
           <h6 class="modal-title fw-bold" id="itTitle">📦 รายการสต็อก</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" aria-label="ปิด" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3">
           <input type="hidden" id="it_id">
@@ -8216,7 +8216,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         if (mo && next) { const d = new Date(next + 'T00:00:00'); d.setMonth(d.getMonth() - mo); last = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
         const dl = next ? dayDiff(t0, next) : null; // วันที่เหลือ (ไม่มีวัน = null)
         const left = dl !== null ? dl : kmLeft !== null ? Math.round(kmLeft / 30) : 9999, span = last ? dayDiff(last, next) : 0; // left ใช้เรียงลำดับ · นัดไมล์ล้วน ≈ 30 กม./วัน
-        const item = String(r.text || '').replace(new RegExp('\\s*(' + keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\s*', 'i'), ' ').trim();
+        const item = String(r.text || '').replace(new RegExp('\\s*(' + keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\s*', 'i'), ' ').replace(/^[\s·\-]+/, '').trim();
         const late = (dl !== null && dl < 0) || (kmLeft !== null && kmLeft <= 0), soon = (dl !== null && dl <= Math.max(30, Number(r.lead_days) || 0)) || (kmLeft !== null && kmLeft <= 1500);
         return { r, item: item || r.text, next, last, left, dl, mo, dueKm, kmLeft, pct: span ? Math.max(0, Math.min(100, (1 - left / span) * 100)) : 0, st: late ? 'late' : soon ? 'soon' : 'ok' };
       });
@@ -8369,8 +8369,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       $('ahFoot').innerHTML = (vehPics.length ? `<div class="vh-pv">${vehPics.map((p, i) => `<span><img src="data:image/jpeg;base64,${p.th}" alt="รูปรอส่ง"><button type="button" aria-label="เอารูปออก" onclick="vehPics.splice(${i},1);vehRender()">✕</button></span>`).join('')}</div>` : '') + `<div class="vh-qc">${vehQPart ? `<button type="button" class="vh-chip on" onclick="vehQPart=false;vehRender()">✓ 🛒 อะไหล่ต้องซื้อ</button><span class="vh-qh">บรรทัดละ 1 อย่าง · แตะอีกทีเพื่อกลับ</span>` : `
           <button type="button" class="vh-chip${!vehQDate ? ' on' : ''}" onclick="vehQDate='';vehRender()">วันนี้</button>
           <label class="vh-chip vh-dp${vehQDate ? ' on' : ''}">📅 ${vehQDate ? dShort(qd) + (qn === 1 ? ' (พรุ่งนี้)' : qn === -1 ? ' (เมื่อวาน)' : '') + (qn > 0 ? ' · นัด' : '') : 'เลือกวัน'}<input type="date" value="${qd}" onchange="vehQDate=this.value===todayISO()?'':this.value;vehRender()"></label>
-          ${a.category !== 'Pump' && qn <= 0 ? `<button type="button" class="vh-chip${vehQShop ? ' on' : ''}" onclick="vehQShop=!vehQShop;vehRender()">${vehQShop ? '✓ ' : ''}รถเข้าร้านแล้ว</button>` : ''}
-          ${a.category !== 'Pump' && qn <= 0 ? `<button type="button" class="vh-chip" onclick="vehQPart=true;vehQShop=false;vehRender()">🛒 อะไหล่ต้องซื้อ</button>` : ''}`}</div>
+          ${a.category !== 'Pump' && qn <= 0 ? `<button type="button" class="vh-chip${vehQShop ? ' on' : ''}" onclick="vehQShop=!vehQShop;vehRender()">${vehQShop ? '✓ ' : ''}เข้าร้านแล้ว</button>` : ''}
+          ${a.category !== 'Pump' && qn <= 0 ? `<button type="button" class="vh-chip" onclick="vehQPart=true;vehQShop=false;vehRender()">🛒 อะไหล่</button>` : ''}`}</div>
         <div class="vh-qb">${qn <= 0 || vehQPart ? '<button type="button" class="ch-cam" aria-label="ถ่ายรูปหรือเลือกรูป" onclick="vehCam()">📷</button>' : ''}<textarea id="vhTxt" rows="1" placeholder="${vehQPart ? 'เช่น ลูกหมากปีกนก 2 ตัว' : qn > 0 ? 'นัดอะไร เช่น ไปเช็คร้านช่างนุ' : 'จดเรื่องคันนี้ เช่น ชาร์จแบต'}" oninput="vehDraft=this.value;this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(vehDraft)}</textarea><button type="button" class="ch-send" id="vhSave" aria-label="บันทึก" onclick="vehQPart?vehPartAdd():vehQuick()">➤</button></div>`;
       const ACT = (id, body) => vehRowOpen === id ? `<div class="vh-op">${body}</div>` : '';
       const dots = id => `<button type="button" class="vh-dots${vehRowOpen === id ? ' on' : ''}" aria-label="ตัวเลือก" onclick="vehRow('${qa(id)}')">⋯</button>`;
@@ -8379,7 +8379,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const pick = remPick(name);
       if (pick.length) h += `<div class="vh-cd warn"><div class="vh-k">🔔 เตือนตอนรับรถกลับ</div>${pick.map(r => `<div class="vh-row"><div class="vh-dt"><b>🔔</b><small>ตอนรับรถ</small></div><div class="vh-tx"><div class="vh-main">${esc(String(r.text).replace(new RegExp('\\s*(' + [a.name, eqS(a.name)].map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\s*$', 'i'), '') || r.text)}</div></div>${dots(r.rem_id)}
           ${ACT(r.rem_id, `<button type="button" class="bigbtn bigbtn-main" onclick="vehApptDone('${qa(r.rem_id)}',1)">ทำแล้ว</button><button type="button" class="bigbtn bigbtn-out vh-del" onclick="vehApptDone('${qa(r.rem_id)}',0)">ยกเลิก</button>`)}</div>`).join('')}</div>`;
-      const appts = vehRems(a).filter(r => (!r.repeat || /^อยู่ร้าน:/.test(r.on_event || '')) && beToISO(r.date)).sort((x, y) => beToISO(x.date).localeCompare(beToISO(y.date)));
+      const appts = vehRems(a).filter(r => (/^อยู่ร้าน:/.test(r.on_event || '') || !r.repeat && !(remDueKm(r) > 0)) && beToISO(r.date)) // 3 ธ.ค. 69 Tester-UX: นัดตามไมล์ที่มีวันด้วย เดิมขึ้นทั้งกล่องนี้และ "บำรุงตามระยะ" → อยู่กล่องบำรุงอย่างเดียว (มีปุ่ม ⋯ ทำแล้ว/ยกเลิก).sort((x, y) => beToISO(x.date).localeCompare(beToISO(y.date)));
       if (appts.length) h += `<div class="vh-cd warn"><div class="vh-k">นัด / เตือน คันนี้</div>${appts.map(r => {
         const iso = beToISO(r.date), n = dayDiff(todayISO(), iso), txt = String(r.text).replace(new RegExp('^\\s*(' + [a.name, eqS(a.name)].map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\s*·?\\s*', 'i'), '');
         const call1 = /^อยู่ร้าน:/.test(r.on_event || ''), go = call1 ? 'โทรแล้ว' : /ร้าน|อู่|ช่าง|ซ่อม|เช็ค/.test(txt) ? 'ไปแล้ว รถอยู่ร้าน' : 'ทำแล้ว';
@@ -8396,9 +8396,10 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           const dTxt = m.next ? (m.dl < 0 ? 'เลยมา ' + regMD(isoToBE(m.next)) : m.dl === 0 ? 'วันนี้' : 'อีก ' + regMD(isoToBE(m.next))) : '';
           const dPart = m.next ? `${m.last ? `เปลี่ยน ${dShort(m.last)} → ` : ''}ครั้งหน้า <span class="u-num">${dShort(m.next)}</span> (${urgDayHtml(m.dl, dTxt)})` : 'ครบที่';
           const kmPart = m.dueKm > 0 ? `${m.next ? ' · หรือ ' : ' '}<span class="u-num">${m.dueKm.toLocaleString('en-US')} กม.</span>${m.kmLeft !== null ? ` (${urgKmHtml(m.kmLeft)})` : ''}` : '';
-          return `<div class="vh-mi"><div class="vh-ic">${/น้ำมันเครื่อง/.test(m.item) ? '🛢️' : /กรอง/.test(m.item) ? '🧽' : /ยาง/.test(m.item) ? '🛞' : /แบต/.test(m.item) ? '🔋' : '🔧'}</div><div class="vh-x"><b>${esc(m.item)}${m.r.repeat ? ' · ' + repTxt(m.r.repeat) : ''}</b>
+          const one = !m.r.repeat; // นัดครั้งเดียว (ตามไมล์) = กด ⋯ ทำแล้ว/ยกเลิกได้ตรงนี้
+          return `<div class="vh-mi${one ? ' vh-mi-op' : ''}"><div class="vh-ic">${/น้ำมันเครื่อง/.test(m.item) ? '🛢️' : /กรอง/.test(m.item) ? '🧽' : /ยาง/.test(m.item) ? '🛞' : /แบต/.test(m.item) ? '🔋' : /เบรก|เบรค/.test(m.item) ? '🛑' : '🔧'}</div><div class="vh-x"><b>${esc(m.item)}${m.r.repeat ? ' · ' + repTxt(m.r.repeat) : ''}</b>
           <div class="tabular" style="color:#4B5563">${dPart}${kmPart}</div>
-          ${m.last ? `<div class="vh-bar"><i style="width:${Math.max(3, m.pct)}%;background:${m.st === 'late' ? '#991B1B' : m.st === 'soon' ? '#9A3412' : '#1F5E3B'}"></i></div>` : ''}</div></div>`;
+          ${m.last ? `<div class="vh-bar"><i style="width:${Math.max(3, m.pct)}%;background:${m.st === 'late' ? '#991B1B' : m.st === 'soon' ? '#9A3412' : '#1F5E3B'}"></i></div>` : ''}</div>${one ? dots(m.r.rem_id) + ACT(m.r.rem_id, `<button type="button" class="bigbtn bigbtn-main" onclick="vehApptDone('${qa(m.r.rem_id)}',1)">ทำแล้ว</button><button type="button" class="bigbtn bigbtn-out vh-del" onclick="vehApptDone('${qa(m.r.rem_id)}',0)">ยกเลิกนัด</button>`) : ''}</div>`;
         }).join('')}
         ${sug.map(k => { const l = lastOf(k); return `<div class="vh-mi"><div class="vh-ic" style="background:#EEE">🛢️</div><div class="vh-x"><b style="color:#6B736E">${k}</b><div>${l ? `จดล่าสุด ${dShort(beToISO(l.timestamp))} · ยังไม่ได้ตั้งรอบ` : 'ยังไม่เคยจด'} · พิมพ์ในแชต "${esc(eqS(a.name))} เปลี่ยน${k} ไมล์ … ทุก 6 เดือน เตือนด้วย"</div></div></div>`; }).join('')}
       </div>`;

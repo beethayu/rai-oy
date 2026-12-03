@@ -132,7 +132,15 @@
         if (m && m[1] !== APP_BUILD && !/__/.test(m[1])) { updNew = m[1]; updGo(false); }
       }).catch(() => {}).finally(() => { updChecking = false; });
     }
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkUpdate(); setTimeout(dataResume, 800); } });
+    // 3 ธ.ค. 69: กลับเข้าแอป (iOS เปิดค้างไว้เบื้องหลัง) เดิมไม่โหลดข้อมูลใหม่ → ของที่บันทึกจากที่อื่นไม่ขึ้นจนกว่าจะปัดปิดแอป
+    // ไปเบื้องหลังเกิน 45 วิ แล้วกลับมา = โหลดข้อมูลล่าสุดเบื้องหลัง (ไม่ทำตอนกำลังพิมพ์/บันทึก/วาดแผนที่ ฯลฯ → updBusy)
+    let dataHidAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) dataHidAt = Date.now(); });
+    function dataResume() {
+      if (document.hidden || !dataHidAt || Date.now() - dataHidAt < 45000 || typeof loadFresh !== 'function' || typeof gData === 'undefined' || !gData) return;
+      if (updBusy()) return setTimeout(dataResume, 15000);
+      dataHidAt = 0; loadFresh(true);
+    }
     window.addEventListener('pageshow', () => setTimeout(checkUpdate, 1500));
     setInterval(checkUpdate, 600000);
     window.addEventListener('load', () => {

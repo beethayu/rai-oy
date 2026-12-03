@@ -7,6 +7,8 @@
 - รายละเอียดฟีเจอร์ที่เสร็จแล้ว (ชื่อฟังก์ชัน ชีต เหตุผลตัดสินใจ) → ต่อท้าย HISTORY.md แล้วตัดออกจาก PROJECT.md
 - สิ่งที่ผู้ใช้ชอบ/ไม่ชอบใหม่ → เพิ่มใน PROJECT.md หนึ่งบรรทัด (อย่าซ้ำกับสกิล beethayu-mobile-app)
 - roadmap.json: done เก็บแค่ 10 รายการล่าสุด · PROJECT.md เกิน 150 บรรทัด ให้ย้ายส่วนเก่าไป HISTORY.md ก่อนจบ
+- ไฟล์ >300 บรรทัดใช้ `grep -n` อ่าน ±30 บรรทัด · รีวิวใช้ `review_pack.py --diff` (1 ก้อน/แชต) · ส่งงานข้าม agent ใช้ใบงาน ≤15 บรรทัด (ไม่แนบแชต/ไฟล์เต็ม)
+- แก้โค้ดรัน `e2e.mjs` เฉพาะเคส (ชุดเต็มก่อนส่ง) · ตัด dump/stack >30 บรรทัด · จบงานหรือ >25 tool calls สรุป ≤5 บรรทัดแล้วเตือนเปิดแชตใหม่
 
 **ด่านตรวจ `tools/check.mjs`** — รันก่อน push: `node tools/check.mjs` · Action รันก่อน deploy ทุกครั้ง ไม่ผ่าน = ไม่ขึ้นจริง
 - ตรวจ: JS ไม่พัง (index.html, gas/) · ขนาด PROJECT.md / roadmap · กฎ iOS · API_URL = DEPLOYMENT_ID · APP_BUILD

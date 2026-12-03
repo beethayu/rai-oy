@@ -888,9 +888,11 @@ async function expectVisible(page, sel, msg) {
 }
 
 // ---------- รัน ----------
+const filters = process.argv.slice(2);
+const runCases = filters.length ? cases.filter((c) => filters.some((k) => c.name.includes(k))) : cases;
 let failed = 0;
 const t0 = Date.now();
-for (const c of cases) {
+for (const c of runCases) {
   const s = Date.now();
   let app;
   try {
@@ -910,5 +912,6 @@ for (const c of cases) {
 }
 await browser.close();
 server.close();
-console.log(`${failed ? '❌' : '✅'} ผ่าน ${cases.length - failed}/${cases.length} เคส · ${((Date.now() - t0) / 1000).toFixed(1)} วิ`);
+const filterNote = filters.length ? ` · รันเฉพาะ ${runCases.length}/${cases.length} เคส` : '';
+console.log(`${failed ? '❌' : '✅'} ผ่าน ${runCases.length - failed}/${runCases.length} เคส${filterNote} · ${((Date.now() - t0) / 1000).toFixed(1)} วิ`);
 process.exit(failed ? 1 : 0);

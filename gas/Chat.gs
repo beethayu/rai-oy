@@ -260,7 +260,16 @@ function chatParse(text, ctx, images, reuse) {
   }
   const fresh = pics.length > 0 && !photoIds.length;
   const hist = (ctx.history || []).slice(-8).map(h => (h.me ? 'ผู้ใช้: ' : 'ผู้ช่วย: ') + h.t).join('\n');
-  const prompt = CHAT_RULES_ + chatAliasTxt_() +
+  const rulesTxt = Array.isArray(ctx.rules) && ctx.rules.length
+    ? '\n\nกติกาเพิ่มเติมที่เจ้าของไร่สอนไว้ (มีน้ำหนักสูงกว่ากฎทั่วไป):\n' +
+      ctx.rules.slice(-80).map(r => {
+        const cat = String(r && r.category || 'ทั่วไป').trim().slice(0, 200);
+        const ph = String(r && r.phrase || '').trim().slice(0, 200);
+        const mn = String(r && r.meaning || '').trim().slice(0, 200);
+        return ph && mn ? `- [${cat}] "${ph}" => ${mn}` : '';
+      }).filter(Boolean).join('\n')
+    : '';
+  const prompt = CHAT_RULES_ + chatAliasTxt_() + rulesTxt +
     (ctx.date_default ? '\n\nผู้ใช้เลือกวันในปฏิทิน: ctx.date_default = ' + ctx.date_default + ' → ข้อความที่ไม่บอกวัน ให้ทุกรายการใช้ date = ctx.date_default แทน today · ถ้า date_default หลัง today = เรื่องที่วางแผน/นัดไว้ ใช้ type reminder เท่านั้น (ห้าม activity)' : '') +
     '\n\nctx = ' + JSON.stringify({ today: ctx.today, plots: ctx.plots, workers: ctx.workers, tractors: ctx.tractors,
       trucks: ctx.trucks, pumps: ctx.pumps, vehicles: ctx.vehicles || [], advances: ctx.advances || undefined, reminders: ctx.reminders || undefined, areas: ctx.areas || undefined, soil: ctx.soil || undefined, soil_checks: ctx.soil_checks || undefined, chems: ctx.chems || [], fuel: ctx.fuel || undefined, flow: ctx.flow || undefined, stats: ctx.stats || undefined, date_default: ctx.date_default || undefined, draft: ctx.draft || null }) +
@@ -345,6 +354,49 @@ const PLOT_PHOTO_H_ = ['photo_id', 'timestamp', 'plot_id', 'file_ids', 'diagnosi
 // · {fn:'watch', plotIds, reason, note} · {fn:'opt', category, name}
 // · {fn:'asset', asset, event, detail, shop, place, date(พ.ศ.), plates:[{role,plate}], photo_ids, mileage, current_mileage} (ไมล์สูงสุด → Assets.odometer)
 // · {fn:'plotphoto', plotIds, diagnosis, note, date(พ.ศ.), photo_ids}
+function saveChatRule(p) {
+  p = p || {};
+  const phrase = String(p.phrase || '').trim();
+  const meaning = String(p.meaning || '').trim();
+  const category = String(p.category || 'ทั่วไป').trim() || 'ทั่วไป';
+  if (!phrase || !meaning) throw new Error('กรุณากรอกคำ/วลี และความหมายให้ครบ');
+  return withLock_(() => {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sh = getOrCreate_(ss, 'ChatRules', ['rule_id', 'phrase', 'meaning', 'category', 'created_at']);
+    const id = String(p.rule_id || '').trim();
+    if (id) {
+      const data = sh.getDataRange().getDisplayValues();
+      for (let i = 1; i < data.length; i++) {
+        if (data[i][0] === id) {
+          const rg = sh.getRange(i + 1, 2, 1, 3);
+          rg.setNumberFormat('@');
+          rg.setValues([[phrase, meaning, category]]);
+          return readAll_(ss);
+        }
+      }
+    }
+    const newId = id || ('CR' + Date.now());
+    appendRows_(sh, [[newId, phrase, meaning, category, getTodayStr()]]);
+    return readAll_(ss);
+  });
+}
+
+function deleteChatRule(ruleId) {
+  const id = String(ruleId || '').trim();
+  if (!id) throw new Error('ไม่พบรหัสกติกา');
+  return withLock_(() => {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sh = ss.getSheetByName('ChatRules');
+    if (sh && sh.getLastRow() > 1) {
+      const data = sh.getDataRange().getDisplayValues();
+      for (let i = data.length - 1; i >= 1; i--) {
+        if (data[i][0] === id) { sh.deleteRow(i + 1); break; }
+      }
+    }
+    return readAll_(ss);
+  });
+}
+
 function chatApply(ops, rid) {
   return withLock_(() => {
     const ss = SpreadsheetApp.getActiveSpreadsheet();

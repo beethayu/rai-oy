@@ -4053,6 +4053,15 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           </div>
           <button type="button" class="btn btn-success w-100 fw-bold mb-4" onclick="saveSettingsUI()" id="btnSetSave">บันทึกการตั้งค่า</button>
 
+          <div class="card-sec" id="set_chat_rules_sec">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+              <h6 class="mb-0">🧠 พจนานุกรม / กติกาของไร่</h6>
+              <button type="button" class="btn btn-outline-success fw-bold" style="min-height:44px;font-size:14px;border-radius:10px" onclick="openChatRuleModal()">+ สอนคำใหม่</button>
+            </div>
+            <div class="bill-lbl mb-2">สอนคำเรียกเฉพาะ ชื่อเล่นรถ ชื่อย่อแปลง หรือรูปแบบงานให้ AI จำได้เอง</div>
+            <div id="list_chat_rules"></div>
+          </div>
+
           <div class="srow-h mt-0">รายชื่อในฟอร์มบันทึกงาน</div>
           <div class="card-sec">
             <h6>คนงาน</h6>
@@ -4097,7 +4106,38 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     </div>
   </div>
 
-  
+  <div class="modal fade v5h" id="chatRuleModal" tabindex="-1" data-back="ย้อน">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+      <div class="modal-content">
+        <div class="modal-header mhd py-2">
+          <h6 class="modal-title" id="cr_title">🧠 สอนคำ / กติกาของไร่</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-3">
+          <input type="hidden" id="cr_id">
+          <div class="mb-3">
+            <label class="bill-lbl fw-bold" for="cr_phrase" style="font-size:14px">คำ/วลีที่พิมพ์</label>
+            <input type="text" class="form-control" id="cr_phrase" placeholder="เช่น เอารถใหญ่, แปลงป๊า, ตัดเหมา" style="font-size:16px;min-height:44px">
+          </div>
+          <div class="mb-3">
+            <label class="bill-lbl fw-bold" for="cr_meaning" style="font-size:14px">ให้ AI เข้าใจว่า</label>
+            <textarea class="form-control" id="cr_meaning" rows="2" placeholder="เช่น หมายถึงรถหกล้อ Isuzu NPR หรือ ลงหมวดรถไถ detail ริปเปอร์ 2 ขา" style="font-size:16px"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="bill-lbl fw-bold" for="cr_cat" style="font-size:14px">หมวด</label>
+            <select class="form-select" id="cr_cat" style="font-size:16px;min-height:44px">
+              <option value="ทั่วไป">ทั่วไป</option>
+              <option value="แปลง">แปลง</option>
+              <option value="รถ-คนงาน">รถ-คนงาน</option>
+              <option value="งานไร่">งานไร่</option>
+              <option value="นอกไร่">นอกไร่</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-success w-100 fw-bold" id="cr_save" style="min-height:44px;font-size:15px;border-radius:12px" onclick="saveChatRuleUI()">บันทึกกติกา</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <input type="file" accept="image/*" multiple id="rockFile" style="display:none" onchange="onRockFile(this)">
   <div class="modal fade v5h" id="rockModal" tabindex="-1" data-back="หินคลุก">
     <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
@@ -8830,6 +8870,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       $('list_worker').innerHTML = workers.map(v => chip('Worker', v)).join('');
       $('list_tractor').innerHTML = tractors.map(v => chip('Tractor', v)).join('');
       $('list_truck').innerHTML = trucks.map(v => chip('Truck', v)).join('');
+      renderChatRulesList();
 
       // ฟอร์มตั้งค่า
       $('set_token').value = '';
@@ -8845,6 +8886,46 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       $('set_fbase').value = S('FERT_PRESET_BASE') || ''; $('set_frat').value = S('FERT_PRESET_RATOON') || '';
       $('set_status').innerHTML = S('NOTIFY_ENABLED') === 'เปิด'
         ? `เปิดอยู่ · ส่งทุกวัน ${$('set_time').value} น.${S('LAST_NOTIFY') ? ` · ส่งล่าสุด ${S('LAST_NOTIFY')}` : ''}` : 'ยังปิดอยู่';
+    }
+
+    function renderChatRulesList() {
+      const box = $('list_chat_rules'); if (!box) return;
+      const list = gData.chatRules || [];
+      if (!list.length) { box.innerHTML = '<div class="small text-muted" style="font-size:13.5px">ยังไม่มีคำที่สอนไว้ (กด "+ สอนคำใหม่" หรือปุ่ม "🧠 สอนคำ" ในแชต)</div>'; return; }
+      box.innerHTML = list.map(r => `<div class="d-flex align-items-start gap-2 py-2" style="border-top:1px solid #EEF2EE">
+        <div class="flex-fill" style="min-width:0">
+          <div style="font-size:14.5px;font-weight:700;color:#16241B"><span class="badge bg-light text-success border me-1" style="font-size:13px">${esc(r.category || 'ทั่วไป')}</span>${esc(r.phrase)}</div>
+          <div style="font-size:13.5px;color:#4B524E;word-break:break-word">→ ${esc(r.meaning)}</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary" style="min-height:44px;min-width:44px;font-size:13.5px" onclick="openChatRuleModal('${qa(r.rule_id)}')">แก้</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" style="min-height:44px;min-width:44px;font-size:13.5px" onclick="delChatRule('${qa(r.rule_id)}')">ลบ</button>
+      </div>`).join('');
+    }
+    function openChatRuleFromMsg(mi) {
+      const pre = (chat.msgs.slice(0, mi).reverse().find(x => x.me) || {}).t || '';
+      openChatRuleModal('', pre);
+    }
+    function openChatRuleModal(id, prePhrase) {
+      const r = id ? (gData.chatRules || []).find(x => x.rule_id === id) : null;
+      $('cr_id').value = r ? r.rule_id : '';
+      $('cr_title').innerText = r ? '🧠 แก้คำที่สอนไว้' : '🧠 สอนคำ / กติกาของไร่';
+      $('cr_phrase').value = r ? (r.phrase || '') : String(prePhrase || '').trim();
+      $('cr_meaning').value = r ? (r.meaning || '') : '';
+      $('cr_cat').value = r ? (r.category || 'ทั่วไป') : 'ทั่วไป';
+      showM('chatRuleModal');
+    }
+    function saveChatRuleUI() {
+      const phrase = $('cr_phrase').value.trim(), meaning = $('cr_meaning').value.trim(), category = $('cr_cat').value || 'ทั่วไป', rule_id = $('cr_id').value.trim();
+      if (!phrase || !meaning) return alert('กรุณากรอกคำ/วลี และความหมายให้ครบ');
+      const btn = $('cr_save'); btn.disabled = true;
+      callApi('saveChatRule', [{ rule_id, phrase, meaning, category }])
+        .then(d => { init(d); hideModal('chatRuleModal'); planToast('✅ บันทึกกติกาแล้ว'); })
+        .catch(e => alert('❌ บันทึกไม่ได้: ' + e.message))
+        .finally(() => { btn.disabled = false; });
+    }
+    function delChatRule(id) {
+      if (!confirm('ลบคำที่สอนไว้นี้?')) return;
+      callApi('deleteChatRule', [id]).then(d => { init(d); planToast('🗑️ ลบกติกาแล้ว'); }).catch(e => alert('❌ ลบไม่ได้: ' + e.message));
     }
 
     function saveSettingsUI(quiet) {
@@ -9289,6 +9370,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         advances: advOpenList().map(a => ({ to: a.to, asset: a.asset || undefined, job: a.job || undefined, amount: num(a.amount), date: beToISO(a.date) })), // เบิกที่ยังไม่หัก — กันลงซ้ำ
         reminders: (gData.reminders || []).map(r => ({ id: r.rem_id, text: r.text, date: beToISO(r.date), repeat: r.repeat || undefined, on_pickup: r.on_event ? r.on_event.replace(/^รับรถ:/, '') : undefined, due_km: num(r.due_km) || undefined })),
         guards: (gData.guards || []).slice(-12).map(g => { const st = guardStat(g); return { area: g.area, plots: guardPlots(g), workers: g.workers, start: st.s, part: g.start_part, end: st.open ? '' : st.e, nights: st.nights, days: st.days, open: st.open }; }),
+        rules: (gData.chatRules || []).map(r => ({ phrase: r.phrase, meaning: r.meaning, category: r.category || 'ทั่วไป' })),
         draft: last ? last.items.map(it => { const c = { ...it }; delete c.areas; delete c.sel; delete c.photo_ids; delete c.known; delete c.exists; return c; }) : null,
         history: chat.msgs.slice(-8).map(m => ({ me: !!m.me, t: m.t || '' }))
       };
@@ -10008,7 +10090,9 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     }
     function chPlainHtml(mi, live) {
       const m = chat.msgs[mi];
-      if (!m.plainAsk) return `<button type="button" class="chp-btn" onclick="chatPlainAsk(${mi},true)" ${live ? '' : 'disabled'}>📝 จดเป็นบันทึกธรรมดาไว้ก่อน</button>`;
+      if (!m.plainAsk) {
+        return `<div class="d-flex gap-2 px-3 pb-2"><button type="button" class="chp-btn flex-fill m-0" style="min-height:44px;font-size:14px" onclick="chatPlainAsk(${mi},true)" ${live ? '' : 'disabled'}>📝 จดธรรมดาไว้ก่อน</button><button type="button" class="chp-btn m-0" style="width:auto;min-height:44px;font-size:14px;padding:8px 14px;border-style:solid;border-color:#C9DDD0;color:#1F5E3B;background:#F4FAF6" onclick="openChatRuleFromMsg(${mi})" ${live ? '' : 'disabled'}>🧠 สอนคำ</button></div>`;
+      }
       const s = chPlainSrc(mi);
       return `<div class="chp-box">จะลงที่ <b>${esc(s.where)}</b>${s.photos.length ? ` · รูป ${s.photos.length}` : ''} — ข้อความเดิมคำต่อคำ ไม่ลงงาน/สต็อก (การ์ดข้างบนไม่บันทึก)<div class="chp-txt">${esc(s.text || 'ส่งรูป')}</div></div>
         <div class="ch-acts" style="padding-top:0"><button type="button" class="btn btn-light flex-fill" onclick="chatPlainAsk(${mi},false)" ${live ? '' : 'disabled'}>ไม่ใช่</button>

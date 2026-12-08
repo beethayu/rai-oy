@@ -304,6 +304,7 @@ function readAll_(ss) {
     reminders: readRem_(ss),
     notes: readSheet_(ss, 'Notes'),
     advances: readSheet_(ss, 'Advances'),
+    chatRules: readSheet_(ss, 'ChatRules'),
     soilChecks: readSheet_(ss, 'SoilChecks').slice(-60),
     waterPlans: readSheet_(ss, 'WaterPlans'),
     flows: readSheet_(ss, 'Flow'),

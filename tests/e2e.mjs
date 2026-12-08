@@ -912,6 +912,25 @@ test('ราคาอ้อยขั้นต้น 69/70: สูตร caneByCc
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
 });
 
+test('แชต: ระบบสอนคำ/กติกาของไร่ (ChatRules) แสดงในตั้งค่า, เปิดแผ่นสอนคำ, และส่งเข้า chatCtx().rules', async ({ page, errors }) => {
+  await page.evaluate(() => {
+    gData.chatRules = [{ rule_id: 'CR1', phrase: 'เอารถใหญ่', meaning: 'หมายถึงรถหกล้อ Isuzu NPR', category: 'รถ-คนงาน' }];
+    renderChatRulesList();
+    openSet();
+  });
+  await page.locator('#setModal.show').waitFor();
+  const secTxt = await page.locator('#set_chat_rules_sec').innerText();
+  expect(secTxt.includes('พจนานุกรม / กติกาของไร่') && secTxt.includes('เอารถใหญ่') && secTxt.includes('Isuzu NPR'), 'หน้าตั้งค่าไม่แสดงรายการ ChatRules');
+  const rules = await page.evaluate(() => chatCtx().rules);
+  expect(rules.length === 1 && rules[0].phrase === 'เอารถใหญ่' && rules[0].category === 'รถ-คนงาน', `chatCtx().rules ไม่ตรง: ${JSON.stringify(rules)}`);
+  await page.evaluate(() => openChatRuleModal('', 'แปลงป๊า'));
+  await page.locator('#chatRuleModal.show').waitFor();
+  const phraseVal = await page.locator('#cr_phrase').inputValue();
+  expect(phraseVal === 'แปลงป๊า', `ช่องคำ/วลีไม่รับค่าตั้งต้น: ${phraseVal}`);
+  await page.evaluate(() => hideModal('chatRuleModal'));
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+});
+
 async function expectVisible(page, sel, msg) {
   expect(await page.locator(sel).isVisible(), msg);
 }

@@ -883,6 +883,31 @@ test('หมุดจุดปัญหา: ย้ายหมุดเดิม
   },
 });
 
+test('ราคาอ้อยขั้นต้น 69/70: สูตร caneByCcs ถูกต้อง · แสดง 1,100 และ ±66 ใน td5SugarCard, sugarStripHtml, sugarRender', async ({ page, errors }) => {
+  const r = await page.evaluate(() => {
+    const calc = [10, 12, 12.61, 9].map((c) => caneByCcs(c));
+    sugar = null; sugarErr = '';
+    const cardNoSugar = td5SugarCard();
+    sugar = { price: 18.1, prev: 18.0, chg: 0.1, pct: 0.56, time: '09:00', series: [['2026-11', 18.0], ['2026-12', 18.1]] };
+    const cardWithSugar = td5SugarCard();
+    sgInline = true;
+    const strip = sugarStripHtml();
+    sugarRender();
+    const renderHtml = $('sugar-body').innerHTML;
+    $('cane-ccs-in').value = '12.61';
+    caneCcsUpdate('12.61');
+    const ccsOut = $('cane-ccs-out').textContent;
+    return { calc, cardNoSugar, cardWithSugar, strip, renderHtml, ccsOut };
+  });
+  expect(JSON.stringify(r.calc) === JSON.stringify([1100, 1232, 1272.26, 1034]), `สูตร caneByCcs ผิด: ${JSON.stringify(r.calc)}`);
+  expect(r.cardNoSugar.includes('1,100') && r.cardNoSugar.includes('66'), 'td5SugarCard ตอนยังไม่โหลดน้ำตาลไม่แสดง 1,100 / ±66');
+  expect(r.cardWithSugar.includes('1,100') && r.cardWithSugar.includes('66'), 'td5SugarCard ตอนโหลดน้ำตาลแล้วไม่แสดง 1,100 / ±66');
+  expect(r.strip.includes('1,100') && r.strip.includes('66'), 'sugarStripHtml ไม่แสดง 1,100 / ±66');
+  expect(r.renderHtml.includes('1,100') && r.renderHtml.includes('66') && r.renderHtml.includes('69/70'), 'sugarRender ไม่แสดงการ์ดราคาอ้อย 69/70');
+  expect(r.ccsOut.includes('1,272.26'), `ช่องคำนวณ CCS แสดงผลผิด: ${r.ccsOut}`);
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+});
+
 async function expectVisible(page, sel, msg) {
   expect(await page.locator(sel).isVisible(), msg);
 }

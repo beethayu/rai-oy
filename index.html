@@ -6154,7 +6154,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     }
     function td5SugarCard() {
       sugarLoad();
-      if (!sugar) return `<button type="button" class="tele-card" onclick="${sugarErr ? 'sugarLoad(true);render()' : 'openSugar()'}"><div class="tele-head"><span class="tele-label">น้ำตาลโลก</span>${TD5_CHEV}</div><div class="tele-value-row"><span class="tele-big">–</span></div><div class="tele-sub">${sugarErr ? 'โหลดไม่ได้ · แตะลองใหม่' : 'กำลังโหลด…'}</div></button>`;
+      const baseLine = `<div class="tele-sub tabular" style="margin-top:2px">ขั้นต้น ${CANE_ANNOUNCED.season}: ${CANE_ANNOUNCED.base.toLocaleString()} บ. (±${CANE_ANNOUNCED.ccsStep}/CCS)</div>`;
+      if (!sugar) return `<button type="button" class="tele-card" onclick="${sugarErr ? 'sugarLoad(true);render()' : 'openSugar()'}"><div class="tele-head"><span class="tele-label">น้ำตาลโลก</span>${TD5_CHEV}</div><div class="tele-value-row"><span class="tele-big">–</span></div><div class="tele-sub">${sugarErr ? 'โหลดไม่ได้ · แตะลองใหม่' : 'กำลังโหลด…'}</div>${baseLine}</button>`;
       const up = sugar.chg >= 0, S = (sugar.series || []).slice(-20).map(x => num(x[1])).filter(Boolean);
       let spark = '';
       if (S.length > 2) {
@@ -6165,7 +6166,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       }
       return `<button type="button" class="tele-card${sgInline ? ' is-on' : ''}" onclick="sgInline=!sgInline;wxInline=false;render()"><div class="tele-head"><span class="tele-label">น้ำตาลโลก</span><span class="chev">${sgInline ? '▴' : TD5_CHEV}</span></div>
         <div class="tele-value-row tabular"><span class="tele-big">${sugar.price}</span><span class="tele-unit">¢/ปอนด์</span></div>
-        <div class="tele-sub tabular" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span class="tele-delta${up ? '' : ' is-dn'}">${up ? '+' : ''}${num(sugar.chg).toFixed(2)}</span><span>เมื่อวาน ${num(sugar.prev).toFixed(2)}</span></div>${spark}</button>`;
+        <div class="tele-sub tabular" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span class="tele-delta${up ? '' : ' is-dn'}">${up ? '+' : ''}${num(sugar.chg).toFixed(2)}</span><span>เมื่อวาน ${num(sugar.prev).toFixed(2)}</span></div>${baseLine}${spark}</button>`;
     }
     function td5Detail() { // รายละเอียดที่กาง (ใช้ตัววาดเดิมของแบบ A แล้วตัดเอาเฉพาะส่วนรายละเอียด)
       const s = wxInline ? wxStripHtml() : sgInline ? sugarStripHtml() : ''; const i = s.indexOf('<div class="td-wx-detail">');
@@ -16206,9 +16207,11 @@ Export.table.toDrive({
     // ================= ราคาน้ำตาลโลก → คาดราคาอ้อยขั้นต้น =================
     // จุดแต่ละฤดู อ่านจากกราฟที่ผู้ใช้ส่งมา (2 พ.ย. 69) [ฤดู, น้ำตาล ¢/ปอนด์, ราคาอ้อยขั้นต้น บาท/ตัน] — แก้เป็นตัวเลขจริงได้ที่นี่
     const SUGAR_SEASONS = [['61/62', 12.55, 700], ['62/63', 13.25, 750], ['63/64', 16.0, 920], ['64/65', 20.05, 1070],
-      ['65/66', 20.15, 1080], ['66/67', 27.35, 1420], ['67/68', 21.8, 1160], ['68/69', 15.2, 890]];
+      ['65/66', 20.15, 1080], ['66/67', 27.35, 1420], ['67/68', 21.8, 1160], ['68/69', 15.2, 890], ['69/70', 20.47, 1100]];
+    const CANE_ANNOUNCED = { season: '69/70', date: '3 ธ.ค. 69', base: 1100, ccsStep: 66, estNation: 1222.54, estZone4: 1176.82, ccsAvg: 12.61, zone4Ccs: 11.43 };
+    const caneByCcs = c => Math.round((CANE_ANNOUNCED.base + (num(c) - 10) * CANE_ANNOUNCED.ccsStep) * 100) / 100;
     const SUGAR_TTL = 60 * 60000;
-    let sugar = null, sugarLoading = false, sugarErr = '', sugarErrAt = 0;
+    let sugar = null, sugarLoading = false, sugarErr = '', sugarErrAt = 0, caneCcsVal = 12;
     try { sugar = JSON.parse(lsGet('raioy_sugar') || 'null'); } catch (e) { sugar = null; }
     // เส้นตรง least squares: อ้อย = a × น้ำตาล + b
     const sugarFit = (() => {
@@ -16232,11 +16235,19 @@ Export.table.toDrive({
     const SUGAR_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>';
     function sugarStripHtml() {
       sugarLoad();
-      if (!sugar) return tdaStrip(sugarErr ? 'sugarLoad(true);render()' : 'openSugar()', TDA_IC.sugar, 'ราคาน้ำตาลโลก · คาดอ้อย', sugarErr ? 'โหลดไม่ได้ · แตะเพื่อลองใหม่' : 'กำลังโหลด…', '');
+      const annLine = `ราคาอ้อยขั้นต้น ${CANE_ANNOUNCED.season}: ${CANE_ANNOUNCED.base.toLocaleString()} บ./ตัน (10 CCS · ขึ้น/ลง ±${CANE_ANNOUNCED.ccsStep} บ./CCS)`;
+      if (!sugar) {
+        const body = sgInline ? `<div class="td-wx-detail"><div class="td-4l" style="padding:0"><div class="td-4l-k">ประกาศ กอน. (${CANE_ANNOUNCED.date})</div>
+          <div class="td-4l-b"><b>${annLine}</b></div><div class="td-4l-n">${sugarErr ? 'ยังโหลดราคาน้ำตาลโลกไม่ได้' : 'กำลังโหลดราคาน้ำตาลโลก…'}</div></div>
+          <button type="button" class="td-btn-out td-wx-more" onclick="openSugar()">คำนวณ CCS · กราฟ ›</button></div>` : '';
+        return tdaStrip('sgInline=!sgInline;render()', TDA_IC.sugar, 'ราคาน้ำตาลโลก · คาดอ้อย', sugarErr ? `โหลดไม่ได้ · ${annLine}` : annLine, '', body);
+      }
       const up = sugar.chg >= 0, cp = canePrice(sugar.price).toLocaleString();
       const body = sgInline ? `<div class="td-wx-detail"><div class="td-4l" style="padding:0"><div class="td-4l-k">ICE Sugar No.11 (ตลาดโลก)</div>
         <div class="td-4l-h ${up ? 'ok' : 'warn'}">${sugar.price} ¢/ปอนด์ (${up ? '+' : ''}${num(sugar.chg).toFixed(2)} · ${up ? '+' : ''}${sugar.pct}%)</div>
-        <div class="td-4l-b">คาดราคาอ้อยขั้นต้น <b>≈ ${cp} บาท/ตัน</b></div><div class="td-4l-n">คิดจากราคาน้ำตาลวันนี้ · ราคาจริงใช้ราคาช่วงกำหนดราคา (ค่าประมาณ)</div></div>
+        <div class="td-4l-b">คาดราคาอ้อยขั้นต้น <b>≈ ${cp} บาท/ตัน</b></div>
+        <div class="td-4l-b"><b>${annLine}</b></div>
+        <div class="td-4l-n">คิดจากราคาน้ำตาลวันนี้ · ราคาจริงใช้ราคาช่วงกำหนดราคา (ค่าประมาณ)</div></div>
         <button type="button" class="td-btn-out td-wx-more" onclick="openSugar()">กราฟ · ย้อนหลัง ›</button></div>` : '';
       return tdaStrip('sgInline=!sgInline;render()', TDA_IC.sugar, 'ราคาน้ำตาลโลก · คาดอ้อย', `${sugar.price} ¢/lb · คาด ≈ ${cp} บ./ตัน`, `<span class="${up ? 'sg-up' : 'sg-dn'}">${up ? '+' : ''}${num(sugar.chg).toFixed(2)}</span>`, body);
     }
@@ -16260,7 +16271,7 @@ Export.table.toDrive({
       const f = sugarFit;
       g += `<line x1="${X(11)}" y1="${Y(f.a * 11 + f.b)}" x2="${X(29.5)}" y2="${Y(f.a * 29.5 + f.b)}" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="5 4"/>`;
       // จุดที่อยู่ใกล้กันเลื่อนป้ายออกข้าง ไม่ให้ทับ
-      const off = { '61/62': [-7, 4, 'end'], '62/63': [-7, -4, 'end'], '64/65': [-10, 22, 'end'], '65/66': [8, -6, 'start'], '68/69': [-7, -4, 'end'] };
+      const off = { '61/62': [-7, 4, 'end'], '62/63': [-7, -4, 'end'], '64/65': [-10, 22, 'end'], '65/66': [8, -6, 'start'], '68/69': [-7, -4, 'end'], '69/70': [-8, -10, 'end'] };
       SUGAR_SEASONS.forEach(([n, x, y]) => {
         const [dx, dy, an] = off[n] || [0, -9, 'middle'];
         g += `<circle cx="${X(x)}" cy="${Y(y)}" r="5" fill="#3B82C4"/><text x="${X(x) + dx}" y="${Y(y) + dy}" font-size="10.5" fill="#3E4742" text-anchor="${an}">${n}</text>`;
@@ -16288,11 +16299,36 @@ Export.table.toDrive({
       g += `<circle cx="${X(li)}" cy="${Y(series[li][1])}" r="4" fill="#E07B00"/>`;
       return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="ราคาน้ำตาลโลกย้อนหลัง 1 ปี">${g}</svg>`;
     }
+    function caneCcsUpdate(val) {
+      caneCcsVal = num(val);
+      const out = $('cane-ccs-out');
+      if (out) out.textContent = String(val == null ? '' : val).trim() === '' ? '–' : caneByCcs(caneCcsVal).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' บ./ตัน';
+    }
     function sugarRender() {
       const B = $('sugar-body');
-      if (!sugar) { B.innerHTML = `<div class="msub">${sugarErr ? 'โหลดราคาไม่ได้ (' + esc(sugarErr) + ')' : 'กำลังโหลดราคา…'}</div>${sugarErr ? '<button class="btn btn-success w-100" onclick="sugarLoad(true)">ลองใหม่</button>' : ''}`; return; }
+      const ccsList = [10, 11, 11.5, 12, 12.61, 13, 14];
+      const annCard = `
+        <div class="card-sec">
+          <h6>ราคาอ้อยขั้นต้น ฤดู ${CANE_ANNOUNCED.season} (มติ กอน. ${CANE_ANNOUNCED.date} · รอ ครม.)</h6>
+          <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2 mb-2">
+            <div><span class="srow-s">ฐาน 10 CCS = </span><b style="font-size:20px;color:#1F5E3B">${CANE_ANNOUNCED.base.toLocaleString()} บ./ตัน</b></div>
+            <div class="srow-s">ขึ้น/ลง <b style="color:#A35400">±${CANE_ANNOUNCED.ccsStep} บ./ตัน ต่อ 1 CCS</b></div>
+          </div>
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <input id="cane-ccs-in" type="text" inputmode="decimal" class="form-control" style="font-size:16px;min-height:44px;max-width:120px" value="${caneCcsVal}" aria-label="ค่า CCS" oninput="caneCcsUpdate(this.value)">
+            <button type="button" class="btn btn-success" style="min-height:44px;white-space:nowrap" onclick="caneCcsUpdate($('cane-ccs-in').value)">คำนวณ</button>
+            <div class="ms-auto text-end"><div class="srow-s">ราคาหน้าลาน</div><b id="cane-ccs-out" class="tabular" style="font-size:18px;color:#1F5E3B">${caneByCcs(caneCcsVal).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} บ./ตัน</b></div>
+          </div>
+          <div class="d-flex flex-wrap gap-1 mb-2">${ccsList.map(c => `<button type="button" class="btn btn-sm btn-outline-secondary tabular" style="min-height:44px;min-width:44px" onclick="$('cane-ccs-in').value='${c}';caneCcsUpdate(${c})">${c}</button>`).join('')}</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-bottom:8px">${ccsList.map(c => `<div class="tabular" style="background:#F6F8F7;border-radius:8px;padding:6px 8px;font-size:13px"><div class="srow-s">${c} CCS</div><b>${caneByCcs(c).toLocaleString('th-TH', { maximumFractionDigits: 2 })} บ.</b></div>`).join('')}</div>
+          <div class="srow-s">ประมาณการเขต 4 (สุพรรณบุรี) ${CANE_ANNOUNCED.estZone4.toLocaleString()} บ. (CCS ${CANE_ANNOUNCED.zone4Ccs}) · ทั่วประเทศ ${CANE_ANNOUNCED.estNation.toLocaleString()} บ. (CCS ${CANE_ANNOUNCED.ccsAvg})</div>
+        </div>`;
+      if (!sugar) {
+        B.innerHTML = annCard + `<div class="card-sec"><div class="msub">${sugarErr ? 'โหลดราคาตลาดโลกไม่ได้ (' + esc(sugarErr) + ')' : 'กำลังโหลดราคาน้ำตาลโลก…'}</div>${sugarErr ? '<button class="btn btn-success w-100" onclick="sugarLoad(true)">ลองใหม่</button>' : ''}</div>`;
+        return;
+      }
       const up = sugar.chg >= 0, f = sugarFit, vs = (sugar.series || []).map(p => p[1]);
-      B.innerHTML = `
+      B.innerHTML = annCard + `
         <div class="card-sec">
           <div class="d-flex justify-content-between align-items-start">
             <div><div class="srow-s">น้ำตาลโลก Sugar No.11 (สัญญาใกล้สุด)</div>

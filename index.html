@@ -3289,6 +3289,10 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 .ph-sel { min-height: 44px; font-size: 16px; padding: 0 10px; border-radius: 10px; border: 1px solid #D1D5DB; background: #fff; color: #111827; flex: 1; min-width: 150px; }
 .ph-stage { overflow: auto; max-height: 65vh; border-radius: 10px; background: #111827; padding: 4px; }
 .ph-stage img { display: block; height: auto; border-radius: 6px; transition: width .15s ease; }
+/* การ์ดงานซ่อมค้างหน้ารถ (QUEUE ข้อ 5) */
+#assetHistModal .vh-todo-meta { font-size: 13px; font-weight: 600; color: #9A3412; }
+#assetHistModal .vh-todo-more { width: 100%; min-height: 44px; margin-top: 8px; padding: 0 12px; border: 1px solid #F2C9A5; border-radius: 10px; background: #FFFBF5; color: #9A3412; font-size: 13.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#assetHistModal .vh-todo-more:active { background: #FDEBD7; }
 /* ก้อน 11 สต็อก & ค่าใช้จ่าย (stock-v1) */
 #stock-view.v6 .chem-open,#stock-view.v6 .s6-bill{display:flex;align-items:center;gap:11px;width:100%;border:1px solid var(--border);background:#fff;color:inherit;border-radius:var(--radius);box-shadow:var(--shadow);padding:11px 12px;margin:10px 0 2px;text-align:left}
 #stock-view.v6 .chem-open>span:first-child,#stock-view.v6 .s6-ic{width:36px;height:36px;border-radius:10px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
@@ -8462,7 +8466,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       if (vehPics.length) call('vehSave', [op, vehPics.map(p => p.b64), rid], done, null, '⏳ กำลังส่งรูป...', bad);
       else call('chatApply', [[op], rid], done, null, null, bad);
     }
-    function vehOpen(name) { vehBatEd = false; vehModelEd = false; vehKmEd = false; vehBuyOpen = ''; if (vehCur !== name) { vehQPart = false; vehPartForm = vehPartEmpty(); vehRowOpen = vehRowEdit = ''; vehDraft = ''; vehQDate = ''; vehQShop = false; vehPics = []; vehAlbumCat = VEH_ALBUM_CATS[0]; } vehCur = name; vehRender(); const m = $('assetHistModal'); bootstrap.Modal.getOrCreateInstance(m).show(); const b = $('ahBody'); if (b && !m.classList.contains('show')) b.scrollTop = 0; }
+    function vehOpen(name) { vehBatEd = false; vehModelEd = false; vehKmEd = false; vehBuyOpen = ''; if (vehCur !== name) { vehTodoAll = false; vehQPart = false; vehPartForm = vehPartEmpty(); vehRowOpen = vehRowEdit = ''; vehDraft = ''; vehQDate = ''; vehQShop = false; vehPics = []; vehAlbumCat = VEH_ALBUM_CATS[0]; } vehCur = name; vehRender(); const m = $('assetHistModal'); bootstrap.Modal.getOrCreateInstance(m).show(); const b = $('ahBody'); if (b && !m.classList.contains('show')) b.scrollTop = 0; }
     function vehChat(name, cam) {
       hideModal('assetHistModal'); calLog(todayISO()); const t = $('chatIn'); t.value = eqS(name) + ' '; t.dispatchEvent(new Event('input'));
       if (cam) chatCam();
@@ -8580,12 +8584,31 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       call('partOp', [{ fn: 'buy', id, price: pr, shop, credit: vehCredit }], d => { vehBuyOpen = ''; vehLastPr = ''; init(d); vehRender(); }, $('vhBuySv'));
     }
     function vehModelSave() { call('partOp', [{ fn: 'model', asset: vehCur, model: String($('vhModel').value || '').trim() }], d => { vehModelEd = false; init(d); vehRender(); }, $('vhModelSv')); }
+    let vehTodoAll = false;
     const vehTodos = name => (gData.assetLogs || []).filter(l => l.asset_name === name && /ค้างซ่อม/.test(l.event_type || '') && /^รอซ่อม/.test(l.parts_or_battery || ''));
     function vehTodoCard(a) {
       const ts = vehTodos(a.name); if (!ts.length) return '';
-      return `<div class="vh-cd warn"><div class="vh-k">🔧 งานซ่อมค้าง</div>${ts.map(l => `<div class="vh-row"><div class="vh-dt"><button type="button" class="vh-ck" aria-label="ซ่อมแล้ว" onclick="if(confirm('ซ่อมแล้ว?\n${qa(String(l.detail).slice(0, 60))}'))call('partOp',[{fn:'fixed',id:'${qa(l.log_id)}'}],d=>{init(d);vehRender();})"></button></div>
-        <div class="vh-tx"><div class="vh-main">${esc(l.detail)}</div><div class="vh-sub">จดไว้ ${dShort(beToISO(l.timestamp))}</div></div>
-        <button type="button" class="vh-dots" aria-label="ลบ" onclick="if(confirm('ลบงานซ่อมค้างนี้?'))call('deleteAssetLog',['${qa(l.log_id)}'],d=>{init(d);vehRender();})">✕</button></div>`).join('')}<div class="vh-s">ติ๊ก ☐ เมื่อซ่อมแล้ว · ตอนเอารถไปร้านใหม่ เปิดหน้านี้ให้ร้านดูได้</div></div>`;
+      const dueRe = /(?:\s*[·,|]\s*|\s*\(\s*|\s+)(กำหนดเสร็จ\s*[:：]?\s*[^)·,|]+?)\s*\)?\s*$/;
+      const recs = ts.map(l => dShort(beToISO(l.timestamp)));
+      const sameRec = recs[0] && recs.every(r => r === recs[0]) ? recs[0] : '';
+      const parsed = ts.map(l => {
+        const raw = String(l.detail || '');
+        const m = raw.match(dueRe);
+        const stripped = m ? raw.slice(0, m.index).trim() : raw;
+        return { raw, due: m ? m[1].trim() : '', clean: stripped || raw };
+      });
+      const sameDue = parsed[0].due && parsed.every(p => p.due === parsed[0].due) ? parsed[0].due : '';
+      const meta = [sameRec && ('จดไว้ ' + sameRec), sameDue].filter(Boolean);
+      const showTs = vehTodoAll || ts.length <= 4 ? ts : ts.slice(0, 4);
+      const rows = showTs.map((l, i) => {
+        const txt = sameDue ? parsed[i].clean : parsed[i].raw;
+        const sub = sameRec ? '' : `<div class="vh-sub">จดไว้ ${dShort(beToISO(l.timestamp))}</div>`;
+        return `<div class="vh-row"><div class="vh-dt"><button type="button" class="vh-ck" aria-label="ซ่อมแล้ว" onclick="if(confirm('ซ่อมแล้ว?\\n${qa(String(l.detail).slice(0, 60))}'))call('partOp',[{fn:'fixed',id:'${qa(l.log_id)}'}],d=>{init(d);vehRender();})"></button></div>
+        <div class="vh-tx"><div class="vh-main">${esc(txt)}</div>${sub}</div>
+        <button type="button" class="vh-dots" aria-label="ลบ" onclick="if(confirm('ลบงานซ่อมค้างนี้?'))call('deleteAssetLog',['${qa(l.log_id)}'],d=>{init(d);vehRender();})">✕</button></div>`;
+      }).join('');
+      const moreBtn = ts.length > 4 ? `<button type="button" class="vh-todo-more" onclick="vehTodoAll=!vehTodoAll;vehRender()">${vehTodoAll ? 'ย่อ' : `ดูทั้งหมด (${ts.length} รายการ)`}</button>` : '';
+      return `<div class="vh-cd warn"><div class="vh-k">🔧 งานซ่อมค้าง${meta.length ? ` · <span class="vh-todo-meta">${esc(meta.join(' · '))}</span>` : ''}</div>${rows}${moreBtn}<div class="vh-s">ติ๊ก ☐ เมื่อซ่อมแล้ว · ตอนเอารถไปร้านใหม่ เปิดหน้านี้ให้ร้านดูได้</div></div>`;
     }
     function vehPartsCard(a) {
       const ps = vehParts(a.name); if (!ps.length) return '';

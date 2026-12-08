@@ -287,7 +287,7 @@ function chatParse(text, ctx, images, reuse) {
   const t0 = Date.now();
   geminiForce_ = ctx._model || '';
   let out;
-  try { out = geminiCall_(parts, 'ตอบแชต', ctx._level || 'medium'); } finally { geminiForce_ = ''; } // รีวิวก้อน 9: พังแล้วรุ่นที่บังคับไม่ค้าง
+  try { out = geminiCall_(parts, 'ตอบแชต', ctx._level || ((!pics.length && !ctx.stats && !ctx.soil) ? 'low' : 'medium')); } finally { geminiForce_ = ''; } // รีวิวก้อน 9: พังแล้วรุ่นที่บังคับไม่ค้าง
   let j;
   try { j = JSON.parse(out); } catch (e) {
     const m = out.match(/\{[\s\S]*\}/); try { j = m ? JSON.parse(m[0]) : null; } catch (e2) { j = null; } // JSON ขาด = ให้พิมพ์ใหม่ ไม่โยน error ดิบ

@@ -4554,7 +4554,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         dbg('init: หลังบ้านคืนข้อมูลไม่ครบ ไม่ทับของเดิม'); return;
       }
       if (d && d.partial && gData) { d = Object.assign({}, gData, d); delete d.partial; } // หลังบ้านคืนเฉพาะส่วน (readSome_) → รวมกับของเดิม
-      gData = d; if (!gData.lands) gData.lands = []; if (!gData.damages) gData.damages = []; if (!gData.pins) gData.pins = []; if (!gData.guards) gData.guards = []; if (!gData.rainLog) gData.rainLog = []; if (!gData.watches) gData.watches = []; if (!gData.yields) gData.yields = []; if (!gData.rockPoints) gData.rockPoints = []; if (!gData.rockLogs) gData.rockLogs = [];
+      gData = d; if (!gData.lands) gData.lands = []; if (!gData.damages) gData.damages = []; if (!gData.pins) gData.pins = []; if (!gData.guards) gData.guards = []; if (!gData.rainLog) gData.rainLog = []; if (!gData.watches) gData.watches = []; if (!gData.yields) gData.yields = []; if (!gData.rockPoints) gData.rockPoints = []; if (!gData.rockLogs) gData.rockLogs = []; if (!gData.chatRules) gData.chatRules = [];
       if (!uiRestored) { uiRestored = true; uiRestore(); }
       if (!fromCache) saveCache(d); popOpts(); switchTab(curTab, true); renderFleet(); renderStock(); setDateMax(); uiSave();
       if (!fromCache) setTimeout(() => { try { flSeedLeaf(); } catch (e) {} }, 1500);
@@ -9015,13 +9015,13 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       if (!phrase || !meaning) return alert('กรุณากรอกคำ/วลี และความหมายให้ครบ');
       const btn = $('cr_save'); btn.disabled = true;
       callApi('saveChatRule', [{ rule_id, phrase, meaning, category }])
-        .then(d => { init(d); hideModal('chatRuleModal'); planToast('✅ บันทึกกติกาแล้ว'); })
+        .then(d => { init(d); renderChatRulesList(); hideModal('chatRuleModal'); planToast('✅ บันทึกกติกาแล้ว'); })
         .catch(e => alert('❌ บันทึกไม่ได้: ' + e.message))
         .finally(() => { btn.disabled = false; });
     }
     function delChatRule(id) {
       if (!confirm('ลบคำที่สอนไว้นี้?')) return;
-      callApi('deleteChatRule', [id]).then(d => { init(d); planToast('🗑️ ลบกติกาแล้ว'); }).catch(e => alert('❌ ลบไม่ได้: ' + e.message));
+      callApi('deleteChatRule', [id]).then(d => { init(d); renderChatRulesList(); planToast('🗑️ ลบกติกาแล้ว'); }).catch(e => alert('❌ ลบไม่ได้: ' + e.message));
     }
 
     function saveSettingsUI(quiet) {
@@ -10192,7 +10192,8 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       const s = chPlainSrc(mi);
       return `<div class="chp-box">จะลงที่ <b>${esc(s.where)}</b>${s.photos.length ? ` · รูป ${s.photos.length}` : ''} — ข้อความเดิมคำต่อคำ ไม่ลงงาน/สต็อก (การ์ดข้างบนไม่บันทึก)<div class="chp-txt">${esc(s.text || 'ส่งรูป')}</div></div>
         <div class="ch-acts" style="padding-top:0"><button type="button" class="btn btn-light flex-fill" onclick="chatPlainAsk(${mi},false)" ${live ? '' : 'disabled'}>ไม่ใช่</button>
-        <button type="button" class="btn btn-warning fw-bold" style="flex:2" onclick="chatPlain(${mi})" ${live ? '' : 'disabled'}>${m.saving ? '⏳ กำลังจด…' : '📝 จดธรรมดาเลย'}</button></div>`;
+        <button type="button" class="btn btn-warning fw-bold" style="flex:2" onclick="chatPlain(${mi})" ${live ? '' : 'disabled'}>${m.saving ? '⏳ กำลังจด…' : '📝 จดธรรมดาเลย'}</button>
+        <button type="button" class="chp-btn m-0" style="width:auto;min-height:44px;font-size:14px;padding:8px 14px;border-style:solid;border-color:#C9DDD0;color:#1F5E3B;background:#F4FAF6" onclick="openChatRuleFromMsg(${mi})" ${live ? '' : 'disabled'}>🧠 สอนคำ</button></div>`;
     }
     function chatCancel(mi) { delete chat.msgs[mi].cfm; chat.msgs[mi].state = 'cancel'; chat.pics = null; chatSave(); chatRender(); }
     function chatCancelAsk(mi) { chat.msgs[mi].cfm = 1; chatRender(); }

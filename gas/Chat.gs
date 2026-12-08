@@ -469,9 +469,17 @@ function chatApply(ops, rid) {
         }
       } else if (op.fn === 'atodo') {
         // 🔧 งานซ่อมค้าง (23 พ.ย. 69 ผู้ใช้: "ไม่ได้เอาไปวันนี้ จดไว้ก่อน ร้านช่างฟลุ๊กทำไม่ได้ หน้าปัด") — AssetLogs event "🔧 ค้างซ่อม" parts_or_battery "รอซ่อม" / "ซ่อมแล้ว <วัน>"
-        const aSh = ss.getSheetByName(SH.ASSET), ar = aSh.getDataRange().getDisplayValues().find((x, i) => i > 0 && x[2] === String(op.asset || ''));
+        const aSh = ss.getSheetByName(SH.ASSET), ad = aSh.getDataRange().getDisplayValues();
+        const ari = ad.findIndex((x, i) => i > 0 && x[2] === String(op.asset || '')), ar = ari > 0 ? ad[ari] : null;
         const det = [String(op.detail || '').trim(), String(op.note || '').trim()].filter(Boolean).join(' · ').slice(0, 200);
-        if (ar && det) { const sh = ss.getSheetByName(SH.ALOG), pc = headCol_(sh, 'photo_id'), r = ['AL' + (base++) + 'T', op.date || getTodayStr(), ar[2], ar[1] || '-', '🔧 ค้างซ่อม', det, 'รอซ่อม', '-']; while (r.length < pc) r.push(''); appendRows_(sh, [r]); done++; }
+        if (ar && det) {
+          const d = op.date || getTodayStr(), sh = ss.getSheetByName(SH.ALOG), pc = headCol_(sh, 'photo_id');
+          const r = ['AL' + (base++) + 'T', d, ar[2], ar[1] || '-', '🔧 ค้างซ่อม', det, 'รอซ่อม', '-'];
+          while (r.length < pc) r.push('');
+          appendRows_(sh, [r]);
+          markAssetAtShop_(aSh, ari + 1, ar, d, det, op.shop);
+          done++;
+        }
       } else if (op.fn === 'stock') {
         // ซื้อยาที่มีอยู่แล้ว (in) / ยอดที่เหลือจริง (set) จากแชต (23 พ.ย. 69) — qty เป็นหน่วยเล็ก (g/ml) หน้าเว็บคูณขนาดบรรจุมาแล้ว
         const sh = ss.getSheetByName(SH.INV), d = sh.getDataRange().getValues(), c = invCols_(d[0]);
@@ -548,7 +556,15 @@ function chatApply(ops, rid) {
           const atShop = op.state === 'at_shop';
           const r4 = aSh.getRange(row, 4, 1, 2); r4.setNumberFormat('@'); r4.setValues([[atShop ? 'อยู่ร้านช่าง' : 'พร้อมใช้', atShop ? detail : '-']]);
           const r9 = aSh.getRange(row, 9); r9.setNumberFormat('@'); r9.setValue(date);
-          if (!atShop) try { remPickup_(ss, name); } catch (e) { console.error(e); }
+          if (!atShop) {
+            const ld0 = lSh.getDataRange().getDisplayValues();
+            for (let i = 1; i < ld0.length; i++) {
+              if (ld0[i][2] === name && ld0[i][4] === '🔧 ค้างซ่อม' && ld0[i][6] === 'รอซ่อม') {
+                lSh.getRange(i + 1, 7).setNumberFormat('@').setValue('ซ่อมแล้ว ' + date);
+              }
+            }
+            try { remPickup_(ss, name); } catch (e) { console.error(e); }
+          }
         }
         if (String(op.shop || '').trim() && op.state !== 'done') {
           try {
@@ -678,6 +694,17 @@ function vehSave(op, pics, rid) {
   return chatApply([op], rid);
 }
 
+// อัปเดตสถานะรถเป็น "อยู่ร้านช่าง" เมื่อจดค้างซ่อม/อะไหล่ที่มีชื่อร้านหรือช่าง (และรถยังไม่ได้อยู่ร้าน)
+function markAssetAtShop_(aSh, row, ar, date, detail, shop) {
+  if (!aSh || !ar || row < 2 || ar[3] === 'อยู่ร้านช่าง') return;
+  const sp = String(shop || '').trim(), txt = String(detail || '').trim();
+  if (!sp && !/ร้าน|ช่าง/.test(txt)) return;
+  const shopTag = sp ? (/^(ร้าน|ช่าง)/.test(sp) ? sp : 'ร้าน ' + sp) : '';
+  const issue = (shopTag && !txt.includes(sp) ? [txt, shopTag].filter(Boolean).join(' · ') : txt || shopTag || '-').slice(0, 200);
+  aSh.getRange(row, 4, 1, 2).setNumberFormat('@').setValues([['อยู่ร้านช่าง', issue]]);
+  aSh.getRange(row, 9).setNumberFormat('@').setValue(date);
+}
+
 // 🛒 อะไหล่ที่ช่างให้ไปซื้อ (22 พ.ย. 69) — เก็บใน AssetLogs: event "🛒 อะไหล่" · detail = รายการ (ซื้อแล้ว + " · ค่า N บ.") · parts_or_battery = "รอซื้อ" | "ซื้อแล้ว dd/MM/yyyy"
 // op = {fn:'add', asset, items:[..], date, pics:[b64]} | {fn:'buy', id, price} | {fn:'unbuy', id} | {fn:'model', asset, model}
 function partOp(op) {
@@ -686,11 +713,15 @@ function partOp(op) {
   return withLock_(() => {
     const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(SH.ALOG), pc = headCol_(sh, 'photo_id');
     if (op.fn === 'add') {
-      const aSh = ss.getSheetByName(SH.ASSET), ad = aSh.getDataRange().getDisplayValues(), ar = ad.find((x, i) => i > 0 && x[2] === op.asset); if (!ar) throw new Error('ไม่พบรถ');
+      const aSh = ss.getSheetByName(SH.ASSET), ad = aSh.getDataRange().getDisplayValues(), ari = ad.findIndex((x, i) => i > 0 && x[2] === op.asset), ar = ari > 0 ? ad[ari] : null; if (!ar) throw new Error('ไม่พบรถ');
       const d = op.date || getTodayStr(), base = Date.now();
       const rows = (op.items || []).map(x => String(x || '').trim()).filter(Boolean).slice(0, 30).map((x, k) => { const r = ['AL' + (base + k) + 'P', d, op.asset, ar[1] || '-', '🛒 อะไหล่', x.slice(0, 200), 'รอซื้อ', '-']; while (r.length < pc) r.push(''); r[pc - 1] = k === 0 ? ids.join(',') : ''; return r; });
       if (!rows.length && ids.length) { const r = ['AL' + base + 'P', d, op.asset, ar[1] || '-', '🛒 อะไหล่', 'รูปรายการอะไหล่', 'รอซื้อ', '-']; while (r.length < pc) r.push(''); r[pc - 1] = ids.join(','); rows.push(r); }
-      if (rows.length) appendRows_(sh, rows);
+      if (rows.length) {
+        appendRows_(sh, rows);
+        const pTxt = [rows.map(r => r[5]).join(' · '), String(op.detail || '').trim(), String(op.note || '').trim()].filter(Boolean).join(' · ');
+        markAssetAtShop_(aSh, ari + 1, ar, d, pTxt, op.shop);
+      }
       if (ids.length) nameChatPhotos_(ids, 'อะไหล่_' + op.asset, d, 'รถ', op.asset);
     } else if (op.fn === 'model') {
       const aSh = ss.getSheetByName(SH.ASSET), c = headCol_(aSh, 'model'), ad = aSh.getDataRange().getDisplayValues(), r = ad.findIndex((x, i) => i > 0 && x[2] === op.asset);

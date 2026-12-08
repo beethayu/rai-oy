@@ -987,7 +987,7 @@ function loadGasChat(seedSheets = {}) {
   vm.createContext(ctx);
   vm.runInContext(readFileSync(join(ROOT, 'gas', 'Rem.gs'), 'utf8'), ctx);
   vm.runInContext(readFileSync(join(ROOT, 'gas', 'Chat.gs'), 'utf8'), ctx);
-  return { chatApply: ctx.chatApply, sheets };
+  return { chatApply: ctx.chatApply, partOp: ctx.partOp, sheets };
 }
 
 test('GAS chatApply: แปลงวันที่ ISO YYYY-MM-DD → dd/mm/พ.ศ. ทุก op และไม่แตะค่า dd/mm/yyyy เดิม', async () => {
@@ -1031,6 +1031,45 @@ test('GAS chatApply: ประวัติรถมีชื่อร้าน/�
   ], 'rid_shop_1');
   expect(sheets.Reminders.rows[1][7] === 'done' && sheets.Reminders.rows[1][8] === '09/12/2569', `อยู่ร้าน:สิบล้อ Hino ต้องถูกปิดเป็น done (ได้ ${JSON.stringify(sheets.Reminders.rows[1])})`);
   expect(sheets.Reminders.rows[2][7] === 'open', `อยู่ร้าน:รถไถ L5018 ที่ไม่มีชื่อร้านต้องยัง open (ได้ ${sheets.Reminders.rows[2][7]})`);
+});
+
+test('GAS chatApply/partOp: จดค้างซ่อม/อะไหล่ที่มีชื่อร้านหรือช่าง → อัปเดตรถเป็น อยู่ร้านช่าง + รับรถกลับปิดค้างซ่อมยกชุด', async () => {
+  const { chatApply, partOp, sheets } = loadGasChat({
+    Assets: [
+      ['asset_id', 'category', 'name', 'status', 'issue_detail', 'plate', 'trailer_plate', 'odometer', 'updated_at'],
+      ['A1', 'รถไถ', 'รถไถ L5018', 'พร้อมใช้', '-', '', '', '1200', '01/12/2569'],
+      ['A2', 'รถบรรทุก', 'สิบล้อ Hino', 'อยู่ร้านช่าง', 'งานเดิมที่อู่', '', '', '50000', '02/12/2569'],
+      ['A3', 'รถกระบะ', 'Isuzu', 'พร้อมใช้', '-', '', '', '100000', '01/12/2569'],
+    ],
+    AssetLogs: [
+      ['log_id', 'timestamp', 'asset_name', 'category', 'event_type', 'detail', 'parts_or_battery', 'ref_plot', 'photo_id'],
+      ['AL_OLD1', '05/12/2569', 'รถไถ L5018', 'รถไถ', '🔧 ค้างซ่อม', 'เปลี่ยนซีลล้อ', 'รอซ่อม', '-', ''],
+      ['AL_OLD2', '06/12/2569', 'สิบล้อ Hino', 'รถบรรทุก', '🔧 ค้างซ่อม', 'ซ่อมเบรค', 'รอซ่อม', '-', ''],
+      ['AL_DONE', '01/12/2569', 'รถไถ L5018', 'รถไถ', '🔧 ค้างซ่อม', 'งานเก่าที่ปิดแล้ว', 'ซ่อมแล้ว 02/12/2569', '-', ''],
+    ],
+  });
+  // 1) atodo มีชื่อร้าน/ช่าง และรถยังพร้อมใช้ → เปลี่ยนเป็น อยู่ร้านช่าง
+  chatApply([{ fn: 'atodo', asset: 'รถไถ L5018', date: '2026-12-09', shop: 'ช่างฟลุ๊ก', detail: 'เช็คหน้าปัด' }], 'rid_q2_1');
+  expect(sheets.Assets.rows[1][3] === 'อยู่ร้านช่าง', `atodo มีชื่อช่างต้องอัปเดตสถานะเป็น อยู่ร้านช่าง (ได้ ${sheets.Assets.rows[1][3]})`);
+  expect(sheets.Assets.rows[1][4].includes('เช็คหน้าปัด') && sheets.Assets.rows[1][4].includes('ช่างฟลุ๊ก'), `รายละเอียดรถไม่ครบ: ${sheets.Assets.rows[1][4]}`);
+  expect(sheets.Assets.rows[1][8] === '09/12/2569', `updated_at ต้องเป็น 09/12/2569 (ได้ ${sheets.Assets.rows[1][8]})`);
+  // 2) atodo รถที่อยู่ร้านช่างอยู่แล้ว → ไม่ทับรายละเอียด/วันที่เดิม
+  chatApply([{ fn: 'atodo', asset: 'สิบล้อ Hino', date: '2026-12-09', detail: 'ร้านช่างวุท ดูเพิ่มเติม' }], 'rid_q2_2');
+  expect(sheets.Assets.rows[2][4] === 'งานเดิมที่อู่' && sheets.Assets.rows[2][8] === '02/12/2569', `รถที่อยู่ร้านช่างอยู่แล้วไม่ควรถูกทับ (ได้ ${JSON.stringify(sheets.Assets.rows[2])})`);
+  // 3) partOp add ที่มีคำว่า ร้าน/ช่าง และไม่มีชื่อร้าน
+  partOp({ fn: 'add', asset: 'Isuzu', date: '09/12/2569', items: ['กรองโซล่า (ร้านช่างวุท)'] });
+  expect(sheets.Assets.rows[3][3] === 'อยู่ร้านช่าง' && sheets.Assets.rows[3][4].includes('กรองโซล่า'), `partOp ที่มีชื่อร้านต้องอัปเดตเป็น อยู่ร้านช่าง (ได้ ${JSON.stringify(sheets.Assets.rows[3])})`);
+  // 4) partOp add ที่ไม่มีชื่อร้าน/ช่าง → ไม่เปลี่ยนสถานะรถ
+  sheets.Assets.rows.push(['A4', 'รถไถ', 'รถไถ M6040', 'พร้อมใช้', '-', '', '', '900', '01/12/2569']);
+  partOp({ fn: 'add', asset: 'รถไถ M6040', date: '09/12/2569', items: ['น้ำมันเครื่อง 6 ลิตร'] });
+  expect(sheets.Assets.rows[4][3] === 'พร้อมใช้', `partOp ไม่มีชื่อร้านไม่ควรเปลี่ยนสถานะรถ (ได้ ${sheets.Assets.rows[4][3]})`);
+  // 5) รับรถกลับ (state = done) → ปิด 🔧 ค้างซ่อม ของรถคันนั้นที่ รอซ่อม ยกชุด (ไม่กระทบรถอื่น / รายการที่ปิดแล้ว)
+  chatApply([{ fn: 'astatus', asset: 'รถไถ L5018', date: '2026-12-10', state: 'done', detail: 'รับรถกลับเรียบร้อย' }], 'rid_q2_3');
+  expect(sheets.Assets.rows[1][3] === 'พร้อมใช้' && sheets.Assets.rows[1][4] === '-', `รับรถกลับต้องกลับเป็น พร้อมใช้ (ได้ ${JSON.stringify(sheets.Assets.rows[1])})`);
+  expect(sheets.AssetLogs.rows[1][6] === 'ซ่อมแล้ว 10/12/2569', `AL_OLD1 ต้องถูกปิดเป็น ซ่อมแล้ว 10/12/2569 (ได้ ${sheets.AssetLogs.rows[1][6]})`);
+  expect(sheets.AssetLogs.rows[4][6] === 'ซ่อมแล้ว 10/12/2569', `ค้างซ่อมจาก atodo ต้องถูกปิดด้วย (ได้ ${sheets.AssetLogs.rows[4][6]})`);
+  expect(sheets.AssetLogs.rows[2][6] === 'รอซ่อม', `ค้างซ่อมของ สิบล้อ Hino ต้องยัง รอซ่อม (ได้ ${sheets.AssetLogs.rows[2][6]})`);
+  expect(sheets.AssetLogs.rows[3][6] === 'ซ่อมแล้ว 02/12/2569', `รายการที่ซ่อมแล้วเดิมต้องไม่ถูกเขียนทับ (ได้ ${sheets.AssetLogs.rows[3][6]})`);
 });
 
 async function expectVisible(page, sel, msg) {

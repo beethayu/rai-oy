@@ -2555,6 +2555,20 @@
 .td5 .sheet-body > * { flex-shrink: 0; } .td5 .sheet-btn-stack .sheet-btn { flex: none; min-height: 44px; }
 /* ปฏิทินเดิม (แบบ A) ใส่กรอบการ์ดแบบ v5 */
 .td5 .td5-cal > .srow-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; margin: 0; }
+.td5 .td5-todo-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.td5 .td5-todo-tab { min-height: 44px; padding: 0 12px; border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); border-radius: 999px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+.td5 .td5-todo-tab.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.td5 .td5-todo-tab:disabled { opacity: 0.45; cursor: default; }
+.td5 .td5-todo-tab .cnt { font-size: 13px; opacity: 0.85; font-variant-numeric: tabular-nums; }
+.td5 .td5-cat-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.td5 .td5-cat-pill.is-farm { background: #E3EFE6; color: #15452A; }
+.td5 .td5-cat-pill.is-car { background: #FFF4EA; color: #9A3412; }
+.td5 .td5-cat-pill.is-other { background: #EDF2EE; color: #374151; }
+.td5 .td5-todo-q { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.td5 .td5-qbtn, .td5 .td5-qdate-lbl { min-height: 44px; padding: 0 12px; border: 1px solid var(--border); background: #F7F9F7; color: var(--ink); border-radius: 10px; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; white-space: nowrap; }
+.td5 .td5-qbtn:active, .td5 .td5-qdate-lbl:active { background: var(--brand-soft); border-color: var(--brand); }
+.td5 .td5-qdate-lbl { position: relative; overflow: hidden; }
+.td5 .td5-qdate-lbl input[type="date"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none; }
 
   
     /* ===== หน้าแปลง v5 (Gemini plots-gemini-v1 · 24 พ.ย. 69) — CSS จากไฟล์แบบ ใส่ .pl5 นำหน้า (กล่องมีทั้ง .td5 .pl5) ===== */
@@ -3237,6 +3251,15 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 #assetHistModal .vh-gh{font-size:15px;color:#16241B;margin:14px 2px 7px}
 #assetHistModal .vh-gh span+span{font-size:12px;font-weight:600;background:#E5EBE6;border-radius:999px;padding:1px 8px;color:#46594E}
 #assetHistModal .vh-foot{background:#fff;border-top:1px solid #DCE3DC}
+#assetHistModal .vh-job-hd { width: 100%; min-height: 44px; padding: 2px 0; border: 0; background: transparent; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; color: inherit; font-family: inherit; }
+#assetHistModal .vh-job-hd-l { min-width: 0; flex: 1; }
+#assetHistModal .vh-job-meta { font-size: 13px; color: #4B5563; margin-top: 2px; font-weight: 500; }
+#assetHistModal .vh-job-chev { font-size: 14px; color: #4B5563; flex-shrink: 0; padding: 4px 6px; }
+#assetHistModal .vh-job-todo { background: #FFFBF5; border: 1px solid #F2C9A5; border-radius: 10px; padding: 9px 10px; margin: 8px 0 6px; }
+#assetHistModal .vh-job-todo-h { font-size: 13px; font-weight: 700; color: #9A3412; margin-bottom: 5px; }
+#assetHistModal .vh-job-todo-li { font-size: 13.5px; color: #1F2A23; padding: 3px 0; border-top: 1px solid rgba(242,201,165,0.45); display: flex; align-items: baseline; gap: 6px; line-height: 1.4; }
+#assetHistModal .vh-job-todo-li:first-of-type { border-top: 0; }
+#assetHistModal .vh-job-sec-h { font-size: 13px; font-weight: 700; color: #4B5563; margin: 8px 0 2px; }
 /* ก้อน 11 สต็อก & ค่าใช้จ่าย (stock-v1) */
 #stock-view.v6 .chem-open,#stock-view.v6 .s6-bill{display:flex;align-items:center;gap:11px;width:100%;border:1px solid var(--border);background:#fff;color:inherit;border-radius:var(--radius);box-shadow:var(--shadow);padding:11px 12px;margin:10px 0 2px;text-align:left}
 #stock-view.v6 .chem-open>span:first-child,#stock-view.v6 .s6-ic{width:36px;height:36px;border-radius:10px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
@@ -5444,31 +5467,71 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         + td5Box('ฉีดแล้วรอบนี้', R.done.map(x => row(edgeSub(x.p.plot_name, R.loc), calLbl(x.iso))).join('') + R.skipped.map(p => row(edgeSub(p.plot_name, R.loc), beToISO(p.plant_date || '') ? 'ข้าม (มีนัดสับ)' : 'ข้าม · ยังไม่ปลูก ใช้รถไถสับ')).join(''))
         + `<div class="an-l4" style="margin:8px 4px">ค่าประมาณ · แปลงที่เคยฉีดใช้ถังของครั้งก่อน (ฉีดเฉพาะด้านที่มีหญ้า) · เฉลี่ยทั้งไร่ ${R.avg} ม./ถัง</div>`);
     }
-    // รอทำ ยังไม่มีวัน (25 พ.ย. 69 · 2 ธ.ค. 69: รวมค้างซ่อมรถ + แสดงไมล์ปัจจุบัน/คงเหลือ + เตือนอัปเดตไมล์)
+    // รอทำ ยังไม่มีวัน (25 พ.ย. 69 · 2 ธ.ค. 69: รวมค้างซ่อมรถ + แสดงไมล์ปัจจุบัน/คงเหลือ + เตือนอัปเดตไมล์ · 9 ธ.ค. 69: แยกหมวด + ปุ่มตั้งวันด่วน)
+    let td5TodoCat = 'all';
+    function td5TodoClassify(r, vehNames, plotNames) {
+      const dueKm = remDueKm(r), veh = dueKm > 0 ? remVeh(r) : null;
+      const txt = String(r.text || ''), low = txt.toLowerCase();
+      if (dueKm > 0 || veh || /^(?:รับรถ|อยู่ร้าน):/.test(r.on_event || '')
+        || /อู่|ซ่อม|น้ำมันเครื่อง|ถ่ายน้ำมัน|กรอง|แบต|ยาง|เบรก|อะไหล่|ไมล์|ทะเบียน|ภาษี|พ\.ร\.บ/.test(txt)) return 'car';
+      if (plotNames.some(pn => pn.length >= 2 && txt.includes(pn))
+        || /แปลง|สับ|ไถ|ให้น้ำ|ขึ้นน้ำ|ฉีดยา|พ่นยา|ใส่ปุ๋ย|ฝังปุ๋ย|อ้อย|ปลูก|ตัดอ้อย|พรวน|ยกร่อง|ชักร่อง|หญ้า|ไร่/.test(txt)) return 'farm';
+      if (/ถาม|สอบถาม|เช็กราคา|โทรเช็ค|โทรหา/.test(txt)) return 'other';
+      if (vehNames.some(vn => vn.length >= 2 && low.includes(vn))
+        || /สิบล้อ|หกล้อ|กระบะ|พ่วง|เครื่องสูบ/.test(txt)) return 'car';
+      return 'other';
+    }
     function td5TodoHtml() {
       const R = (gData.reminders || []).filter(r => r.status !== 'done' && !beToISO(r.date) && !r.on_event);
       const V = (gData.assets || []).filter(a => a.category && a.category !== 'Worker').flatMap(a => vehTodos(a.name).map(l => ({ a, l })));
       const total = R.length + V.length;
       if (!total) return '';
-      const rRows = R.map(r => {
+      const t1 = isoAdd(todayISO(), 1);
+      const vehNames = (gData.assets || []).filter(a => a.category && a.category !== 'Worker').flatMap(a => [a.name, eqS(a.name)].filter(Boolean)).map(s => String(s).toLowerCase());
+      const plotNames = (gData.plots || []).flatMap(p => [p.plot_name, td5Sub(p.plot_name, plotLoc(p.plot_name))].filter(Boolean));
+      const CAT_META = {
+        farm: '<span class="td5-cat-pill is-farm">🌱 งานไร่</span>',
+        car: '<span class="td5-cat-pill is-car">🚛 รถ &amp; ซ่อมบำรุง</span>',
+        other: '<span class="td5-cat-pill is-other">📝 งานค้าง/สอบถาม</span>'
+      };
+      const quickHtml = id => `<div class="td5-todo-q" onclick="event.stopPropagation()">`
+        + `<button type="button" class="td5-qbtn" onclick="event.stopPropagation();remDo('move','${qa(id)}',this,'${t1}')">พรุ่งนี้</button>`
+        + `<label class="td5-qdate-lbl" onclick="event.stopPropagation()">📅 เลือกวัน<input type="date" min="${todayISO()}" onclick="event.stopPropagation()" onchange="event.stopPropagation();if(this.value)remDo('move','${qa(id)}',null,this.value)" aria-label="เลือกวัน"></label>`
+        + `</div>`;
+      const items = [];
+      R.forEach(r => {
+        const cat = td5TodoClassify(r, vehNames, plotNames);
         const dueKm = remDueKm(r), veh = dueKm > 0 ? remVeh(r) : null;
         if (dueKm > 0 && veh) {
           const st = vehKmStale(veh), kmLeft = st.curKm > 0 ? dueKm - st.curKm : null;
           const sub = st.curKm > 0
             ? `ไมล์ตอนนี้ <span class="u-num">${st.curKm.toLocaleString('en-US')}</span> กม. · ${urgKmHtml(kmLeft)}`
             : '<span class="u-warn">⚠️ ยังไม่เคยจดไมล์</span>';
-          const pill = st.stale ? '<span class="u-pill-warn">⚠️ อัปเดตไมล์</span>' : '';
+          const pill = CAT_META[cat] + (st.stale ? ' <span class="u-pill-warn">⚠️ อัปเดตไมล์</span>' : '');
           const icCls = (kmLeft !== null && kmLeft <= 500) ? 'is-car' : (st.stale || (kmLeft !== null && kmLeft <= 1500)) ? 'is-due' : 'is-muted';
-          return td5Row({ click: `td5Todo('${qa(r.rem_id)}')`, icCls, ic: FM5I.cl, t: esc(r.text), pill, s: sub });
+          items.push({ cat, html: td5Row({ click: `td5Todo('${qa(r.rem_id)}')`, icCls, ic: FM5I.cl, t: esc(r.text), pill, s: sub, s2: quickHtml(r.rem_id) }) });
+          return;
         }
-        return td5Row({ click: `td5Todo('${qa(r.rem_id)}')`, icCls: 'is-muted', ic: FM5I.cl, t: esc(r.text), s: r.created ? '<span class="u-sub">จดไว้ ' + esc(thDate(beToISO(r.created))) + '</span>' : '' });
+        items.push({ cat, html: td5Row({ click: `td5Todo('${qa(r.rem_id)}')`, icCls: 'is-muted', ic: FM5I.cl, t: esc(r.text), pill: CAT_META[cat], s: r.created ? '<span class="u-sub">จดไว้ ' + esc(thDate(beToISO(r.created))) + '</span>' : '', s2: quickHtml(r.rem_id) }) });
       });
-      const vRows = V.map(({ a, l }) => td5Row({
-        click: `vehOpen('${qa(a.name)}')`, icCls: 'is-car', ic: '<span style="font-size:17px;line-height:1">🔧</span>',
-        t: `${esc(eqS(a.name))} · ${esc(l.detail)}`,
-        s: `<span class="u-sub">ค้างซ่อม${l.timestamp ? ' · จดไว้ ' + esc(thDate(beToISO(l.timestamp)) || l.timestamp) : ''}</span>`
-      }));
-      return `<section>${td5Head('รอทำ', `<span class="sec-badge is-muted tabular">${total} · ยังไม่มีวัน</span>`)}<div class="grouped-card">${rRows.concat(vRows).join('')}</div></section>`;
+      V.forEach(({ a, l }) => {
+        items.push({ cat: 'car', html: td5Row({
+          click: `vehOpen('${qa(a.name)}')`, icCls: 'is-car', ic: '<span style="font-size:17px;line-height:1">🔧</span>',
+          t: `${esc(eqS(a.name))} · ${esc(l.detail)}`, pill: CAT_META.car,
+          s: `<span class="u-sub">ค้างซ่อม${l.timestamp ? ' · จดไว้ ' + esc(thDate(beToISO(l.timestamp)) || l.timestamp) : ''}</span>`
+        }) });
+      });
+      const cnt = k => items.filter(x => x.cat === k).length;
+      const tabs = [
+        { k: 'all', lb: 'ทั้งหมด', n: total },
+        { k: 'farm', lb: '🌱 งานไร่', n: cnt('farm') },
+        { k: 'car', lb: '🚛 รถ &amp; ซ่อมบำรุง', n: cnt('car') },
+        { k: 'other', lb: '📝 งานค้าง/สอบถาม', n: cnt('other') }
+      ];
+      const activeCat = tabs.some(t => t.k === td5TodoCat && t.n > 0) ? td5TodoCat : 'all';
+      const tabBar = `<div class="td5-todo-tabs" role="tablist">${tabs.map(t => `<button type="button" role="tab" aria-selected="${activeCat === t.k}" class="td5-todo-tab${activeCat === t.k ? ' active' : ''}"${t.n === 0 ? ' disabled' : ''} onclick="td5TodoCat='${t.k}';render()">${t.lb} <span class="cnt">${t.n}</span></button>`).join('')}</div>`;
+      const shown = items.filter(x => activeCat === 'all' || x.cat === activeCat).map(x => x.html).join('');
+      return `<section>${td5Head('รอทำ', `<span class="sec-badge is-muted tabular">${total} · ยังไม่มีวัน</span>`)}${tabBar}<div class="grouped-card">${shown}</div></section>`;
     }
     function td5Todo(id) {
       const r = (gData.reminders || []).find(x => x.rem_id === id); if (!r) return;
@@ -8213,7 +8276,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         if (/ทะเบียน|ภาษี/.test(e)) { out.push({ kind: 'reg', start: l.timestamp, lines: [line(l)] }); return; }
         if (isDown(e)) {
           if (!open) {
-            if (pend && !pend.closed && (new Date(iso) - new Date(beToISO(pend.start))) / 864e5 <= 60) { open = pend; out.splice(out.indexOf(pend), 1); }
+            if (pend && !pend.closed && (!shop || !pend.shop || shop === pend.shop) && (new Date(iso) - new Date(beToISO(pend.start))) / 864e5 <= 60) { open = pend; out.splice(out.indexOf(pend), 1); }
             else open = { kind: 'job', start: l.timestamp, lines: [] };
             open.open = true; open.shop = open.shop || shop; out.push(open);
           }
@@ -8221,12 +8284,24 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         }
         if (isUp(e)) {
           if (open) { open.lines.push(line(l)); open.open = false; open.end = l.timestamp; open.closed = true; open = null; pend = null; }
+          else if (pend && !pend.closed && (!shop || !pend.shop || shop === pend.shop) && (new Date(iso) - new Date(beToISO(pend.start))) / 864e5 <= 60) {
+            pend.lines.push(line(l)); if (shop && !pend.shop) pend.shop = shop; pend.end = l.timestamp; pend.closed = true; pend = null;
+          }
           else out.push({ kind: 'job', start: l.timestamp, lines: [line(l)], closed: true, shop });
           return;
         }
         if (open) { open.lines.push(line(l)); if (shop && !open.shop) open.shop = shop; return; }
         const prev = out[out.length - 1];
-        if (prev && prev.kind === 'job' && !prev.closed && prev.start === l.timestamp) { prev.lines.push(line(l)); if (shop && !prev.shop) prev.shop = shop; return; }
+        if (prev && prev.kind === 'job' && prev.closed && l.bill && shop && prev.shop === shop && Math.abs(dayDiff(beToISO(prev.end || prev.start), iso)) <= 7) {
+          prev.lines.push(line(l)); return;
+        }
+        const prevLastDate = prev && prev.lines && prev.lines.length ? prev.lines[prev.lines.length - 1].date : (prev ? prev.start : '');
+        const sameRound = prev && prev.kind === 'job' && !prev.closed && (
+          prev.start === l.timestamp
+          || (shop && prev.shop && shop === prev.shop)
+          || ((!shop || !prev.shop) && Math.abs(dayDiff(beToISO(prevLastDate), iso)) <= 60 && !(/ตรวจ|ถ่ายรูป/.test(e) && !prev.lines.some(x => /ซ่อม|อาการ|อะไหล่|บิล|🛒/.test(x.ev + x.txt))))
+        );
+        if (sameRound) { prev.lines.push(line(l)); if (shop && !prev.shop) prev.shop = shop; return; }
         pend = { kind: 'job', start: l.timestamp, lines: [line(l)], shop }; out.push(pend);
       });
       return out.reverse(); // ใหม่ → เก่า
@@ -8262,7 +8337,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         return { r, item: item || r.text, next, last, left, dl, mo, dueKm, kmLeft, pct: span ? Math.max(0, Math.min(100, (1 - left / span) * 100)) : 0, st: late ? 'late' : soon ? 'soon' : 'ok' };
       });
     }
-    let vehCur = '', vehRowOpen = '', vehRowEdit = '', vehDraft = '', vehQDate = '', vehQShop = false, vehPics = [];
+    let vehCur = '', vehRowOpen = '', vehRowEdit = '', vehDraft = '', vehQDate = '', vehQShop = false, vehPics = [], vehFoldOpen = new Set();
+function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehFoldOpen.add(k); vehRender(); }
     function vehRow(id) { vehRowOpen = vehRowOpen === id ? '' : id; vehRowEdit = ''; vehRender(); }
     function vehRowEd(id) { vehRowEdit = id; vehRender(); }
     function vehRowSave(id) {
@@ -8448,11 +8524,16 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       h += `<div class="vh-gh"><span>ประวัติคันนี้ (เข้าร้าน / ซ่อม / จดไว้)</span><span>${jobsV.length} รายการ</span></div>`;
       if (!jobsV.length) h += `<div class="vh-cd" style="color:#6B736E">ยังไม่มีประวัติ · จดในช่อง "จดเรื่องคันนี้" ด้านบนได้เลย</div>`;
       const tagOf = (x, k, v) => x.bill ? ['บิล', 'b'] : /🛒/.test(x.ev) ? ['ซื้ออะไหล่', 'g'] : /รับรถกลับ|ซ่อมเสร็จ|พร้อมใช้/.test(x.ev) ? ['รับรถกลับ', 'g'] : k === 0 && (v.open || v.end) ? ['ส่งเข้าร้าน', 'o'] : isDown(x.ev) ? ['อัปเดต', 'o'] : /บันทึก/.test(x.ev) ? ['จดไว้', 'n'] : /บำรุง/.test(x.ev) ? ['บำรุง', 'g'] : /ดัดแปลง/.test(x.ev) ? ['ดัดแปลง', 'n'] : /แบต/.test(x.ev) ? ['แบต', 'n'] : /ตรวจ|ถ่ายรูป/.test(x.ev) ? ['ตรวจ', 'n'] : ['ซ่อม', 'n'];
-      h += jobsV.map(v => {
+      const openTodos = vehTodos(a.name).map(l => ({ ic: '🔧', txt: 'ค้างซ่อม: ' + l.detail }))
+        .concat(vehParts(a.name).map(l => ({ ic: '🛒', txt: 'รออะไหล่: ' + l.detail })))
+        .concat(vehRems(a).filter(r => /^(?:อยู่ร้าน|รับรถ):/.test(r.on_event || '')).map(r => ({ ic: '🔔', txt: (/^รับรถ:/.test(r.on_event || '') ? 'ตอนรับรถ: ' : 'อยู่ร้าน: ') + r.text })));
+      h += jobsV.map((v, idx) => {
+        const plain = !v.open && !v.end && !v.shop && v.lines.every(x => /บันทึก|ตรวจ|ถ่ายรูป/.test(x.ev));
+        const isActive = v.open || (idx === 0 && !v.closed && !plain && (!isOk || openTodos.length > 0));
         const amt = v.lines.reduce((t, x) => t + x.amt + (x.bill ? x.total : 0), 0);
-        const days = v.end ? Math.max(0, dayDiff(beToISO(v.start), beToISO(v.end))) : 0;
+        const days = v.end ? Math.max(0, dayDiff(beToISO(v.start), beToISO(v.end))) : (isActive ? calcDays(v.start) : 0);
         const ev0 = v.lines[0].ev;
-        const ttl = v.open ? `กำลังซ่อม · อยู่ร้าน ${calcDays(v.start)} วัน` : v.end ? `เสร็จ รับรถกลับแล้ว${days ? ` (อยู่ร้าน ${days} วัน)` : ''}` : /บันทึก/.test(ev0) ? 'จดไว้' : /บำรุง/.test(ev0) ? 'บำรุงตามระยะ' : /ดัดแปลง/.test(ev0) ? 'ดัดแปลง' : /ตรวจ|ถ่ายรูป/.test(ev0) ? 'ตรวจ / ถ่ายรูป' : 'ซ่อม';
+        const stTxt = (v.open || (isActive && !isOk)) ? `กำลังซ่อม · อยู่ร้าน ${days} วัน` : v.end ? `เสร็จ รับรถกลับแล้ว${days ? ` · อยู่ร้าน ${days} วัน` : ''}` : /บันทึก/.test(ev0) ? 'จดไว้' : /บำรุง/.test(ev0) ? 'บำรุงตามระยะ' : /ดัดแปลง/.test(ev0) ? 'ดัดแปลง' : /ตรวจ|ถ่ายรูป/.test(ev0) ? 'ตรวจ / ถ่ายรูป' : 'ซ่อม';
         const lines = v.lines.slice().sort((x, y) => beToISO(x.date).localeCompare(beToISO(y.date)) || ((/^อาการ/.test(y.txt) ? 1 : 0) - (/^อาการ/.test(x.txt) ? 1 : 0)));
         let prevD = '';
         const rows = lines.map((x, k) => {
@@ -8468,12 +8549,31 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
             ${pn ? `<button type="button" class="vh-ph" onclick="viewPhotos('${qa(name)}','${qa(x.photo)}')">📷 ดูรูป ${pn} รูป</button>` : ''}
           </div>${x.bill ? '<span></span>' : dots(x.id)}${x.bill ? '' : ACT(x.id, body)}</div>`;
         }).join('');
-        const plain = !v.open && !v.end && !v.shop && v.lines.every(x => /บันทึก|ตรวจ|ถ่ายรูป/.test(x.ev));
-        return `<div class="vh-cd${v.open ? ' warn' : ''}${plain ? ' plain' : ''}">
-          ${plain ? '' : `<div class="vh-k">${v.shop ? esc(v.shop) : 'ไม่ระบุร้าน'}</div><div class="vh-ti${v.open ? ' o' : v.end ? ' g' : ''}">${ttl}</div>`}
-          <div class="vh-rows">${rows}</div>
-          ${amt ? `<div class="vh-f"><span>ค่าใช้จ่ายรวม</span><b>${baht(amt)} บ.</b></div>` : ''}
-          ${v.open ? `<div class="vh-2b"><button type="button" class="bigbtn bigbtn-main" onclick="quickFixAsset('${qa(name)}','${a.category}')">รับรถกลับแล้ว</button><button type="button" class="bigbtn bigbtn-out" onclick="vehBill()">🧾 ส่งรูปบิล</button></div><div class="vh-s">ช่างโทรบอกอะไรเพิ่ม พิมพ์ในช่องจดด้านล่าง จะต่อท้ายใบนี้</div>` : ''}
+        if (isActive) {
+          const todoSec = openTodos.length
+            ? `<div class="vh-job-todo"><div class="vh-job-todo-h">รายการต้องทำ / รออะไหล่ (${openTodos.length})</div>${openTodos.map(it => `<div class="vh-job-todo-li"><span>${it.ic}</span><span>${esc(it.txt)}</span></div>`).join('')}</div>`
+            : '';
+          return `<div class="vh-cd warn">
+            <div class="vh-k">${v.shop ? esc(v.shop) : 'ไม่ระบุร้าน'}</div>
+            <div class="vh-ti o">${stTxt}</div>
+            ${todoSec}
+            <div class="vh-job-sec-h">ไทม์ไลน์อัปเดต (${lines.length})</div>
+            <div class="vh-rows">${rows}</div>
+            ${amt ? `<div class="vh-f"><span>ค่าใช้จ่ายรวม</span><b>${baht(amt)} บ.</b></div>` : ''}
+            ${(v.open || !isOk) ? `<div class="vh-2b"><button type="button" class="bigbtn bigbtn-main" onclick="quickFixAsset('${qa(name)}','${a.category}')">รับรถกลับแล้ว</button><button type="button" class="bigbtn bigbtn-out" onclick="vehBill()">🧾 ส่งรูปบิล</button></div><div class="vh-s">ช่างโทรบอกอะไรเพิ่ม พิมพ์ในช่องจดด้านล่าง จะต่อท้ายใบนี้</div>` : ''}
+          </div>`;
+        }
+        const jKey = `${name}|${v.start}|${v.shop || ''}|${idx}`;
+        const expanded = plain || vehFoldOpen.has(jKey);
+        const startLbl = dShort(beToISO(v.start)) + (vehYY(beToISO(v.start)) ? ' ' + vehYY(beToISO(v.start)) : '');
+        const headMeta = [startLbl, amt ? baht(amt) + ' บ.' : '', `${lines.length} รายการ`].filter(Boolean).join(' · ');
+        const billBtns = !expanded ? lines.filter(x => x.bill).map(x => `<button type="button" class="linkbtn" style="font-size:13px;padding:4px 0;min-height:44px;display:inline-flex;align-items:center" onclick="openBillView('${qa(x.bill)}')">🧾 บิล ${esc(x.txt.replace(/^🧾 บิล\s*/, ''))} · ${baht(x.total)} บ.</button>`).join(' · ') : '';
+        return `<div class="vh-cd${plain ? ' plain' : ''}">
+          ${plain ? '' : `<button type="button" class="vh-job-hd" aria-expanded="${expanded}" onclick="vehJobTgl('${qa(jKey)}')">
+            <div class="vh-job-hd-l"><div class="vh-k">${v.shop ? esc(v.shop) : 'ไม่ระบุร้าน'}</div><div class="vh-ti${v.end ? ' g' : ''}">${stTxt}</div><div class="vh-job-meta tabular">${esc(headMeta)}</div></div>
+            <span class="vh-job-chev">${expanded ? '▴' : '▾'}</span>
+          </button>${billBtns ? `<div class="vh-job-bills">${billBtns}</div>` : ''}`}
+          ${expanded ? `<div class="vh-rows">${rows}</div>${amt ? `<div class="vh-f"><span>ค่าใช้จ่ายรวม</span><b>${baht(amt)} บ.</b></div>` : ''}` : ''}
         </div>`;
       }).join('');
       $('ahBody').innerHTML = h;

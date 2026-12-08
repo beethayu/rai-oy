@@ -2560,11 +2560,7 @@
 .td5 .td5-cat-pill.is-farm { background: #E3EFE6; color: #15452A; }
 .td5 .td5-cat-pill.is-car { background: #FFF4EA; color: #9A3412; }
 .td5 .td5-cat-pill.is-other { background: #EDF2EE; color: #374151; }
-.td5 .td5-todo-q { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
-.td5 .td5-qbtn, .td5 .td5-qdate-lbl { min-height: 44px; padding: 0 12px; border: 1px solid var(--border); background: #F7F9F7; color: var(--ink); border-radius: 10px; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; white-space: nowrap; }
-.td5 .td5-qbtn:active, .td5 .td5-qdate-lbl:active { background: var(--brand-soft); border-color: var(--brand); }
-.td5 .td5-qdate-lbl { position: relative; overflow: hidden; }
-.td5 .td5-qdate-lbl input[type="date"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none; }
+
 
   
     /* ===== หน้าแปลง v5 (Gemini plots-gemini-v1 · 24 พ.ย. 69) — CSS จากไฟล์แบบ ใส่ .pl5 นำหน้า (กล่องมีทั้ง .td5 .pl5) ===== */
@@ -5478,11 +5474,10 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       return 'other';
     }
     function td5TodoHtml() {
-      const R = (gData.reminders || []).filter(r => r.status !== 'done' && !beToISO(r.date) && !r.on_event);
+      const R = (gData.reminders || []).filter(r => r.status !== 'done' && !beToISO(r.date) && !r.on_event && !td5IsHidden('rem', r.rem_id));
       const V = (gData.assets || []).filter(a => a.category && a.category !== 'Worker').flatMap(a => vehTodos(a.name).map(l => ({ a, l })));
       const total = R.length + V.length;
       if (!total) return '';
-      const t1 = isoAdd(todayISO(), 1);
       const vehNames = (gData.assets || []).filter(a => a.category && a.category !== 'Worker').flatMap(a => [a.name, eqS(a.name)].filter(Boolean)).map(s => String(s).toLowerCase());
       const plotNames = (gData.plots || []).flatMap(p => [p.plot_name, td5Sub(p.plot_name, plotLoc(p.plot_name))].filter(Boolean));
       const CAT_META = {
@@ -5490,14 +5485,11 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         car: '<span class="td5-cat-pill is-car">🚛 รถ &amp; ซ่อมบำรุง</span>',
         other: '<span class="td5-cat-pill is-other">📝 งานค้าง/สอบถาม</span>'
       };
-      const quickHtml = id => `<div class="td5-todo-q" onclick="event.stopPropagation()">`
-        + `<button type="button" class="td5-qbtn" onclick="event.stopPropagation();remDo('move','${qa(id)}',this,'${t1}')">พรุ่งนี้</button>`
-        + `<label class="td5-qdate-lbl" onclick="event.stopPropagation()">📅 เลือกวัน<input type="date" min="${todayISO()}" onclick="event.stopPropagation()" onchange="event.stopPropagation();if(this.value)remDo('move','${qa(id)}',null,this.value)" aria-label="เลือกวัน"></label>`
-        + `</div>`;
       const items = [];
       R.forEach(r => {
         const cat = td5TodoClassify(r, vehNames, plotNames);
         const dueKm = remDueKm(r), veh = dueKm > 0 ? remVeh(r) : null;
+        const doneBtn = `<span class="td5-row-r"><button type="button" class="td5-chk" aria-label="ทำแล้ว" onclick="event.stopPropagation();td5QuickDone('rem','${esc(qa(r.rem_id))}','${esc(qa(r.text))}')">✓</button>${TD5_CHEV}</span>`;
         if (dueKm > 0 && veh) {
           const st = vehKmStale(veh), kmLeft = st.curKm > 0 ? dueKm - st.curKm : null;
           const sub = st.curKm > 0
@@ -5505,10 +5497,10 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
             : '<span class="u-warn">⚠️ ยังไม่เคยจดไมล์</span>';
           const pill = CAT_META[cat] + (st.stale ? ' <span class="u-pill-warn">⚠️ อัปเดตไมล์</span>' : '');
           const icCls = (kmLeft !== null && kmLeft <= 500) ? 'is-car' : (st.stale || (kmLeft !== null && kmLeft <= 1500)) ? 'is-due' : 'is-muted';
-          items.push({ cat, html: td5Row({ click: `td5Todo('${qa(r.rem_id)}')`, icCls, ic: FM5I.cl, t: esc(r.text), pill, s: sub, s2: quickHtml(r.rem_id) }) });
+          items.push({ cat, html: td5Row({ click: `td5Todo('${qa(r.rem_id)}')`, icCls, ic: FM5I.cl, t: esc(r.text), pill, s: sub, btn: doneBtn }) });
           return;
         }
-        items.push({ cat, html: td5Row({ click: `td5Todo('${qa(r.rem_id)}')`, icCls: 'is-muted', ic: FM5I.cl, t: esc(r.text), pill: CAT_META[cat], s: r.created ? '<span class="u-sub">จดไว้ ' + esc(thDate(beToISO(r.created))) + '</span>' : '', s2: quickHtml(r.rem_id) }) });
+        items.push({ cat, html: td5Row({ click: `td5Todo('${qa(r.rem_id)}')`, icCls: 'is-muted', ic: FM5I.cl, t: esc(r.text), pill: CAT_META[cat], s: r.created ? '<span class="u-sub">จดไว้ ' + esc(thDate(beToISO(r.created))) + '</span>' : '', btn: doneBtn }) });
       });
       V.forEach(({ a, l }) => {
         items.push({ cat: 'car', html: td5Row({
@@ -5552,7 +5544,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       }
       td5Open(r.text, 'รอทำ · ยังไม่มีวัน', kmBox + `<div class="grouped-card" style="padding:12px"><div class="sim-label" style="margin-bottom:6px">ได้วันแล้ว</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="task-inline-btn" style="min-height:44px" onclick="remDo('move','${esc(qa(id))}',this,'${t1}').then(ok=>{if(ok)td5Close()})">พรุ่งนี้</button><button type="button" class="task-inline-btn" style="min-height:44px" onclick="remDo('move','${esc(qa(id))}',this,'${isoAdd(t1, 1)}').then(ok=>{if(ok)td5Close()})">มะรืน</button>
-        <input type="date" class="km5-sel" style="flex:1 1 140px;min-height:44px;font-size:16px;border:1px solid var(--border);border-radius:10px;padding:0 8px" min="${todayISO()}" onchange="if(this.value)remDo('move','${esc(qa(id))}',null,this.value).then(ok=>{if(ok)td5Close()})" aria-label="เลือกวัน"></div></div>
+        <input type="date" id="tdTodoDate" value="" class="km5-sel" style="flex:1 1 140px;min-height:44px;font-size:16px;border:1px solid var(--border);border-radius:10px;padding:0 8px" min="${todayISO()}" aria-label="เลือกวัน"><button type="button" class="task-inline-btn" style="min-height:44px" onclick="const el=$('tdTodoDate');if(!el||!el.value){if(el)el.focus();return;}remDo('move','${esc(qa(id))}',this,el.value).then(ok=>{if(ok)td5Close()})">ตั้งวัน</button></div></div>
         <div class="plot-action-row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="task-inline-btn is-doing" style="min-height:44px;flex:1" onclick="remDo('done','${esc(qa(id))}',this).then(ok=>{if(ok)td5Close()})">✓ ทำแล้ว</button><button type="button" class="task-inline-btn" style="min-height:44px;flex:1" onclick="td5Close();remToLog('${esc(qa(id))}')">ทำแล้ว → จดเป็นงาน</button><button type="button" class="task-inline-btn" style="min-height:44px;color:#B42318;border-color:#FECACA;background:#FEF2F2" onclick="if(confirm('ลบรายการนี้?'))remDo('del','${esc(qa(id))}',this).then(ok=>{if(ok)td5Close()})">ลบ</button></div>`);
     }
     function logChems(logs) {
@@ -6416,7 +6408,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       let el = $('td5Snack');
       if (el) return el;
       el = document.createElement('div'); el.id = 'td5Snack'; el.className = 'td5-snack'; el.setAttribute('role', 'status');
-      el.innerHTML = `<span id="td5SnackTxt"></span><button type="button" class="td5-snack-undo" id="td5SnackUndo" onclick="td5UndoCancel()">ยกเลิก</button>`;
+      el.innerHTML = `<span id="td5SnackTxt"></span><button type="button" class="td5-snack-undo" id="td5SnackUndo" onclick="td5UndoCancel()">เลิกทำ</button>`;
       document.body.appendChild(el);
       return el;
     }

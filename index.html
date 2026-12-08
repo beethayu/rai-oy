@@ -284,6 +284,16 @@
     .chem-care { font-size: 13.5px; color: #8A4A06; margin-top: 6px; } .chem-src { font-size: 12px; color: #9AA19C; margin-top: 4px; }
     #chemModal { z-index: 1075; }
     .ds-f { display: flex; gap: 6px; margin-bottom: 8px; } .ds-f button { border: 1px solid var(--line); background: #fff; color: inherit; border-radius: 999px; padding: 5px 13px; font-size: 14px; font-weight: 600; } .ds-f button.on { background: #1F5E3B; border-color: #1F5E3B; color: #fff; }
+    #dsHist { min-width: 0; max-width: 100%; } .pl5 .pl5-stack > section { min-width: 0; }
+    .ds-hist-sum { display: flex; flex-wrap: wrap; gap: 3px 8px; align-items: center; background: #F4F7F4; border: 1px solid #DCE5DD; border-radius: 10px; padding: 8px 11px; margin-bottom: 8px; font-size: 13px; color: #374151; line-height: 1.4; }
+    .ds-hist-sum b { color: #111827; font-weight: 700; }
+    .ds-hist-tabs { display: flex; gap: 6px; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-bottom: 9px; padding-bottom: 2px; max-width: 100%; }
+    .ds-hist-tabs::-webkit-scrollbar { display: none; }
+    .ds-hist-tabs button { flex: 0 0 auto; min-height: 44px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--border, var(--line)); background: #fff; color: var(--ink-2, #374151); font-size: 13.5px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; }
+    .ds-hist-tabs button.active { background: #1F5E3B; border-color: #1F5E3B; color: #fff; }
+    .ds-hist-tabs button.active .seg-cnt { color: rgba(255,255,255,0.9); }
+    .ds-hist-more { width: 100%; min-height: 44px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--border, var(--line)); border-radius: 10px; background: #FAFBF9; color: #1F5E3B; font-size: 13.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .ds-hist-more:active { background: #EEF3EF; }
     .ds-y { font-size: 12.5px; font-weight: 700; color: #6B736E; margin: 10px 2px 4px; }
     .ds-r { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; margin-bottom: 5px; cursor: pointer; } .ds-r.op { border-color: #1F5E3B; border-radius: 12px 12px 0 0; margin-bottom: 0; } .ds-r.rain { background: #F6F7F6; padding: 6px 11px; }
     .ds-d { flex: 0 0 84px; font-size: 14px; font-weight: 700; color: #1F2A24; line-height: 1.25; } .ds-d small { display: block; font-weight: 400; color: #6B736E; font-size: 12px; }
@@ -7382,7 +7392,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         html = `<div class="pl5-stack">${pl5Dossier({ p, an, ageD, ageM, wD, tags, trac, plant, subFert, weed, labor, waterDates, sprayList, fertList, harvList, totalSprayTanks, totalFertBags, totalTons, totalTrips, used, steps, extraHtml: ex })}${ed ? `<section>${ed.outerHTML}</section>` : ''}</div>`;
         $('dosTitle').innerHTML = `<span style="font-size:15px">${esc(plotLoc(p.plot_name))}</span>`;
       }
-      $('dosBody').innerHTML = html; dsOpen = {}; dsHist(pid); try { dsAnaLoad(pid); } catch (e) {}
+      $('dosBody').innerHTML = html; dsOpen = {}; dsHistAll = false; dsFilt = 'all'; dsHist(pid); try { dsAnaLoad(pid); } catch (e) {}
       bootstrap.Modal.getOrCreateInstance($('dossierModal')).show();
     }
 
@@ -7569,16 +7579,10 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       return h;
     }
     function pl5Hist(pid, el) {
-      const all = gData.activities.filter(a => a.plot_id === pid).map(l => ({ l, t: dsT(l) })).sort((a, b) => b.t - a.t);
-      const nRain = all.filter(x => x.l.activity_group === 'ฝนตก').length, nWork = all.length - nRain;
-      const L = all.filter(x => dsFilt === 'all' || (dsFilt === 'rain') === (x.l.activity_group === 'ฝนตก'));
-      const runs = [], lastOf = {};
-      L.forEach(x => { const k = [x.l.activity_group, x.l.activity_detail, x.l.operator, x.l.equipment].join('|');
-        const g = lastOf[k]; if (g && g.a - x.t <= 2 * 864e5) { g.a = x.t; g.items.push(x); } else runs.push(lastOf[k] = { k, a: x.t, b: x.t, items: [x] }); });
-      const seg = (v, t, n) => `<button type="button" class="seg-btn${dsFilt === v ? ' active' : ''}" onclick="dsFilt='${v}';dsHist('${pid}')">${t} <span class="seg-cnt tabular">${n}</span></button>`;
+      const { sumHtml, tabsHtml, runs, visRuns, moreHtml } = dsHistPrep(pid);
       const TAG = { 'ฉีดยา': 'spray', 'ขึ้นน้ำ': 'water', 'รถไถ': 'tractor', 'ตัดอ้อย': 'cut', 'ใส่ปุ๋ย': 'fert', 'ฝนตก': 'rain', 'งานคน': 'labor' };
-      let h = `<div class="seg-bar is-3col" role="tablist" style="margin-bottom:9px">${seg('work', 'งาน', nWork)}${seg('rain', '🌧 ฝน', nRain)}${seg('all', 'ทั้งหมด', all.length)}</div>`;
-      const byY = []; runs.forEach(r => { const y = new Date(r.b).getFullYear() + 543; let g = byY.find(x => x.y === y); if (!g) byY.push(g = { y, r: [] }); g.r.push(r); });
+      let h = sumHtml + tabsHtml;
+      const byY = []; visRuns.forEach(r => { const y = new Date(r.b).getFullYear() + 543; let g = byY.find(x => x.y === y); if (!g) byY.push(g = { y, r: [] }); g.r.push(r); });
       if (!runs.length) h += '<div class="grouped-card"><div style="padding:16px;text-align:center;color:var(--ink-3);font-size:13.5px">ยังไม่มีประวัติในหมวดนี้</div></div>';
       byY.forEach(G => {
         h += `<div class="grouped-card" style="margin-bottom:10px"><div class="tl-year-bar tabular"><span>ปี ${G.y}</span><span>${G.r.length} แถว</span></div>`;
@@ -7603,28 +7607,54 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         });
         h += '</div>';
       });
-      el.innerHTML = h;
+      el.innerHTML = h + moreHtml;
     }
 
     // ===== ประวัติงานในหน้าดูแปลง: รายการบรรทัดเดียว · วันติดกันงานเดียวกันรวมเป็นแถวเดียว · แตะ = กางรายวัน · ฝนแยกตัวกรอง =====
     function grpLabel(l) { const g = l.activity_group, d = l.activity_detail || ''; if (g === 'ใส่ปุ๋ย' && /ซ่อม|ถาก|ตัดพันธุ์|ปลูกอ้อย/.test(d)) return 'งานคน'; if (g === 'รถไถเตรียมดิน/บำรุง') return 'รถไถ'; return g; }
     function rmkClean(r) { return String(r || '').replace(/\[✅เสร็จสิ้น\]\s*/, '').replace(/\s*\(ย้อนหลังจากไฟล์จดมือ\)/, '').trim(); }
     const DS_COL = { 'ขึ้นน้ำ': '#1D6FB8', 'ฉีดยา': '#B42318', 'รถไถ': '#9A6700', 'งานคน': '#1F7A45', 'ตัดอ้อย': '#7A2E0E', 'ใส่ปุ๋ย': '#6B4E16', 'ฝนตก': '#6B736E' };
-    let dsFilt = 'work', dsOpen = {};
+    let dsFilt = 'all', dsOpen = {}, dsHistAll = false;
+    function dsHistCat(l) {
+      const lb = grpLabel(l);
+      if (l.activity_group === 'ฝนตก') return 'rain';
+      if (lb === 'ขึ้นน้ำ') return 'water';
+      if (lb === 'ฉีดยา') return 'spray';
+      if (lb === 'รถไถ') return 'tractor';
+      if (lb === 'ใส่ปุ๋ย' || lb === 'งานคน') return 'fert';
+      return 'other';
+    }
+    function dsHistGroup(list) {
+      const runs = [], lastOf = {}; // งานเดียวกันห่างไม่เกิน 2 วัน (วันเว้นวันก็รวม) = แถวเดียว แม้มีงานอื่นคั่น
+      list.forEach(x => { const k = [x.l.activity_group, x.l.activity_detail, x.l.operator, x.l.equipment].join('|');
+        const g = lastOf[k]; if (g && g.a - x.t <= 2 * 864e5) { g.a = x.t; g.items.push(x); } else runs.push(lastOf[k] = { k, a: x.t, b: x.t, items: [x] }); });
+      return runs;
+    }
+    function dsHistPrep(pid) {
+      const all = gData.activities.filter(a => a.plot_id === pid).map(l => ({ l, t: dsT(l) })).sort((a, b) => b.t - a.t);
+      const allRuns = dsHistGroup(all);
+      const cntRun = cat => allRuns.filter(r => dsHistCat(r.items[0].l) === cat).length;
+      const nWater = cntRun('water'), nSpray = cntRun('spray'), nTrac = cntRun('tractor'), nFert = cntRun('fert'), nRain = cntRun('rain');
+      const sprayTanks = r1(all.filter(x => x.l.activity_group === 'ฉีดยา').reduce((t, x) => {
+        const m = String(x.l.quantity || '').match(/(\d+(?:\.\d+)?)/); return t + (m ? parseFloat(m[1]) : 0);
+      }, 0));
+      const sumHtml = `<div class="ds-hist-sum tabular">ขึ้นน้ำ <b>${nWater}</b> ครั้ง · ฉีดยา <b>${nSpray}</b> รอบ/<b>${sprayTanks}</b> ถัง · รถไถ <b>${nTrac}</b> · ปุ๋ย/งานคน <b>${nFert}</b></div>`;
+      const tabs = [['all', 'ทั้งหมด', allRuns.length], ['water', 'ขึ้นน้ำ', nWater], ['spray', 'ฉีดยา', nSpray], ['tractor', 'รถไถ', nTrac], ['fert', 'ปุ๋ย/งานคน', nFert], ['rain', '🌧 ฝน', nRain]];
+      const tabsHtml = `<div class="ds-hist-tabs" role="tablist">${tabs.map(([v, t, n]) => `<button type="button" role="tab" aria-selected="${dsFilt === v}" class="${dsFilt === v ? 'active' : ''}" onclick="dsFilt='${v}';dsHistAll=false;dsHist('${pid}')">${t} <span class="seg-cnt tabular">${n}</span></button>`).join('')}</div>`;
+      const L = dsFilt === 'all' ? all : all.filter(x => dsHistCat(x.l) === dsFilt);
+      const runs = dsHistGroup(L);
+      const visRuns = dsHistAll ? runs : runs.slice(0, 6);
+      const moreHtml = runs.length > 6 ? `<button type="button" class="ds-hist-more" onclick="dsHistAll=!dsHistAll;dsHist('${pid}')">${dsHistAll ? 'ย่อ' : `ดูประวัติทั้งหมด (${runs.length} รายการ)`}</button>` : '';
+      return { sumHtml, tabsHtml, runs, visRuns, moreHtml };
+    }
     function dsT(l) { const m = String(l.timestamp).match(/^(\d\d)\/(\d\d)\/(\d{4})/); return m ? new Date(+m[3] - 543, +m[2] - 1, +m[1]).getTime() : 0; }
     function dsD(t, yr) { const d = new Date(t); return `${d.getDate()} ${TH_MON[d.getMonth()]}${yr ? ' ' + String(d.getFullYear() + 543).slice(2) : ''}`; }
     function dsHist(pid) {
       const el = $('dsHist'); if (!el) return;
       if (PLOTS_V) return pl5Hist(pid, el); // หน้าแปลง v5
-      const all = gData.activities.filter(a => a.plot_id === pid).map(l => ({ l, t: dsT(l) })).sort((a, b) => b.t - a.t);
-      const nRain = all.filter(x => x.l.activity_group === 'ฝนตก').length, nWork = all.length - nRain;
-      const L = all.filter(x => dsFilt === 'all' || (dsFilt === 'rain') === (x.l.activity_group === 'ฝนตก'));
-      const runs = [], lastOf = {}; // งานเดียวกันห่างไม่เกิน 2 วัน (วันเว้นวันก็รวม) = แถวเดียว แม้มีงานอื่นคั่น
-      L.forEach(x => { const k = [x.l.activity_group, x.l.activity_detail, x.l.operator, x.l.equipment].join('|');
-        const g = lastOf[k]; if (g && g.a - x.t <= 2 * 864e5) { g.a = x.t; g.items.push(x); } else runs.push(lastOf[k] = { k, a: x.t, b: x.t, items: [x] }); });
-      const chip = (v, t) => `<button type="button" class="${dsFilt === v ? 'on' : ''}" onclick="dsFilt='${v}';dsHist('${pid}')">${t}</button>`;
-      let h = `<div class="ds-f">${chip('work', `งาน ${nWork}`)}${chip('rain', `🌧 ฝน ${nRain}`)}${chip('all', 'ทั้งหมด')}</div>`, yr = '';
-      runs.forEach((r, i) => {
+      const { sumHtml, tabsHtml, runs, visRuns, moreHtml } = dsHistPrep(pid);
+      let h = sumHtml + tabsHtml, yr = '';
+      visRuns.forEach((r, i) => {
         const l = r.items[0].l, lb = grpLabel(l), y = new Date(r.b).getFullYear() + 543;
         if (y !== yr) { yr = y; h += `<div class="ds-y">${y}</div>`; }
         const dt = r.a === r.b ? dsD(r.b) : new Date(r.a).getMonth() === new Date(r.b).getMonth() ? `${new Date(r.a).getDate()}–${dsD(r.b)}` : `${dsD(r.a)} – ${dsD(r.b)}`;
@@ -7640,7 +7670,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           const eo = calLogOpen === x.l.log_id;
           return `<div class="ds-xi" onclick="event.stopPropagation();dsEdit('${pid}','${qa(x.l.log_id)}')"><div><b>${dsD(x.t, 1)}</b>${q}${hr}${xc ? `<small>${esc(xc)}</small>` : ''}<small>${esc(rmkClean(x.l.remark)) || '–'}</small></div><span>${eo ? 'ปิด ⌃' : 'แก้ไข ›'}</span></div>${eo ? `<div class="ds-ed" onclick="event.stopPropagation()">${calEditHtml({ logs: [x.l] }, id => ((gData.plots || []).find(p => p.plot_id === id) || {}).plot_name || id)}</div>` : ''}`; }).join('')}</div>`;
       });
-      el.innerHTML = h + (runs.length ? '' : '<div class="text-center text-muted small py-3">ยังไม่มีข้อมูล</div>');
+      el.innerHTML = h + (runs.length ? moreHtml : '<div class="text-center text-muted small py-3">ยังไม่มีข้อมูล</div>');
     }
 
     function savePlotProfile(pid) {

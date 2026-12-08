@@ -3252,6 +3252,24 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 #assetHistModal .vh-job-todo-li { font-size: 13.5px; color: #1F2A23; padding: 3px 0; border-top: 1px solid rgba(242,201,165,0.45); display: flex; align-items: baseline; gap: 6px; line-height: 1.4; }
 #assetHistModal .vh-job-todo-li:first-of-type { border-top: 0; }
 #assetHistModal .vh-job-sec-h { font-size: 13px; font-weight: 700; color: #4B5563; margin: 8px 0 2px; }
+/* อัลบั้มรูปหน้ารถ 3 หมวด (QUEUE ข้อ 3) */
+#assetHistModal .vh-alb-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+#assetHistModal .vh-alb-add { min-height: 44px; padding: 0 13px; border-radius: 10px; border: 1px solid #1F5E3B; background: #E8F3EC; color: #15452A; font-size: 13.5px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+#assetHistModal .vh-alb-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; }
+#assetHistModal .vh-alb-tab { min-height: 44px; padding: 6px 11px; border-radius: 10px; border: 1px solid #DCE3DC; background: #F8FAF8; color: #374151; font-size: 13px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+#assetHistModal .vh-alb-tab.on { background: #1F5E3B; border-color: #1F5E3B; color: #fff; }
+#assetHistModal .vh-alb-cnt { font-size: 13px; font-weight: 700; padding: 0 6px; border-radius: 999px; background: rgba(0,0,0,.08); }
+#assetHistModal .vh-alb-tab.on .vh-alb-cnt { background: rgba(255,255,255,.22); color: #fff; }
+#assetHistModal .vh-alb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#assetHistModal .vh-alb-item { position: relative; aspect-ratio: 1; min-height: 44px; padding: 0; border: 1px solid #DCE3DC; border-radius: 10px; overflow: hidden; background: #F1F5F2; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #4B5563; }
+#assetHistModal .vh-alb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#assetHistModal .vh-alb-empty { font-size: 13.5px; color: #6B736E; padding: 12px 4px; text-align: center; }
+.ph-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.ph-btn { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #D1D5DB; background: #fff; color: #111827; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.ph-btn.ph-del { border-color: #FCA5A5; background: #FEF2F2; color: #991B1B; margin-left: auto; }
+.ph-sel { min-height: 44px; font-size: 16px; padding: 0 10px; border-radius: 10px; border: 1px solid #D1D5DB; background: #fff; color: #111827; flex: 1; min-width: 150px; }
+.ph-stage { overflow: auto; max-height: 65vh; border-radius: 10px; background: #111827; padding: 4px; }
+.ph-stage img { display: block; height: auto; border-radius: 6px; transition: width .15s ease; }
 /* ก้อน 11 สต็อก & ค่าใช้จ่าย (stock-v1) */
 #stock-view.v6 .chem-open,#stock-view.v6 .s6-bill{display:flex;align-items:center;gap:11px;width:100%;border:1px solid var(--border);background:#fff;color:inherit;border-radius:var(--radius);box-shadow:var(--shadow);padding:11px 12px;margin:10px 0 2px;text-align:left}
 #stock-view.v6 .chem-open>span:first-child,#stock-view.v6 .s6-ic{width:36px;height:36px;border-radius:10px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
@@ -3883,6 +3901,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         <div class="modal-body p-3 mbody" id="ahBody"></div>
         <div class="modal-footer vh-foot" id="ahFoot"></div>
         <input type="file" id="vhFile" accept="image/*" multiple style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0" onchange="vehPick(this)">
+        <input type="file" id="vhAlbFile" accept="image/*" multiple style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0" onchange="vehAlbumPick(this)">
       </div>
     </div>
   </div>
@@ -8326,6 +8345,62 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       });
     }
     let vehCur = '', vehRowOpen = '', vehRowEdit = '', vehDraft = '', vehQDate = '', vehQShop = false, vehPics = [], vehFoldOpen = new Set();
+    const VEH_ALBUM_CATS = ['รูปจากช่าง', 'อะไหล่ใหม่-ข้างกล่อง', 'ใบเสร็จ'];
+    let vehAlbumCat = VEH_ALBUM_CATS[0];
+    const vehAlbumLoading = new Set();
+    function vehAlbumCatOf(l) {
+      const m = String(l.detail || '').match(/\[หมวด:([^\]]+)\]/);
+      if (m && VEH_ALBUM_CATS.includes(m[1].trim())) return m[1].trim();
+      const txt = (l.event_type || '') + ' ' + (l.detail || '');
+      if (/บิล|ใบเสร็จ/.test(txt)) return 'ใบเสร็จ';
+      if (/🛒|อะไหล่/.test(txt)) return 'อะไหล่ใหม่-ข้างกล่อง';
+      return 'รูปจากช่าง';
+    }
+    function vehAlbumItems(name) {
+      const out = [];
+      (gData.assetLogs || []).forEach(l => {
+        if (l.asset_name !== name || !l.photo_id) return;
+        const cat = vehAlbumCatOf(l);
+        String(l.photo_id).split(',').map(x => x.trim()).filter(Boolean).forEach(pid => {
+          out.push({ logId: l.log_id, photoId: pid, cat, detail: l.detail || '', date: l.timestamp || '' });
+        });
+      });
+      return out;
+    }
+    function vehAlbumCam() { const f = $('vhAlbFile'); if (!f) return; f.value = ''; f.click(); }
+    function vehAlbumPick(inp) {
+      const files = [...(inp.files || [])].slice(0, 4); if (!files.length) return;
+      const a = (gData.assets || []).find(x => x.name === vehCur); if (!a) return;
+      const cat = VEH_ALBUM_CATS.includes(vehAlbumCat) ? vehAlbumCat : VEH_ALBUM_CATS[0];
+      Promise.all(files.map(shrinkImage)).then(b64s => {
+        call('vehSave', [{ fn: 'asset', asset: a.name, event: 'ถ่ายรูป', detail: '[หมวด:' + cat + '] ' + cat, date: isoToBE(todayISO()) }, b64s, 'VA' + Date.now()], d => {
+          init(d); vehRender();
+        }, null, '⏳ กำลังส่งรูป...');
+      }).catch(e => alert('❌ ' + e.message));
+    }
+    function vehAlbumCard(a) {
+      const all = vehAlbumItems(a.name);
+      const counts = {}; VEH_ALBUM_CATS.forEach(c => { counts[c] = 0; });
+      all.forEach(it => { counts[it.cat] = (counts[it.cat] || 0) + 1; });
+      const active = VEH_ALBUM_CATS.includes(vehAlbumCat) ? vehAlbumCat : VEH_ALBUM_CATS[0];
+      const list = all.filter(it => it.cat === active);
+      const need = [...new Set(list.map(it => it.photoId).filter(id => !(id in photoCache) && !vehAlbumLoading.has(id)))];
+      if (need.length) {
+        need.forEach(id => vehAlbumLoading.add(id));
+        callApi('chatPhotos', [need]).then(r => {
+          need.forEach(id => { photoCache[id] = (r || {})[id] || ''; vehAlbumLoading.delete(id); });
+          if ($('assetHistModal') && $('assetHistModal').classList.contains('show') && vehCur === a.name) vehRender();
+        }).catch(() => { need.forEach(id => vehAlbumLoading.delete(id)); });
+      }
+      const tabs = VEH_ALBUM_CATS.map(c => `<button type="button" class="vh-alb-tab${c === active ? ' on' : ''}" onclick="vehAlbumCat='${qa(c)}';vehRender()"><span>${esc(c)}</span><span class="vh-alb-cnt">${counts[c] || 0}</span></button>`).join('');
+      const grid = list.length
+        ? `<div class="vh-alb-grid">${list.map(it => {
+            const inner = !(it.photoId in photoCache) ? '⏳' : photoCache[it.photoId] ? `<img src="data:image/jpeg;base64,${photoCache[it.photoId]}" alt="${esc(it.cat)}">` : 'ไม่พบรูป';
+            return `<button type="button" class="vh-alb-item" aria-label="ดูรูป ${esc(it.cat)}" onclick="viewPhotos('${qa(eqS(a.name) + ' · ' + it.cat)}','${qa(it.photoId)}',{logId:'${qa(it.logId)}',cat:'${qa(it.cat)}'})">${inner}</button>`;
+          }).join('')}</div>`
+        : `<div class="vh-alb-empty">ยังไม่มีรูปในหมวดนี้ · กด "+ เพิ่มรูป" ได้เลย</div>`;
+      return `<div class="vh-cd" id="vhAlbumCard"><div class="vh-alb-hd"><div class="vh-k" style="margin:0">📷 อัลบั้มรูปคันนี้</div><button type="button" class="vh-alb-add" id="vhAlbAddBtn" onclick="vehAlbumCam()">+ เพิ่มรูป</button></div><div class="vh-alb-tabs">${tabs}</div>${grid}</div>`;
+    }
 function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehFoldOpen.add(k); vehRender(); }
     function vehRow(id) { vehRowOpen = vehRowOpen === id ? '' : id; vehRowEdit = ''; vehRender(); }
     function vehRowEd(id) { vehRowEdit = id; vehRender(); }
@@ -8368,7 +8443,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       if (vehPics.length) call('vehSave', [op, vehPics.map(p => p.b64), rid], done, null, '⏳ กำลังส่งรูป...', bad);
       else call('chatApply', [[op], rid], done, null, null, bad);
     }
-    function vehOpen(name) { vehBatEd = false; vehModelEd = false; vehKmEd = false; vehBuyOpen = ''; if (vehCur !== name) { vehQPart = false; vehRowOpen = vehRowEdit = ''; vehDraft = ''; vehQDate = ''; vehQShop = false; vehPics = []; } vehCur = name; vehRender(); const m = $('assetHistModal'); bootstrap.Modal.getOrCreateInstance(m).show(); const b = $('ahBody'); if (b && !m.classList.contains('show')) b.scrollTop = 0; }
+    function vehOpen(name) { vehBatEd = false; vehModelEd = false; vehKmEd = false; vehBuyOpen = ''; if (vehCur !== name) { vehQPart = false; vehRowOpen = vehRowEdit = ''; vehDraft = ''; vehQDate = ''; vehQShop = false; vehPics = []; vehAlbumCat = VEH_ALBUM_CATS[0]; } vehCur = name; vehRender(); const m = $('assetHistModal'); bootstrap.Modal.getOrCreateInstance(m).show(); const b = $('ahBody'); if (b && !m.classList.contains('show')) b.scrollTop = 0; }
     function vehChat(name, cam) {
       hideModal('assetHistModal'); calLog(todayISO()); const t = $('chatIn'); t.value = eqS(name) + ' '; t.dispatchEvent(new Event('input'));
       if (cam) chatCam();
@@ -8507,6 +8582,8 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
         }).join('')}
         ${sug.map(k => { const l = lastOf(k); return `<div class="vh-mi"><div class="vh-ic" style="background:#EEE">🛢️</div><div class="vh-x"><b style="color:#6B736E">${k}</b><div>${l ? `จดล่าสุด ${dShort(beToISO(l.timestamp))} · ยังไม่ได้ตั้งรอบ` : 'ยังไม่เคยจด'} · พิมพ์ในแชต "${esc(eqS(a.name))} เปลี่ยน${k} ไมล์ … ทุก 6 เดือน เตือนด้วย"</div></div></div>`; }).join('')}
       </div>`;
+      // อัลบั้มรูปคันนี้แยก 3 หมวด
+      h += vehAlbumCard(a);
       // ใบซ่อม (22 พ.ย. 69 แบบ 2: วันที่ซ้ายทุกบรรทัด + ป้ายว่าทำอะไร · ไม่เอาบันทึกทะเบียนมาปน เพราะแค่จดวันหมด ไม่ใช่ไปต่อ)
       const jobsV = vis.filter(v => v.kind === 'job');
       h += `<div class="vh-gh"><span>ประวัติคันนี้ (เข้าร้าน / ซ่อม / จดไว้)</span><span>${jobsV.length} รายการ</span></div>`;
@@ -9493,11 +9570,46 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
 
     // ดูรูปเต็มที่เก็บใน Drive (โหลดตอนแตะ ไม่ฝังในข้อมูลหลัก)
     const photoCache = {};
-    function viewPhotos(title, ids) {
+    let phZoom = 1, phCurIds = [], phCurOpts = null;
+    function phSetZoom(z) {
+      phZoom = Math.max(1, Math.min(4, Math.round(z * 10) / 10));
+      const lbl = $('phZoomLbl'); if (lbl) lbl.textContent = Math.round(phZoom * 100) + '%';
+      document.querySelectorAll('#phBody .ph-stage img').forEach(img => { img.style.width = Math.round(phZoom * 100) + '%'; });
+    }
+    function phMoveCat(logId) {
+      const sel = $('phCatSel'); if (!sel) return;
+      const newCat = sel.value;
+      const l = (gData.assetLogs || []).find(x => x.log_id === logId); if (!l) return;
+      const clean = String(l.detail || '').replace(/\[หมวด:[^\]]+\]\s*/g, '').trim();
+      const nextDetail = '[หมวด:' + newCat + '] ' + (clean || newCat);
+      call('editAssetLog', [logId, nextDetail, ''], d => {
+        vehAlbumCat = newCat;
+        init(d);
+        hideModal('photoModal');
+        if ($('assetHistModal') && $('assetHistModal').classList.contains('show')) vehRender();
+      }, null, '⏳ กำลังย้ายหมวด...');
+    }
+    function phDeleteLog(logId) {
+      if (!confirm('ลบรูป/รายการนี้? รูปที่ไม่มีรายการอื่นใช้จะถูกลบด้วย')) return;
+      call('deleteAssetLog', [logId], d => {
+        init(d);
+        hideModal('photoModal');
+        if ($('assetHistModal') && $('assetHistModal').classList.contains('show')) vehRender();
+      }, null, '⏳ กำลังลบ...');
+    }
+    function viewPhotos(title, ids, opts) {
       ids = String(ids || '').split(',').map(x => x.trim()).filter(Boolean); if (!ids.length) return;
+      phZoom = 1; phCurIds = ids; phCurOpts = opts || null;
       $('phTitle').innerText = '📷 ' + title;
-      const draw = () => { $('phBody').innerHTML = ids.map(id => !(id in photoCache) ? '<div class="text-muted p-3">⏳ กำลังโหลดรูป…</div>'
-        : photoCache[id] ? `<img class="w-100 rounded mb-2" src="data:image/jpeg;base64,${photoCache[id]}" alt="รูปหน้างาน">` : '<div class="text-muted p-3">ไม่พบรูป (อาจถูกลบจาก Drive)</div>').join(''); };
+      const draw = () => {
+        const zoomBar = `<div class="ph-bar"><button type="button" class="ph-btn" aria-label="ซูมออก" onclick="phSetZoom(phZoom-0.5)">−</button><button type="button" class="ph-btn" onclick="phSetZoom(1)">รีเซ็ต <span id="phZoomLbl">${Math.round(phZoom * 100)}%</span></button><button type="button" class="ph-btn" aria-label="ซูมเข้า" onclick="phSetZoom(phZoom+0.5)">+</button>${phCurOpts && phCurOpts.logId ? `<button type="button" class="ph-btn ph-del" onclick="phDeleteLog('${qa(phCurOpts.logId)}')">🗑 ลบ</button>` : ''}</div>`;
+        const catBar = phCurOpts && phCurOpts.logId
+          ? `<div class="ph-bar"><select id="phCatSel" class="ph-sel" aria-label="เลือกหมวดรูป">${VEH_ALBUM_CATS.map(c => `<option value="${esc(c)}"${c === phCurOpts.cat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select><button type="button" class="ph-btn" onclick="phMoveCat('${qa(phCurOpts.logId)}')">ย้ายหมวด</button></div>`
+          : '';
+        const imgs = ids.map(id => !(id in photoCache) ? '<div class="text-muted p-3">⏳ กำลังโหลดรูป…</div>'
+          : photoCache[id] ? `<div class="ph-stage mb-2"><img src="data:image/jpeg;base64,${photoCache[id]}" style="width:${Math.round(phZoom * 100)}%" alt="รูปหน้างาน"></div>` : '<div class="text-muted p-3">ไม่พบรูป (อาจถูกลบจาก Drive)</div>').join('');
+        $('phBody').innerHTML = zoomBar + catBar + imgs;
+      };
       draw(); const pm = $('photoModal'); if (!$('vhShop')) pm.style.zIndex = ''; bootstrap.Modal.getOrCreateInstance(pm).show();
       setTimeout(() => { const bd = document.querySelectorAll('.modal-backdrop'); if (bd.length) bd[bd.length - 1].style.zIndex = 1070; }, 60); // เปิดซ้อนบนหน้าประวัติรถ ต้องอยู่เหนือหน้านั้น
       const need = ids.filter(id => !(id in photoCache));

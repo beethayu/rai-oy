@@ -406,7 +406,19 @@ function chatApply(ops, rid) {
     const sh = ss.getSheetByName(SH.ACT);
     const touched = new Set();
     let base = Date.now(), done = 0;
+    const toBE_ = v => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '').trim());
+      return m ? m[3] + '/' + m[2] + '/' + (Number(m[1]) + 543) : v;
+    };
+    const normDates_ = op => {
+      if (!op || typeof op !== 'object') return;
+      ['date', 'end', 'expire', 'trailer_expire'].forEach(k => { if (op[k]) op[k] = toBE_(op[k]); });
+      if (op.p && typeof op.p === 'object') {
+        ['date', 'custom_date', 'start', 'end', 'expire', 'trailer_expire'].forEach(k => { if (op.p[k]) op.p[k] = toBE_(op.p[k]); });
+      }
+    };
     const runOp = op => {
+      normDates_(op);
       if (op.fn === 'act') {
         const p = op.p, ids = (p.plotIds || []).filter(Boolean);
         if (!ids.length) return;
@@ -537,6 +549,12 @@ function chatApply(ops, rid) {
           const r4 = aSh.getRange(row, 4, 1, 2); r4.setNumberFormat('@'); r4.setValues([[atShop ? 'อยู่ร้านช่าง' : 'พร้อมใช้', atShop ? detail : '-']]);
           const r9 = aSh.getRange(row, 9); r9.setNumberFormat('@'); r9.setValue(date);
           if (!atShop) try { remPickup_(ss, name); } catch (e) { console.error(e); }
+        }
+        if (String(op.shop || '').trim() && op.state !== 'done') {
+          try {
+            const rSh = remSheet_(ss), rd = rSh.getDataRange().getDisplayValues(), ci = REM_H_.indexOf('on_event'), si = REM_H_.indexOf('status');
+            for (let i = 1; i < rd.length; i++) if (rd[i][si] === 'open' && rd[i][ci] === 'อยู่ร้าน:' + name) { remSet_(rSh, i, 'status', 'done'); remSet_(rSh, i, 'done_at', getTodayStr()); }
+          } catch (e) { console.error(e); }
         }
         const label = op.state === 'at_shop' ? '🔧 จอดอยู่ร้านช่าง (' + evName + ')' : op.state === 'done' ? '✅ ' + evName + 'เสร็จ รับรถกลับ' : evName === 'บำรุง' ? '🛢️ บำรุงตามระยะ' : evName === 'บันทึก' ? '📝 บันทึก' : '🔧 ' + evName;
         const ids = (op.photo_ids || []).filter(Boolean);

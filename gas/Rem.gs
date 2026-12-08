@@ -11,7 +11,7 @@ const REM_H_ = ['rem_id', 'created', 'date', 'time', 'text', 'repeat', 'lead_day
 // ผู้ใช้: "วันรับรถกลับจากร้านช่างนุ อาจต้องเตือนให้เปลี่ยนแบตด้วย" แชตเดิมตั้งเป็นวันนี้
 const remSheet_ = ss => { const sh = getOrCreate_(ss, 'Reminders', REM_H_);
   if (sh.getLastColumn() < REM_H_.length) sh.getRange(1, 1, 1, REM_H_.length).setValues([REM_H_]); return sh; };
-const remBE_ = iso => { const p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + (Number(p[0]) + 543) : getTodayStr(); };
+const remBE_ = iso => { const s = String(iso || '').trim(); if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)) return s; const p = s.split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + (Number(p[0]) + 543) : getTodayStr(); };
 function remDate_(be) { const p = String(be || '').split('/'); return p.length === 3 ? new Date(Number(p[2]) - 543, Number(p[1]) - 1, Number(p[0])) : null; }
 function remFind_(sh, id) { const d = sh.getDataRange().getDisplayValues(); return { d, r: d.findIndex((row, i) => i > 0 && row[0] === String(id)) }; }
 function remAdd_(ss, p, id) {

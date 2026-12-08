@@ -4,6 +4,7 @@
 // เพิ่มเคส: แก้บั๊กอะไร ให้เขียนเคสที่กดซ้ำบั๊กนั้นไว้ด้านล่าง บั๊กเดิมจะไม่กลับมา
 import { chromium, devices } from 'playwright';
 import http from 'node:http';
+import vm from 'node:vm';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -929,6 +930,107 @@ test('แชต: ระบบสอนคำ/กติกาของไร่ (
   expect(phraseVal === 'แปลงป๊า', `ช่องคำ/วลีไม่รับค่าตั้งต้น: ${phraseVal}`);
   await page.evaluate(() => hideModal('chatRuleModal'));
   expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+});
+
+function loadGasChat(seedSheets = {}) {
+  const mkSheet = (rows = []) => {
+    const sh = {
+      rows: rows.map((r) => [...r]),
+      getLastRow: () => sh.rows.length,
+      getLastColumn: () => (sh.rows[0] || []).length,
+      getDataRange: () => ({
+        getDisplayValues: () => sh.rows.map((r) => r.map((v) => String(v ?? ''))),
+        getValues: () => sh.rows.map((r) => [...r]),
+      }),
+      getRange: (r, c, nr = 1, nc = 1) => ({
+        setNumberFormat() { return this; },
+        setValue(v) { while (sh.rows.length < r) sh.rows.push([]); sh.rows[r - 1][c - 1] = v; },
+        setValues(vals) {
+          for (let i = 0; i < vals.length; i++) {
+            while (sh.rows.length < r + i) sh.rows.push([]);
+            for (let j = 0; j < vals[i].length; j++) sh.rows[r + i - 1][c + j - 1] = vals[i][j];
+          }
+        },
+        getDisplayValue: () => String((sh.rows[r - 1] || [])[c - 1] ?? ''),
+        getDisplayValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => String((sh.rows[r + i - 1] || [])[c + j - 1] ?? ''))),
+      }),
+    };
+    return sh;
+  };
+  const sheets = {};
+  Object.entries(seedSheets).forEach(([k, v]) => { sheets[k] = mkSheet(v); });
+  const ss = {
+    getSheetByName: (name) => sheets[name] || null,
+    insertSheet: (name) => (sheets[name] = mkSheet([])),
+  };
+  const ctx = {
+    SpreadsheetApp: { getActiveSpreadsheet: () => ss },
+    CacheService: { getScriptCache: () => ({ get: () => null, put: () => {} }) },
+    Utilities: { formatDate: (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}` },
+    SH: { ACT: 'Activities', ASSET: 'Assets', ALOG: 'AssetLogs', INV: 'Inventory', SLOG: 'StockLogs', PLOTS: 'Plots' },
+    withLock_: (fn) => fn(),
+    getTodayStr: () => '09/12/2569',
+    getOrCreate_: (_, name, headers) => {
+      if (!sheets[name]) sheets[name] = mkSheet(headers ? [headers] : []);
+      return sheets[name];
+    },
+    appendRows_: (sh, rows) => { rows.forEach((r) => sh.rows.push([...r])); },
+    headCol_: (sh, col) => (sh.rows[0] || []).indexOf(col) + 1,
+    withHire_: (_, rows) => rows,
+    syncPlots_: () => {},
+    closeWatchesFor_: () => {},
+    nameChatPhotos_: () => {},
+    readSheet_: () => [],
+    readAll_: () => ({}),
+    console,
+  };
+  vm.createContext(ctx);
+  vm.runInContext(readFileSync(join(ROOT, 'gas', 'Rem.gs'), 'utf8'), ctx);
+  vm.runInContext(readFileSync(join(ROOT, 'gas', 'Chat.gs'), 'utf8'), ctx);
+  return { chatApply: ctx.chatApply, sheets };
+}
+
+test('GAS chatApply: แปลงวันที่ ISO YYYY-MM-DD → dd/mm/พ.ศ. ทุก op และไม่แตะค่า dd/mm/yyyy เดิม', async () => {
+  const { chatApply, sheets } = loadGasChat({
+    Activities: [['log_id', 'timestamp', 'plot_id', 'activity_group', 'activity_detail', 'equipment', 'quantity', 'operator', 'remark']],
+    Assets: [['asset_id', 'category', 'name', 'status', 'issue_detail', 'plate', 'trailer_plate', 'odometer', 'updated_at', 'reg_expire', 'trailer_reg_expire']],
+    AssetLogs: [['log_id', 'timestamp', 'asset_name', 'category', 'event_type', 'detail', 'parts_or_battery', 'ref_plot', 'photo_id']],
+  });
+  sheets.Assets.rows.push(['A1', 'รถไถ', 'รถไถ L5018', 'พร้อมใช้', '-', '', '', '100', '', '', '']);
+  chatApply([
+    { fn: 'act', p: { plotIds: ['P01'], activity_group: 'ไถ', custom_date: '2026-12-09' } },
+    { fn: 'act', p: { plotIds: ['P01'], activity_group: 'ไถ', custom_date: '08/12/2569' } },
+    { fn: 'rem', id: 'R_ISO', p: { text: 'จ่ายค่างวด', date: '2026-12-15' } },
+    { fn: 'asset', asset: 'รถไถ L5018', date: '2026-12-09', detail: 'ถ่ายน้ำมันเครื่อง' },
+    { fn: 'reg', asset: 'รถไถ L5018', plate: 'กข-1234', expire: '2027-01-05' },
+  ], 'rid_iso_1');
+  expect(sheets.Activities.rows[1][1] === '09/12/2569', `act ISO ต้องเป็น 09/12/2569 (ได้ ${sheets.Activities.rows[1][1]})`);
+  expect(sheets.Activities.rows[2][1] === '08/12/2569', `act dd/mm/yyyy ต้องคงเดิม (ได้ ${sheets.Activities.rows[2][1]})`);
+  expect(sheets.Reminders.rows[1][2] === '15/12/2569', `rem ISO ต้องเป็น 15/12/2569 (ได้ ${sheets.Reminders.rows[1][2]})`);
+  expect(sheets.AssetLogs.rows[1][1] === '09/12/2569', `asset ISO ต้องเป็น 09/12/2569 (ได้ ${sheets.AssetLogs.rows[1][1]})`);
+  expect(sheets.Assets.rows[1][9] === '05/01/2570', `reg expire ISO ต้องเป็น 05/01/2570 (ได้ ${sheets.Assets.rows[1][9]})`);
+});
+
+test('GAS chatApply: ประวัติรถมีชื่อร้าน/ช่าง → ปิดนัด อยู่ร้าน:<ชื่อรถ> อัตโนมัติ (รถอื่น/ไม่มีชื่อร้านไม่โดน)', async () => {
+  const { chatApply, sheets } = loadGasChat({
+    Assets: [
+      ['asset_id', 'category', 'name', 'status', 'issue_detail', 'plate', 'trailer_plate', 'odometer', 'updated_at'],
+      ['A1', 'รถบรรทุก', 'สิบล้อ Hino', 'อยู่ร้านช่าง', 'ต่อกล่อง', '', '', '50000', '01/12/2569'],
+      ['A2', 'รถไถ', 'รถไถ L5018', 'อยู่ร้านช่าง', 'ซ่อมคลัตช์', '', '', '1200', '01/12/2569'],
+    ],
+    AssetLogs: [['log_id', 'timestamp', 'asset_name', 'category', 'event_type', 'detail', 'parts_or_battery', 'ref_plot', 'photo_id']],
+    Reminders: [
+      ['rem_id', 'created', 'date', 'time', 'text', 'repeat', 'lead_days', 'status', 'done_at', 'on_event', 'due_km'],
+      ['R1', '01/12/2569', '10/12/2569', '', 'โทรเช็คอู่ สิบล้อ Hino', 'สัปดาห์', '0', 'open', '', 'อยู่ร้าน:สิบล้อ Hino', ''],
+      ['R2', '01/12/2569', '', '', 'โทรเช็คร้าน รถไถ L5018', '', '0', 'open', '', 'อยู่ร้าน:รถไถ L5018', ''],
+    ],
+  });
+  chatApply([
+    { fn: 'asset', asset: 'สิบล้อ Hino', date: '2026-12-09', shop: 'ร้านช่างวุท', detail: 'แวะดูงานเชื่อม' },
+    { fn: 'asset', asset: 'รถไถ L5018', date: '2026-12-09', detail: 'อัปเดตอาการเฉยๆ', kmOnly: true },
+  ], 'rid_shop_1');
+  expect(sheets.Reminders.rows[1][7] === 'done' && sheets.Reminders.rows[1][8] === '09/12/2569', `อยู่ร้าน:สิบล้อ Hino ต้องถูกปิดเป็น done (ได้ ${JSON.stringify(sheets.Reminders.rows[1])})`);
+  expect(sheets.Reminders.rows[2][7] === 'open', `อยู่ร้าน:รถไถ L5018 ที่ไม่มีชื่อร้านต้องยัง open (ได้ ${sheets.Reminders.rows[2][7]})`);
 });
 
 async function expectVisible(page, sel, msg) {

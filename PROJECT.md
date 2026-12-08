@@ -63,6 +63,7 @@
 - Claude อ่านข้อมูล/หน้าจอผ่าน API ได้ ต้องอนุญาตโดเมน script.google.com และ
   script.googleusercontent.com ในการตั้งค่า > ความสามารถ (อนุญาตแล้ว)
   และต้องบอกรหัส API ให้ Claude ในแชตนั้น
+- เอเจนต์ทุกตัวต้องรัน `python tools/sync_drive.py` ทุกครั้งที่ทำงานเสร็จและ push โค้ด (และรัน `tools/install_hooks.ps1` เพื่อติดตั้ง Git `pre-push` hook ให้อัตโนมัติ)
 
 ## กติกาเตือนใน v8 (analyze / isNearHarvest)
 

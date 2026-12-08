@@ -9439,7 +9439,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     }
     // 2 ธ.ค. 69 (รีวิว Gemini): เดิม "รถ…ยัง/ไหม" ทุกประโยค (เช่น ถามเรื่องรถเข้าร้าน/ทะเบียน) โดนตอบเป็นเรื่องดิน → ต้องมี เข้า/ลง/ลุย หลังรถ หรือ ไถ/เข้าแปลง และไม่ใช่เรื่องร้าน/ซ่อม/ทะเบียน
     const SOIL_Q = /(รถ|ไถ).{0,15}(เข้า|ลง|ลุย).{0,20}(แปลง|ไร่|ดิน|ได้|ยัง|ไหม|มั้ย)|ไถ.{0,12}(ได้|ยัง|ไหม|มั้ย)|เข้า(แปลง|ไร่|ไป|ได้).{0,15}(ได้|ยัง|ไหม|มั้ย)|แห้ง(แล้ว)?(หรือ)?(ยัง|ไหม|มั้ย)|แฉะ(ไหม|มั้ย|อยู่ไหม)|ดิน.*(ยัง|ไหม|มั้ย|\?)/;
-    const NOT_SOIL = /ร้าน|อู่|ช่าง|ซ่อม|ทะเบียน|ภาษี|ศูนย์|ไมล์|เบิก|โอน|บิล/;
+    const NOT_SOIL = /ร้าน|อู่|ช่าง|ซ่อม|ทะเบียน|ภาษี|ศูนย์|ไมล์|เบิก|โอน|บิล|เช็ค|เช็ก|เปลี่ยนถ่าย|น้ำมันเครื่อง|อะไหล่|เบรก|ยาง|คลัตช์|แอร์|ไดชาร์จ|แบต/;
+    const isNeedSoil = t => !NOT_SOIL.test(t) && /แห้ง|เปียก|แฉะ|หมาด|ชื้น|ดิน|เข้าได้|เข้าไม่ได้|เข้าไป.*ได้|รถ.*เข้า|น้ำขัง|ฝน/.test(t);
     const isSoilQ = t => SOIL_Q.test(t) && /ยัง|ไหม|มั้ย|\?|หรือเปล่า|ได้หรือ/.test(t) && !/^(หน้างาน|ดูแล้ว)/.test(t.trim()) && !NOT_SOIL.test(t) && !t.includes(' → '); // คำตอบชิป ("เอารถสับ … ทำวันไหน? → ยังไม่กำหนด") ไม่ใช่คำถามดิน (26 พ.ย. 69)
     function soilAnswer(txt) {
       if (!soilWx) return 'ยังโหลดข้อมูลฝนไม่ได้ ลองถามใหม่อีกครั้งครับ (หรือเดินดูหน้างาน)';
@@ -9480,7 +9481,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const lastAi = chat.msgs.slice().reverse().find(m => m.ai);
       const reuse = !pics.length && chat.pics && lastAi && (lastAi.state === 'draft' || (lastAi.ask || []).length) ? chat.pics : null;
       const ctx = chatCtx(), withStats = looksAsk(txt);
-      const needSoil = /แห้ง|เปียก|แฉะ|หมาด|ชื้น|ดิน|เข้าได้|เข้าไม่ได้|เข้าไป.*ได้|รถ.*เข้า|น้ำขัง|ฝน/.test(txt);
+      const needSoil = isNeedSoil(txt);
       if (chatDate) ctx.date_default = chatDate;
       if (typed) { box.value = ''; box.style.height = 'auto'; chatPics = []; chatPvRender(); }
       const mine = { me: true, t: txt }; if (pics.length) mine.th = pics.map(p => p.th);
@@ -10077,7 +10078,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         else if (a.type === 'watch') ops.push({ fn: 'watch', plotIds: a.plots, reason: a.reason || 'ไปดูอาการ', note: a.note || '' });
         else if (a.type === 'add') ops.push({ fn: 'opt', category: a.category, name: a.name });
         else if (a.type === 'asset_todo') { if (a.known) ops.push({ fn: 'atodo', asset: a.asset, detail: a.detail || '', note: a.note || '', date: isoToBE(a.date || todayISO()) }); }
-        else if (a.type === 'asset_note') { if (a.known) ops.push({ fn: 'asset', asset: a.asset.trim(), event: a.event || 'ถ่ายรูป', detail: a.detail || '', shop: a.shop || '', place: a.place || '',
+        else if (a.type === 'asset_note') { if (a.known) ops.push({ fn: 'asset', asset: a.asset.trim(), event: a.event || 'ถ่ายรูป', detail: a.detail || '', note: a.note || '', shop: a.shop || '', place: a.place || '',
           date: isoToBE(a.date || todayISO()), plates: a.plates || [], photo_ids: a.photo_ids || [], state: (a.date || todayISO()) < todayISO() ? '' : a.state || '', mileage: Number(a.mileage) || 0, current_mileage: Number(a.current_mileage) || 0, amount: Number(a.amount) || 0 }); }
         else if (a.type === 'asset_status') { if (a.known) ops.push({ fn: 'astatus', asset: a.asset.trim(), state: a.state, detail: a.detail || '', shop: a.shop || '', date: isoToBE(a.date || todayISO()) }); }
         else if (a.type === 'asset_reg') { const nw = !a.known && a.newCat; if (nw) ops.push({ fn: 'opt', category: a.newCat, name: a.asset.trim() }); if (a.known || nw) ops.push({ fn: 'reg', asset: a.asset.trim(), plate: a.plate || undefined, trailer_plate: a.trailer_plate || undefined,
@@ -10124,14 +10125,38 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       return `<label class="ch-row ch-erow"><span>${l}</span><input class="${guess ? 'ch-guess' : ''}" ${date ? `type="date" max="${todayISO()}"` : 'type="text" placeholder="แตะใส่"'} value="${esc(v)}" onchange="chatItSet(${mi},${i},'${k}',this.value)"></label>`;
     }
     function chatItSet(mi, i, k, v) { const it = chat.msgs[mi].items[i]; v = String(v || '').trim(); if (k === 'date' && (!v || v > todayISO())) v = todayISO(); it[k] = k === 'quantity' && !v ? '-' : v; it.unsure = (it.unsure || []).filter(x => x !== k); chatSave(); chatRender(); }
-    var chWkOpen = '';
+    var chWkOpen = '', chPickOpen = '';
+    function chPickRow(label, val, key, guess, chipsHtml, open) {
+      return `<div class="ch-row ch-wk"><span>${label}</span><b class="${guess ? 'ch-guess' : ''}" onclick="chPickOpen=chPickOpen==='${key}'?'':'${key}';chatRender()" style="cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:4px">${esc(val || 'แตะเลือก')} <u style="font-weight:500;color:#1F5E3B">${open ? 'เสร็จ' : 'แก้'}</u></b></div>`
+        + (open ? `<div class="ch-chips" style="margin:4px 0 6px">${chipsHtml}</div>` : '');
+    }
     function chWkHtml(it, i, mi, guess) {
       const key = mi + '_' + i, cur = it.workers || [], open = chWkOpen === key;
       const all = [...new Set(['ตัวเอง/แฟน', ...(gData.assets || []).filter(a => a.category === 'Worker').map(a => a.name), ...cur])];
-      return `<div class="ch-row ch-wk"><span>คน</span><b class="${guess ? 'ch-guess' : ''}" onclick="chWkOpen=chWkOpen==='${key}'?'':'${key}';chatRender()" style="cursor:pointer">${esc(cur.join(', ') || 'แตะเลือก')} <u style="font-weight:500;color:#1F5E3B">${open ? 'เสร็จ' : 'แก้'}</u></b></div>`
-        + (open ? `<div class="ch-chips" style="margin:4px 0 6px">${all.map(w => `<button type="button" class="ch-chip${cur.includes(w) ? ' on' : ''}" onclick="chatWk(${mi},${i},'${qa(w)}')">${cur.includes(w) ? '✓ ' : ''}${esc(w)}</button>`).join('')}</div>` : '');
+      return `<div class="ch-row ch-wk"><span>คน</span><b class="${guess ? 'ch-guess' : ''}" onclick="chWkOpen=chWkOpen==='${key}'?'':'${key}';chatRender()" style="cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:4px">${esc(cur.join(', ') || 'แตะเลือก')} <u style="font-weight:500;color:#1F5E3B">${open ? 'เสร็จ' : 'แก้'}</u></b></div>`
+        + (open ? `<div class="ch-chips" style="margin:4px 0 6px">${all.map(w => `<button type="button" class="ch-chip${cur.includes(w) ? ' on' : ''}" style="min-height:44px;font-size:14px" onclick="chatWk(${mi},${i},'${qa(w)}')">${cur.includes(w) ? '✓ ' : ''}${esc(w)}</button>`).join('')}</div>` : '');
+    }
+    function chPlotHtml(it, i, mi, guess) {
+      const key = 'plot_' + mi + '_' + i, cur = it.plots || [], open = chPickOpen === key;
+      const all = gData.plots || [], lbl = cur.map(id => (chPlot(id) || { plot_name: id }).plot_name).join(', ');
+      const chips = all.map(p => `<button type="button" class="ch-chip${cur.includes(p.plot_id) ? ' on' : ''}" style="min-height:44px;font-size:14px" onclick="chatArrToggle(${mi},${i},'plots','${qa(p.plot_id)}')">${cur.includes(p.plot_id) ? '✓ ' : ''}${esc(p.plot_name)}</button>`).join('');
+      return chPickRow('แปลง', lbl, key, guess, chips, open);
+    }
+    function chEqHtml(it, i, mi, guess) {
+      const key = 'eq_' + mi + '_' + i, cur = it.equipment || [], open = chPickOpen === key;
+      const all = [...new Set([...(gData.assets || []).filter(a => a.category !== 'Worker').map(a => a.name), ...cur])];
+      const chips = all.map(eq => `<button type="button" class="ch-chip${cur.includes(eq) ? ' on' : ''}" style="min-height:44px;font-size:14px" onclick="chatArrToggle(${mi},${i},'equipment','${qa(eq)}')">${cur.includes(eq) ? '✓ ' : ''}${esc(eqS(eq))}</button>`).join('');
+      return chPickRow('รถ/เครื่อง', eqS(cur.join(', ')), key, guess, chips, open);
+    }
+    function chAssetPickHtml(it, i, mi, guess) {
+      const key = 'asset_' + mi + '_' + i, cur = it.asset || '', open = chPickOpen === key;
+      const all = [...new Set([...(gData.assets || []).filter(a => a.category !== 'Worker').map(a => a.name), cur].filter(Boolean))];
+      const chips = all.map(a => `<button type="button" class="ch-chip${cur === a ? ' on' : ''}" style="min-height:44px;font-size:14px" onclick="chatAssetPick(${mi},${i},'${qa(a)}')">${cur === a ? '✓ ' : ''}${esc(a)}</button>`).join('');
+      return chPickRow('รถ', cur, key, guess, chips, open);
     }
     function chatWk(mi, i, w) { const it = chat.msgs[mi].items[i], a = it.workers || []; it.workers = a.includes(w) ? a.filter(x => x !== w) : a.concat(w); it.unsure = (it.unsure || []).filter(x => x !== 'workers'); chatSave(); chatRender(); }
+    function chatArrToggle(mi, i, k, v) { const it = chat.msgs[mi].items[i], a = it[k] || []; it[k] = a.includes(v) ? a.filter(x => x !== v) : a.concat(v); it.unsure = (it.unsure || []).filter(x => x !== k); chatSave(); chatRender(); }
+    function chatAssetPick(mi, i, v) { const it = chat.msgs[mi].items[i]; it.asset = v; it.known = !!chAsset(v); it.unsure = (it.unsure || []).filter(x => x !== 'asset'); chPickOpen = ''; chatSave(); chatRender(); }
     // การ์ดเรียงเป็นกลุ่ม งานที่ทำ → นัด → รอทำ (25 พ.ย. 69: ข้อความจดงาน = วันนี้ทำอะไร ที่ไหน เสร็จไหม + นัดต่อ + รอทำ) · มีกลุ่มเดียวไม่ขึ้นหัว
     const chGrp = it => it.type === 'reminder' ? (it.todo ? 2 : 1) : 0;
     function chGroupHtml(m, mi, live) {
@@ -10166,7 +10191,9 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       if (it.type === 'activity') {
         const g = it.group === 'รถไถเตรียมดิน/บำรุง' ? 'รถไถ' : it.group;
         h = `<div class="ch-t">${CH_ICON[it.group] || '📝'} ${esc(g)}${it.detail && it.detail !== '-' && it.group !== 'ฝนตก' ? ' · ' + esc(it.detail) : ''}${it.ongoing ? ' <span class="st-pill doing">⏳ กำลังทำ</span>' : ''}</div>`
-          + row('แปลง', pn(it.plots), 'plots') + (live && it.group !== 'ฝนตก' ? chWkHtml(it, i, mi, un('workers')) : row('คน', (it.workers || []).join(', '), 'workers')) + row('รถ/เครื่อง', eqS((it.equipment || []).join(', ')), 'equipment')
+          + (live && it.group !== 'ฝนตก' ? chPlotHtml(it, i, mi, un('plots')) : row('แปลง', pn(it.plots), 'plots'))
+          + (live && it.group !== 'ฝนตก' ? chWkHtml(it, i, mi, un('workers')) : row('คน', (it.workers || []).join(', '), 'workers'))
+          + (live && it.group !== 'ฝนตก' ? chEqHtml(it, i, mi, un('equipment')) : row('รถ/เครื่อง', eqS((it.equipment || []).join(', ')), 'equipment'))
           + (it.group === 'ฉีดยา' && !chTanks(it.quantity) ? `<div class="ch-row"><span>จำนวน</span><b class="ch-miss">ยังไม่รู้</b></div>` : '') // ช่องที่ขาด = ส้ม "ยังไม่รู้" (29 พ.ย. 69)
           + (live && it.group !== 'ฝนตก' && it.group !== 'ฉีดยา' ? chEd('จำนวน', it.quantity && it.quantity !== '-' ? it.quantity : '', 'quantity', mi, i, un('quantity')) : row('จำนวน', it.quantity && it.quantity !== '-' ? it.quantity : '', 'quantity')) + (it.qtyFrom ? `<div class="ch-cn">คิดจาก ${esc(it.qtyFrom)}</div>` : '') + chChemHtml(it, i, mi, live)
           + (h2 => h2 ? row('รถจ้าง', `${h2.by || '?'} · ${h2.u === 'เหมา' ? 'เหมา' : (h2.r ? baht(h2.r) : '?') + ' บาท/' + h2.u} · รวม ${baht(h2.q.reduce((s, q) => s + (h2.u === 'เหมา' ? q : q * h2.r), 0))} บาท`, 'hire') : '')(chHire(it))
@@ -10257,7 +10284,11 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         const oldP = a ? [[(a.plate || ''), it.plates.filter(x => x.role !== 'พ่วง')[0]], [(a.trailer_plate || ''), it.plates.filter(x => x.role === 'พ่วง')[0]]]
           .filter(([o, n]) => o && n && o.replace(/\s/g, '') !== String(n.plate).replace(/\s/g, '')) : [];
         h = `<div class="ch-t">🚛 ${esc(it.event || 'ลงประวัติรถ')} · ${esc(it.asset)}${un('asset') ? ' <span class="ch-guess">?</span>' : ''}</div>` + thImgs(shown)
-          + row('ทำอะไร', it.detail, 'detail') + row('ร้าน/ที่', [it.shop, it.place].filter(Boolean).join(' · '), 'shop') + row('วันที่', dt(it.date), 'date')
+          + (live ? chAssetPickHtml(it, i, mi, un('asset')) : '')
+          + (live ? chEd('ทำอะไร', it.detail || '', 'detail', mi, i, un('detail')) : row('ทำอะไร', it.detail, 'detail'))
+          + (live ? chEd('ร้าน/ที่', it.shop || '', 'shop', mi, i, un('shop')) + (it.place ? row('สถานที่', it.place, 'place') : '') : row('ร้าน/ที่', [it.shop, it.place].filter(Boolean).join(' · '), 'shop'))
+          + (live ? chEd('วันที่', it.date || todayISO(), 'date', mi, i, un('date'), 1) : row('วันที่', dt(it.date), 'date'))
+          + (live ? chEd('หมายเหตุ', it.note || '', 'note', mi, i, un('note')) : row('หมายเหตุ', it.note, 'note'))
           + (it.current_mileage > 0 && it.current_mileage !== Number(it.mileage) // ไมล์วันทำ (ป้าย) กับไมล์ปัจจุบัน (หน้าปัด) แยกแถว — 1 ธ.ค. 69
             ? (Number(it.mileage) > 0 ? row('ไมล์วันทำ', Number(it.mileage).toLocaleString('en-US'), 'mileage') : '') + row('ไมล์ปัจจุบัน (หน้าปัด)', it.current_mileage.toLocaleString('en-US'), 'current_mileage')
             : Number(it.mileage) > 0 ? row('เลขไมล์', Number(it.mileage).toLocaleString('en-US'), 'mileage') : '') + (Number(it.amount) > 0 ? row('ค่าใช้จ่าย', baht(it.amount) + ' บ.') : '')

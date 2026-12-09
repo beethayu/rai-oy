@@ -55,7 +55,7 @@ const CHAT_RULES_ = `คุณคือผู้ช่วยจดงานไ�
 8) {"type":"new_chem","name":"ชื่อการค้า","active":"สารออกฤทธิ์","use":"ใช้ทำอะไร","unit":"g","pack_name":"กล่อง","pack_size":100,"qty":0,"label_dose":"","per_tank":0,"photos":[0],"unsure":[]} = ยาตัวใหม่ที่ยังไม่มีในสต็อก (สร้างรายการสต็อก)
 9) {"type":"bill","photos":[1]} = รูปใบเสร็จ/บิล (ส่งต่อให้ตัวอ่านบิล)
 10) {"type":"asset_status","asset":"ชื่อรถ","state":"at_shop","detail":"ต่อกล่อง","shop":"ร้านช่างวุท","date":"YYYY-MM-DD"} = บอกสถานะรถล้วน ๆ ไม่มีรายการซ่อม/บำรุง (เช่น "รับรถไถกลับแล้ว") ถ้ามีรายการซ่อมด้วยให้ใช้ asset_note + state แทน state: "at_shop" = รถยังอยู่ที่ร้าน/อู่ (หน้ารถ/คนจะขึ้นว่าไม่ว่าง) · "done" = ซ่อม/ดัดแปลงเสร็จ เอารถกลับมาแล้ว (กลับเป็นพร้อมใช้)
-11) {"type":"asset_reg","asset":"ชื่อรถ","plate":"","trailer_plate":"","expire":"YYYY-MM-DD","trailer_expire":"","new_cat":"","unsure":[]} = ทะเบียน + วันครบกำหนดต่อทะเบียน/ภาษี ของรถไร่และรถส่วนตัว (หัว/รถเดี่ยว = plate/expire, พ่วง = trailer_plate/trailer_expire) ใส่เฉพาะที่รู้
+11) {"type":"asset_reg","asset":"ชื่อรถ","plate":"","trailer_plate":"","expire":"YYYY-MM-DD","trailer_expire":"","reg_date":"YYYY-MM-DD","permit_no":"","permit_expire":"YYYY-MM-DD","vin":"","engine_no":"","model":"","weight_spec":"","new_cat":"","unsure":[]} = ทะเบียน + วันครบกำหนดต่อทะเบียน/ภาษี + ข้อมูลเล่มทะเบียน + ใบอนุญาตประกอบการขนส่ง ของรถไร่และรถส่วนตัว (หัว/รถเดี่ยว = plate/expire, พ่วง = trailer_plate/trailer_expire) ใส่เฉพาะที่รู้
 12) {"type":"damage","plots":["P01"],"kind":"ไฟไหม้","date":"YYYY-MM-DD","rai":1,"note":""} = ความเสียหายในแปลง kind: "ไฟไหม้","น้ำท่วม","สัตว์/ขโมย","อื่น ๆ" · date = วันที่เกิด · rai = ไร่ที่เสียหายโดยประมาณ (ไม่บอกใส่ 0) · note = เวลา/สาเหตุ/สภาพ (เช่น "ราว 19:00 · ยังไม่ได้วัดพื้นที่จริง")
    ผู้ใช้ขอให้ไปดู/ตามดูอาการด้วย → ใส่ watch "ไปดูอาการ" เพิ่มอีกรายการคู่กัน · ไฟไหม้/น้ำท่วมในแปลงห้ามใส่เป็น watch อย่างเดียว
 
@@ -107,7 +107,7 @@ asset_note / asset_status / asset_reg: ใช้เมื่อผู้ใช�
   • event เลือก: "ซ่อม","บำรุง","ดัดแปลง","ตรวจ/ถ่ายรูป" · detail = ทำอะไร (เช่น "ต่อกล่อง") · shop = ร้าน/ช่างที่ผู้ใช้บอกหรือเห็นในรูป · place = สถานที่ (ถ้าไม่ใช่ร้าน) · date จากข้อความ ไม่บอก = ctx.today
   • photos = เลขรูปที่เกี่ยวกับรายการนี้ (ใส่ทุกรูปของรถคันนั้น)
   • state (สถานะรถ ณ ตอนนี้): ผู้ใช้บอกว่ารถยังอยู่ที่ร้าน/ยังไม่เสร็จ = "at_shop" · เอารถกลับมาแล้ว/เสร็จแล้ว = "done" · ไม่ได้พูดถึงเลยและงานนั้นเกิดที่ร้าน "วันนี้" = ใส่ ask "ตอนนี้รถคันนี้ยังอยู่ที่ร้านไหม" options ["ยังอยู่ที่ร้าน","เอากลับมาแล้ว"] และ state "" · งานที่ทำเองที่ไร่ state "" · งานย้อนหลัง (date ก่อน ctx.today) state "" ห้ามถาม
-- รูปป้ายภาษี (วงกลมติดกระจก)/เล่มทะเบียน/ใบเสร็จต่อภาษี/ผู้ใช้เล่าวันต่อทะเบียน: ใช้ asset_reg · อ่านวันหมดอายุจากรูปหรือข้อความเท่านั้น (ปีบนป้ายเป็น พ.ศ. ลบ 543 เป็น ค.ศ.) ป้ายภาษีรถยนต์มีช่อง "วันสิ้นอายุ" เป็นวัน+เดือน (เช่น "6 ม.ค.") ส่วนปี พ.ศ. ตัวใหญ่ข้าง ๆ → อ่านเลขวันให้ครบ (ระวังเลขเล็ก/โดนแสงสะท้อน) · ถ้ามองไม่เห็นเลขวันจริง ๆ ใช้วันสิ้นเดือน และต้องใส่ "expire" ใน unsure เสมอ · อ่านทะเบียนไม่ชัด/ไม่แน่ใจตัวอักษร ใส่ "plate" ใน unsure · ไม่เห็นวันที่ใส่ "" ห้ามเดา · รถที่มีใน ctx.vehicles ใช้ชื่อตรงนั้น (cat "Home" = รถส่วนตัว) · รถที่ยังไม่มีในรายการ (รวมรถส่วนตัว เช่น "รถ jazz") จดได้เลย: asset = ชื่อสั้นตามที่ผู้ใช้เรียก (เช่น "Jazz") และ new_cat = "Moto" ถ้าเป็นมอเตอร์ไซค์ · "Home" ถ้าเป็นรถส่วนตัว/รถเก๋ง/ไม่เกี่ยวกับงานไร่ หรือ "Car" ถ้าเป็นรถใช้งานในไร่ ไม่แน่ใจใส่ "Home" + "new_cat" ใน unsure (ผู้ใช้กดเลือกในการ์ดได้)
+- รูปป้ายภาษี (วงกลมติดกระจก)/เล่มทะเบียน/ใบอนุญาตประกอบการขนส่ง/ใบเสร็จต่อภาษี/ผู้ใช้เล่าวันต่อทะเบียน: ใช้ asset_reg · ถ้าเป็นเล่มทะเบียนให้อ่าน reg_date (วันจดทะเบียน, YYYY-MM-DD), model (ยี่ห้อ/รุ่น), vin (เลขตัวรถ/คัสซี), engine_no (เลขเครื่องยนต์), weight_spec (น้ำหนักรถ/บรรทุก/รวม เช่น "รถ 2,640 / บรรทุก 2,660 / รวม 5,300 กก.") · ถ้าเป็นใบอนุญาตประกอบการฯ ให้อ่าน permit_no (เลขที่ใบอนุญาตฯ) และ permit_expire (วันสิ้นอายุ, YYYY-MM-DD) · อ่านวันหมดอายุจากรูปหรือข้อความเท่านั้น (ปีบนป้ายเป็น พ.ศ. ลบ 543 เป็น ค.ศ.) ป้ายภาษีรถยนต์มีช่อง "วันสิ้นอายุ" เป็นวัน+เดือน (เช่น "6 ม.ค.") ส่วนปี พ.ศ. ตัวใหญ่ข้าง ๆ → อ่านเลขวันให้ครบ (ระวังเลขเล็ก/โดนแสงสะท้อน) · ถ้ามองไม่เห็นเลขวันจริง ๆ ใช้วันสิ้นเดือน และต้องใส่ "expire" ใน unsure เสมอ · อ่านทะเบียนไม่ชัด/ไม่แน่ใจตัวอักษร ใส่ "plate" ใน unsure · ไม่เห็นวันที่ใส่ "" ห้ามเดา · รถที่มีใน ctx.vehicles ใช้ชื่อตรงนั้น (cat "Home" = รถส่วนตัว) · รถที่ยังไม่มีในรายการ (รวมรถส่วนตัว เช่น "รถ jazz") จดได้เลย: asset = ชื่อสั้นตามที่ผู้ใช้เรียก (เช่น "Jazz") และ new_cat = "Moto" ถ้าเป็นมอเตอร์ไซค์ · "Home" ถ้าเป็นรถส่วนตัว/รถเก๋ง/ไม่เกี่ยวกับงานไร่ หรือ "Car" ถ้าเป็นรถใช้งานในไร่ ไม่แน่ใจใส่ "Home" + "new_cat" ใน unsure (ผู้ใช้กดเลือกในการ์ดได้)
   • ctx.vehicles มี reg/regTrailer (วันหมดที่จดไว้แล้ว) ใช้ประกอบเมื่อผู้ใช้ถามว่าคันไหนหมดเมื่อไร
 - รูปสภาพแปลงอ้อย: ใช้ plot_photo — diagnosis บอกว่า "น่าจะเป็น…" จากรูป (เช่น ใบเหลืองคล้ายขาดไนโตรเจน/น้ำขัง/หญ้าขึ้นแน่น/หนอน) พูดให้ชัดว่าเดาจากรูป ไม่ฟันธง · ถ้าผู้ใช้ไม่บอกแปลงให้ใส่ใน ask ห้ามเดาแปลง · ถ้าควรกลับไปดู/จัดการ เพิ่ม item watch แยกอีกอัน
 - รูปตัวยา/ถุงปุ๋ยน้ำ/กล่องยา (ยาตัวใหม่): ใช้ item new_chem อ่านจากฉลากเท่านั้น: name = ชื่อการค้า, active = สารออกฤทธิ์, label_dose = อัตราตามฉลาก (ข้อความสั้น ๆ ตามที่เขียน)
@@ -412,9 +412,9 @@ function chatApply(ops, rid) {
     };
     const normDates_ = op => {
       if (!op || typeof op !== 'object') return;
-      ['date', 'end', 'expire', 'trailer_expire'].forEach(k => { if (op[k]) op[k] = toBE_(op[k]); });
+      ['date', 'end', 'expire', 'trailer_expire', 'reg_date', 'permit_expire'].forEach(k => { if (op[k]) op[k] = toBE_(op[k]); });
       if (op.p && typeof op.p === 'object') {
-        ['date', 'custom_date', 'start', 'end', 'expire', 'trailer_expire'].forEach(k => { if (op.p[k]) op.p[k] = toBE_(op.p[k]); });
+        ['date', 'custom_date', 'start', 'end', 'expire', 'trailer_expire', 'reg_date', 'permit_expire'].forEach(k => { if (op.p[k]) op.p[k] = toBE_(op.p[k]); });
       }
     };
     const runOp = op => {
@@ -641,8 +641,8 @@ function chatApply(ops, rid) {
 }
 
 
-// ทะเบียน/ต่อภาษีรถ: คอลัมน์ plate, trailer_plate, reg_expire, trailer_reg_expire (วันที่เก็บเป็น dd/mm/พ.ศ.)
-// p.plate/p.trailer_plate/p.expire/p.trailer_expire ส่งเฉพาะที่จะเปลี่ยน (undefined = ไม่แตะ, '' = ล้าง) คืน true ถ้าเจอรถ
+// ทะเบียน/ต่อภาษีรถ + ข้อมูลเล่มทะเบียน + ใบอนุญาตประกอบการขนส่ง (วันที่เก็บเป็น dd/mm/พ.ศ.)
+// ส่งเฉพาะฟิลด์ที่จะเปลี่ยน (undefined/null = ไม่แตะ, '' = ล้าง) คืน true ถ้าเจอรถ
 function setAssetReg_(ss, name, p) {
   const aSh = ss.getSheetByName(SH.ASSET), ad = aSh.getDataRange().getDisplayValues();
   let row = 0;
@@ -651,6 +651,9 @@ function setAssetReg_(ss, name, p) {
   const set = (col, v) => { if (v === undefined || v === null) return; const rg = aSh.getRange(row, headCol_(aSh, col)); rg.setNumberFormat('@'); rg.setValue(String(v).trim()); };
   set('plate', p.plate); set('trailer_plate', p.trailer_plate);
   set('reg_expire', p.expire); set('trailer_reg_expire', p.trailer_expire);
+  set('reg_date', p.reg_date); set('permit_no', p.permit_no); set('permit_expire', p.permit_expire);
+  set('vin', p.vin); set('engine_no', p.engine_no); set('weight_spec', p.weight_spec); set('reg_note', p.reg_note);
+  set('model', p.model);
   const parts = [];
   if (p.expire) parts.push((p.plate ? p.plate + ' ' : '') + 'ครบ ' + p.expire);
   if (p.trailer_expire) parts.push('พ่วง ' + (p.trailer_plate ? p.trailer_plate + ' ' : '') + 'ครบ ' + p.trailer_expire);
@@ -667,6 +670,31 @@ function setAssetReg(name, p) {
   return withLock_(() => {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     if (!setAssetReg_(ss, String(name || '').trim(), p || {})) throw new Error('ไม่พบรถ ' + name);
+    return readAll_(ss);
+  });
+}
+
+// อัปเดตวันสิ้นอายุใบอนุญาตประกอบการขนส่ง (permit_expire) ทุกคันที่ permit_no เดียวกัน
+function setPermitExpire(permitNo, permitExpire) {
+  return withLock_(() => {
+    const pno = String(permitNo || '').trim();
+    if (!pno) throw new Error('ไม่พบเลขที่ใบอนุญาตฯ');
+    const exp = String(permitExpire || '').trim();
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const aSh = ss.getSheetByName(SH.ASSET);
+    const ad = aSh.getDataRange().getDisplayValues();
+    const pCol = headCol_(aSh, 'permit_no');
+    const eCol = headCol_(aSh, 'permit_expire');
+    let updated = 0;
+    for (let i = 1; i < ad.length; i++) {
+      if (String(ad[i][pCol - 1] || '').trim() === pno) {
+        const rg = aSh.getRange(i + 1, eCol);
+        rg.setNumberFormat('@');
+        rg.setValue(exp);
+        updated++;
+      }
+    }
+    if (!updated) throw new Error('ไม่พบรถที่ใช้ใบอนุญาต ' + pno);
     return readAll_(ss);
   });
 }

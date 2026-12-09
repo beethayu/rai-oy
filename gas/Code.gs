@@ -80,15 +80,23 @@ function daysUntil_(s) {
   const now = new Date(); now.setHours(0, 0, 0, 0);
   return Math.round((dt - now) / 86400000);
 }
-// ทะเบียน/ภาษีที่เหลือ ≤ 30 วัน (รถไร่ + รถส่วนตัว) สำหรับสรุป LINE
+// ทะเบียน/ภาษีที่เหลือ ≤ 30 วัน และใบอนุญาตประกอบการขนส่ง ≤ 60 วัน (ยุบตาม permit_no) สำหรับสรุป LINE
 function regBrief_(assets) {
-  const ic = { Truck: '🚛', Tractor: '🚜', Car: '🚙', Home: '🚗', Moto: '🛵' }, out = [];
-  assets.filter(a => ic[a.category]).forEach(a => {
+  const ic = { Truck: '🚛', Tractor: '🚜', Car: '🚙', Home: '🚗', Moto: '🛵' }, out = [], seenPermit = new Set();
+  assets.filter(a => ic[a.category] && a.status !== 'ไม่ได้ใช้งาน' && !String(a.reg_note || '').includes('งดต่อภาษี')).forEach(a => {
     [[a.name, a.plate, a.reg_expire], [a.name + ' (พ่วง)', a.trailer_plate, a.trailer_reg_expire]].forEach(([n, pl, ex]) => {
       const d = daysUntil_(ex);
       if (d === null || d > 30) return;
       out.push({ d, t: `• ${ic[a.category]} ${n}${pl && pl !== '-' ? ' ' + pl : ''}: ${d < 0 ? `เลยมา ${-d} วัน (ห้ามขับ ต่อด่วน)` : d === 0 ? 'หมดวันนี้' : `หมด ${ex} อีก ${d} วัน`}` });
     });
+    const pno = String(a.permit_no || '').trim(), pex = String(a.permit_expire || '').trim();
+    if (pno && pno !== '-' && pex && !seenPermit.has(pno)) {
+      seenPermit.add(pno);
+      const pd = daysUntil_(pex);
+      if (pd !== null && pd <= 60) {
+        out.push({ d: pd, t: `• 🛡️ ใบอนุญาตฯ ${pno}: ${pd < 0 ? `เลยมา ${-pd} วัน (ต่อด่วน)` : pd === 0 ? 'หมดวันนี้' : `หมด ${pex} อีก ${pd} วัน`}` });
+      }
+    }
   });
   return out.sort((x, y) => x.d - y.d).map(x => x.t);
 }
@@ -1047,6 +1055,7 @@ function buildBrief_(ss, s) {
   // เตือนที่รอ "ตอนรับรถกลับ" → ขึ้นทุกเช้าใต้รถที่ยังอยู่ร้าน (23 พ.ย. 69 ผู้ใช้: รับรถ 25 แล้วไลน์เตือนเช้า 26 ไม่ทัน)
   const pick = {}; try { readRem_(ss).forEach(r => { const m = /^รับรถ:(.+)$/.exec(r.on_event || ''); if (m && !r.date) (pick[m[1]] = pick[m[1]] || []).push(r.text); }); } catch (e) {}
   assets.forEach(a => {
+    if (a.status === 'ไม่ได้ใช้งาน') return;
     if (a.category === 'Worker') {
       if (!isOk(a)) sick.push(`• ${a.name}: ${dtl(a)}`);
       return;
@@ -1062,7 +1071,7 @@ function buildBrief_(ss, s) {
     .map(it => `• ${it.name} เหลือ ${fmtStock_(it)}`);
 
   const avail = ['Pump', 'Truck', 'Tractor'].map(cat => {
-    const list = assets.filter(a => a.category === cat);
+    const list = assets.filter(a => a.category === cat && a.status !== 'ไม่ได้ใช้งาน');
     if (!list.length) return '';
     const free = list.filter(a => isOk(a) && !busy.has(a.name)).length;
     return `${icon[cat]} ${free}/${list.length}`;

@@ -975,7 +975,7 @@ function loadGasChat(seedSheets = {}) {
       return sheets[name];
     },
     appendRows_: (sh, rows) => { rows.forEach((r) => sh.rows.push([...r])); },
-    headCol_: (sh, col) => (sh.rows[0] || []).indexOf(col) + 1,
+    headCol_: (sh, col) => { const h = sh.rows[0] || (sh.rows[0] = []); const i = h.indexOf(col); if (i !== -1) return i + 1; h.push(col); return h.length; },
     withHire_: (_, rows) => rows,
     syncPlots_: () => {},
     closeWatchesFor_: () => {},
@@ -987,7 +987,7 @@ function loadGasChat(seedSheets = {}) {
   vm.createContext(ctx);
   vm.runInContext(readFileSync(join(ROOT, 'gas', 'Rem.gs'), 'utf8'), ctx);
   vm.runInContext(readFileSync(join(ROOT, 'gas', 'Chat.gs'), 'utf8'), ctx);
-  return { chatApply: ctx.chatApply, partOp: ctx.partOp, sheets };
+  return { chatApply: ctx.chatApply, partOp: ctx.partOp, setAssetReg: ctx.setAssetReg, setPermitExpire: ctx.setPermitExpire, sheets };
 }
 
 test('GAS chatApply: แปลงวันที่ ISO YYYY-MM-DD → dd/mm/พ.ศ. ทุก op และไม่แตะค่า dd/mm/yyyy เดิม', async () => {
@@ -1070,6 +1070,67 @@ test('GAS chatApply/partOp: จดค้างซ่อม/อะไหล่ท
   expect(sheets.AssetLogs.rows[4][6] === 'ซ่อมแล้ว 10/12/2569', `ค้างซ่อมจาก atodo ต้องถูกปิดด้วย (ได้ ${sheets.AssetLogs.rows[4][6]})`);
   expect(sheets.AssetLogs.rows[2][6] === 'รอซ่อม', `ค้างซ่อมของ สิบล้อ Hino ต้องยัง รอซ่อม (ได้ ${sheets.AssetLogs.rows[2][6]})`);
   expect(sheets.AssetLogs.rows[3][6] === 'ซ่อมแล้ว 02/12/2569', `รายการที่ซ่อมแล้วเดิมต้องไม่ถูกเขียนทับ (ได้ ${sheets.AssetLogs.rows[3][6]})`);
+});
+
+test('ทะเบียน & ใบอนุญาตฯ: regDue ยุบ permit_no เหลือ 1 รายการ และข้ามรถ ไม่ได้ใช้งาน / งดต่อภาษี ใน regDue, renderFleet, td5Html', async ({ page, errors }) => {
+  const r = await page.evaluate(() => {
+    const plusDaysBE = (days) => {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yy = d.getFullYear() + 543;
+      return `${dd}/${mm}/${yy}`;
+    };
+    const pExp = plusDaysBE(45); // ≤60 วัน ต้องเตือนใบอนุญาตฯ
+    const tExp = plusDaysBE(10); // ≤30 วัน ต้องเตือนภาษี
+    gData.assets = [
+      { category: 'Truck', name: 'สิบล้อ 1', status: 'พร้อมใช้', plate: '81-9629', reg_expire: plusDaysBE(120), permit_no: '2สพ.ข. 300/2564', permit_expire: pExp },
+      { category: 'Truck', name: 'สิบล้อหน้ายาว', status: 'พร้อมใช้', plate: '80-3709', reg_expire: plusDaysBE(120), permit_no: '2สพ.ข. 300/2564', permit_expire: pExp },
+      { category: 'Car', name: 'หกล้อใหญ่', status: 'พร้อมใช้', plate: '82-9356', reg_expire: tExp, permit_no: '2สพ.ข. 300/2564', permit_expire: pExp },
+      { category: 'Truck', name: 'สิบล้อหน้ายาวคันที่ 2', status: 'ไม่ได้ใช้งาน', plate: '80-3711', reg_expire: plusDaysBE(-5), permit_no: '2สพ.ข. 300/2564', permit_expire: pExp, reg_note: 'ไม่ได้ใช้ · งดต่อภาษี' },
+    ];
+    gData.assetLogs = [
+      { log_id: 'AL_OFF', timestamp: plusDaysBE(-3), asset_name: 'สิบล้อหน้ายาวคันที่ 2', category: 'Truck', event_type: 'จอดซ่อม', detail: 'รออะไหล่', status_after: 'รอซ่อม' },
+    ];
+    const due = regDue();
+    const dueLabels = due.map((x) => x.label);
+    const regHtml = regPaneHtml();
+    fleetPane = 'mach';
+    renderFleet();
+    const fleetHtml = $('fleet-view').innerHTML;
+    const todayHtml = td5Html([], {});
+    return { dueLabels, regHtml, fleetHtml, todayHtml };
+  });
+  const permitCount = r.dueLabels.filter((l) => l.includes('2สพ.ข. 300/2564')).length;
+  expect(permitCount === 1, `regDue ต้องยุบ permit_no เหลือ 1 รายการ (ได้ ${permitCount}: ${JSON.stringify(r.dueLabels)})`);
+  expect(r.dueLabels.includes('หกล้อใหญ่'), 'regDue ต้องเตือนภาษี หกล้อใหญ่ ที่เหลือ ≤30 วัน');
+  expect(!r.dueLabels.includes('สิบล้อหน้ายาวคันที่ 2'), 'regDue ต้องข้ามรถ ไม่ได้ใช้งาน / งดต่อภาษี');
+  expect(r.regHtml.includes('🛡️ ใบอนุญาตประกอบการขนส่งส่วนบุคคล') && r.regHtml.includes('ไม่ได้ใช้ · งดต่อภาษี'), 'regPaneHtml ต้องแสดงการ์ดใบอนุญาตฯ และป้ายเทา ไม่ได้ใช้ · งดต่อภาษี');
+  expect(r.fleetHtml.includes('ว่าง 2/2'), `renderFleet ต้องไม่นับรถ ไม่ได้ใช้งาน ในตัวส่วนพร้อมใช้ (ได้ HTML: ${r.fleetHtml.slice(0, 300)})`);
+  expect(!r.todayHtml.includes('สิบล้อหน้ายาวคันที่ 2'), 'td5Html ต้องไม่แสดงรถ ไม่ได้ใช้งาน ในการ์ดรถค้างซ่อมหรือแบนเนอร์ทะเบียน');
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+});
+
+test('GAS ทะเบียน: setAssetReg_ เติม 7 ฟิลด์ใหม่ผ่าน headCol_ และ setPermitExpire อัปเดตทุกคันที่ permit_no เดียวกัน', async () => {
+  const { setAssetReg, setPermitExpire, sheets } = loadGasChat({
+    Assets: [
+      ['category', 'name', 'asset_name', 'status', 'plate', 'trailer_plate', 'reg_expire', 'trailer_reg_expire', 'note'],
+      ['Truck', 'สิบล้อ 1', 'สิบล้อ 1', 'พร้อมใช้', '81-9629', '', '30/06/2570', '', ''],
+      ['Truck', 'สิบล้อหน้ายาว', 'สิบล้อหน้ายาว', 'พร้อมใช้', '80-3709', '', '31/12/2570', '', ''],
+    ],
+    AssetLogs: [
+      ['log_id', 'timestamp', 'asset_name', 'category', 'event_type', 'detail', 'status_after', 'note', 'photo_id'],
+    ],
+  });
+  setAssetReg('สิบล้อ 1', { reg_date: '23/12/2520', permit_no: '2สพ.ข. 300/2564', permit_expire: '26/01/2570', vin: 'FM3MNLD-12626', engine_no: 'M10C-A15570', weight_spec: 'แม่ 12,500 กก.', reg_note: '' });
+  setAssetReg('สิบล้อหน้ายาว', { permit_no: '2สพ.ข. 300/2564', permit_expire: '26/01/2570' });
+  setPermitExpire('2สพ.ข. 300/2564', '26/01/2571');
+  const head = sheets.Assets.rows[0];
+  const idx = (k) => head.indexOf(k);
+  expect(idx('reg_date') >= 9 && idx('permit_no') >= 9 && idx('permit_expire') >= 9 && idx('vin') >= 9 && idx('engine_no') >= 9 && idx('weight_spec') >= 9 && idx('reg_note') >= 9, 'คอลัมน์ใหม่ต้องต่อท้ายคอลัมน์ 1–9');
+  expect(sheets.Assets.rows[1][idx('vin')] === 'FM3MNLD-12626', 'setAssetReg ต้องบันทึก vin');
+  expect(sheets.Assets.rows[1][idx('permit_expire')] === '26/01/2571' && sheets.Assets.rows[2][idx('permit_expire')] === '26/01/2571', 'setPermitExpire ต้องอัปเดตทุกคันที่มี permit_no เดียวกัน');
 });
 
 async function expectVisible(page, sel, msg) {

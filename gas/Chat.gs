@@ -192,7 +192,7 @@ function cleanChatPhotos_(maxAgeMin) {
 // อยู่ใต้โฟลเดอร์ใน okIds ไหม (ไล่ขึ้นไปไม่เกิน 3 ชั้น: รูปแชต/หมวด/ชื่อ/ไฟล์)
 function underFolder_(file, okIds) {
   let level = [file], depth = 0;
-  while (level.length && depth < 3) {
+  while (level.length && depth < 6) {
     const next = [];
     for (const x of level) {
       const ps = x.getParents();
@@ -206,7 +206,7 @@ function underFolder_(file, okIds) {
 // ไฟล์รูปในโฟลเดอร์แชต (รวมโฟลเดอร์ย่อย) → base64 (ข้ามไฟล์ที่ไม่ใช่ของโฟลเดอร์นี้) คืน {id: b64}
 function chatBlobs_(ids) {
   const okIds = [chatFolder_().getId(), billFolder_().getId()], out = {}; // รูปแชต + รูปบิล
-  (ids || []).slice(0, 6).forEach(id => {
+  (ids || []).slice(0, 30).forEach(id => {
     try {
       const f = DriveApp.getFileById(String(id));
       if (underFolder_(f, okIds)) out[id] = Utilities.base64Encode(f.getBlob().getBytes());

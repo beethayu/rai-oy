@@ -3303,7 +3303,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 .ph-btn { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #D1D5DB; background: #fff; color: #111827; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .ph-btn.ph-del { border-color: #FCA5A5; background: #FEF2F2; color: #991B1B; margin-left: auto; }
 .ph-sel { min-height: 44px; font-size: 16px; padding: 0 10px; border-radius: 10px; border: 1px solid #D1D5DB; background: #fff; color: #111827; flex: 1; min-width: 150px; }
-.ph-stage { overflow: auto; max-height: 65vh; border-radius: 10px; background: #111827; padding: 4px; }
+.ph-stage { touch-action: pan-x pan-y pinch-zoom; -webkit-overflow-scrolling: touch; overflow: auto;max-height: 65vh; border-radius: 10px; background: #111827; padding: 4px; }
 .ph-stage img { display: block; height: auto; border-radius: 6px; transition: width .15s ease; }
 /* การ์ดงานซ่อมค้างหน้ารถ (QUEUE ข้อ 5) */
 #assetHistModal .vh-todo-meta { font-size: 13px; font-weight: 600; color: #9A3412; }
@@ -8447,17 +8447,22 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const need = [...new Set(list.map(it => it.photoId).filter(id => !(id in photoCache) && !vehAlbumLoading.has(id)))];
       if (need.length) {
         need.forEach(id => vehAlbumLoading.add(id));
-        callApi('chatPhotos', [need]).then(r => {
-          need.forEach(id => { photoCache[id] = (r || {})[id] || ''; vehAlbumLoading.delete(id); });
-          if ($('assetHistModal') && $('assetHistModal').classList.contains('show') && vehCur === a.name) vehRender();
-        }).catch(() => { need.forEach(id => vehAlbumLoading.delete(id)); });
+        for (let i = 0; i < need.length; i += 10) { // ยิงทีละ ≤10 รูป กันหลังบ้านตัด/หมดเวลา
+          const part = need.slice(i, i + 10);
+          callApi('chatPhotos', [part]).then(r => {
+            part.forEach(id => { photoCache[id] = (r || {})[id] || ''; vehAlbumLoading.delete(id); });
+            if ($('assetHistModal') && $('assetHistModal').classList.contains('show') && vehCur === a.name) vehRender();
+          }).catch(() => { part.forEach(id => vehAlbumLoading.delete(id)); });
+        }
       }
+      const nMiss = list.filter(it => it.photoId in photoCache && !photoCache[it.photoId]).length;
+      const shown = list.filter(it => !(it.photoId in photoCache) || photoCache[it.photoId]);
       const tabs = VEH_ALBUM_CATS.map(c => `<button type="button" class="vh-alb-tab${c === active ? ' on' : ''}" onclick="vehAlbumCat='${qa(c)}';vehRender()"><span>${esc(c)}</span><span class="vh-alb-cnt">${counts[c] || 0}</span></button>`).join('');
       const grid = list.length
-        ? `<div class="vh-alb-grid">${list.map(it => {
-            const inner = !(it.photoId in photoCache) ? '⏳' : photoCache[it.photoId] ? `<img src="data:image/jpeg;base64,${photoCache[it.photoId]}" alt="${esc(it.cat)}">` : 'ไม่พบรูป';
+        ? `<div class="vh-alb-grid">${shown.map(it => {
+            const inner = !(it.photoId in photoCache) ? '⏳' : `<img src="data:image/jpeg;base64,${photoCache[it.photoId]}" alt="${esc(it.cat)}">`;
             return `<button type="button" class="vh-alb-item" aria-label="ดูรูป ${esc(it.cat)}" onclick="viewPhotos('${qa(eqS(a.name) + ' · ' + it.cat)}','${qa(it.photoId)}',{logId:'${qa(it.logId)}',cat:'${qa(it.cat)}'})">${inner}</button>`;
-          }).join('')}</div>`
+          }).join('')}</div>${nMiss ? `<div class="vh-alb-empty">⚠️ โหลดรูปไม่ได้ ${nMiss} รูป (อาจถูกลบจาก Drive)</div>` : ''}`
         : `<div class="vh-alb-empty">ยังไม่มีรูปในหมวดนี้ · กด "+ เพิ่มรูป" ได้เลย</div>`;
       return `<div class="vh-cd" id="vhAlbumCard"><div class="vh-alb-hd"><div class="vh-k" style="margin:0">📷 อัลบั้มรูปคันนี้</div><button type="button" class="vh-alb-add" id="vhAlbAddBtn" onclick="vehAlbumCam()">+ เพิ่มรูป</button></div><div class="vh-alb-tabs">${tabs}</div>${grid}</div>`;
     }
@@ -9806,7 +9811,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       phZoom = 1; phCurIds = ids; phCurOpts = opts || null;
       $('phTitle').innerText = '📷 ' + title;
       const draw = () => {
-        const zoomBar = `<div class="ph-bar"><button type="button" class="ph-btn" aria-label="ซูมออก" onclick="phSetZoom(phZoom-0.5)">−</button><button type="button" class="ph-btn" onclick="phSetZoom(1)">รีเซ็ต <span id="phZoomLbl">${Math.round(phZoom * 100)}%</span></button><button type="button" class="ph-btn" aria-label="ซูมเข้า" onclick="phSetZoom(phZoom+0.5)">+</button>${phCurOpts && phCurOpts.logId ? `<button type="button" class="ph-btn ph-del" onclick="phDeleteLog('${qa(phCurOpts.logId)}')">🗑 ลบ</button>` : ''}</div>`;
+        const zoomBar = `<div class="ph-bar"><button type="button" class="ph-btn" aria-label="ซูมออก" onclick="phSetZoom(phZoom-0.5)">−</button><button type="button" class="ph-btn" aria-label="ระดับซูม แตะเพื่อกลับ 100%" onclick="phSetZoom(1)"><span id="phZoomLbl">${Math.round(phZoom * 100)}%</span></button><button type="button" class="ph-btn" aria-label="ซูมเข้า" onclick="phSetZoom(phZoom+0.5)">+</button>${phCurOpts && phCurOpts.logId ? `<button type="button" class="ph-btn ph-del" onclick="phDeleteLog('${qa(phCurOpts.logId)}')">🗑 ลบ</button>` : ''}</div>`;
         const catBar = phCurOpts && phCurOpts.logId
           ? `<div class="ph-bar"><select id="phCatSel" class="ph-sel" aria-label="เลือกหมวดรูป">${VEH_ALBUM_CATS.map(c => `<option value="${esc(c)}"${c === phCurOpts.cat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select><button type="button" class="ph-btn" onclick="phMoveCat('${qa(phCurOpts.logId)}')">ย้ายหมวด</button></div>`
           : '';

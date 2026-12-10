@@ -5829,9 +5829,9 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           const og = new Set(g.logs.filter(l => String(l.remark || '').includes('กำลังทำ')).map(l => l.plot_id));
           const later = {}; g.logs.forEach(l => { const m = String(l.remark || '').match(/เสร็จ (\d{1,2}\/\d{1,2}\/\d{4})/), fi = m ? beToISO(m[1]) : ''; if (fi && fi > iso) (later[fi] = later[fi] || []).push(l.plot_id); }); // ทำต่อแล้วไปเสร็จวันหลัง
           const lt = new Set(Object.values(later).flat()), dn = g.ps.filter(id => !og.has(id) && !lt.has(id)), dg = g.ps.filter(id => og.has(id) || lt.has(id)); // วันนั้นยังไม่เสร็จ = กำลังฉีด (ผู้ใช้ 17 พ.ย.: ไม่ต้องเติมวันเสร็จ)
-          const showSt = g.spray || og.size || g.cont || g.logs.some(l => /เสร็จ \d/.test(l.remark || '')), ogW = g.spray ? 'กำลังฉีด' : 'กำลังทำ';
-          const plotsH = !showSt ? `<div class="dj-w">${djWhere(g.ps, pname)}</div>`
-            : (dn.length ? `<div class="dj-w">${djWhere(dn, pname)} <b class="dj-ok">เสร็จ</b></div>` : '') + (dg.length ? `<div class="dj-w">${djWhere(dg, pname)} <b class="dj-og">⏳ ${ogW}</b></div>` : '');
+          const ogW = g.spray ? 'กำลังฉีด' : 'กำลังทำ';
+          const plotsH = (dn.length ? `<div class="dj-w">${djWhere(dn, pname)} <b class="dj-ok">✓ เสร็จ</b></div>` : '')
+            + (dg.length ? `<div class="dj-w">${djWhere(dg, pname)} <b class="dj-og">⏳ ${ogW}</b></div>` : '');
           const contH = g.cont ? `<div class="dj-x">${g.cont.map(a => `${esc(pname(a.plot_id).replace(plotLoc(pname(a.plot_id)), '').replace(/[()]/g, '').trim())} ทำต่อจาก ${dShort(beToISO(String(a.timestamp).split(' ')[0]))}${g.spray ? ' (ถังนับวันนั้น)' : ''}`).join(' · ')}</div>` : '';
           const ic = /สับหญ้า/.test(g.lb) ? '🌿' : ({ 'ขึ้นน้ำ': '💧', 'ฉีดยา': '🔫', 'ใส่ปุ๋ย': '🧪', 'รถไถ': '🚜', 'ตัดอ้อย': '🌾', 'ฝนตก': '🌧️' }[g.grp] || '');
           out.push(djRow({ ...(ic ? { icon: ic } : { dot: DS_COL[g.grp] || '#4A524D' }), what: esc(g.lb), attrs: drg,

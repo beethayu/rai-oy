@@ -5832,7 +5832,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           const plotsH = !showSt ? `<div class="dj-w">${djWhere(g.ps, pname)}</div>`
             : (dn.length ? `<div class="dj-w">${djWhere(dn, pname)} <b class="dj-ok">เสร็จ</b></div>` : '') + (dg.length ? `<div class="dj-w">${djWhere(dg, pname)} <b class="dj-og">⏳ ${ogW}</b></div>` : '');
           const contH = g.cont ? `<div class="dj-x">${g.cont.map(a => `${esc(pname(a.plot_id).replace(plotLoc(pname(a.plot_id)), '').replace(/[()]/g, '').trim())} ทำต่อจาก ${dShort(beToISO(String(a.timestamp).split(' ')[0]))}${g.spray ? ' (ถังนับวันนั้น)' : ''}`).join(' · ')}</div>` : '';
-          const ic = /สับหญ้า/.test(g.lb) ? '🌿' : ({ 'ขึ้นน้ำ': '💧', 'ฉีดยา': '🌿', 'ใส่ปุ๋ย': '🧪', 'รถไถ': '🚜', 'ตัดอ้อย': '🌾', 'ฝนตก': '🌧️' }[g.grp] || '');
+          const ic = /สับหญ้า/.test(g.lb) ? '🌿' : ({ 'ขึ้นน้ำ': '💧', 'ฉีดยา': '🧴', 'ใส่ปุ๋ย': '🧪', 'รถไถ': '🚜', 'ตัดอ้อย': '🌾', 'ฝนตก': '🌧️' }[g.grp] || '');
           out.push(djRow({ ...(ic ? { icon: ic } : { dot: DS_COL[g.grp] || '#4A524D' }), what: esc(g.lb), attrs: drg,
             inner0: (ch ? `<div class="dj-x" style="margin-top:0">${esc(ch)}</div>` : '') + `<div class="dj-w"><b>${esc(g.who || 'ไม่ระบุคน')}</b>${t ? ` <b class="dj-a r">${r1(t)} ถัง</b>` : ''}</div>` + plotsH + contH,
             inner: lop ? calEditHtml(g, pname) : '' }));

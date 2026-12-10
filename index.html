@@ -10032,7 +10032,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       const last = chat.msgs.slice().reverse().find(m => m.ai && m.state === 'draft' && chLive(m));
       return {
         today: todayISO(),
-        plots: (gData.plots || []).map(p => { const og = chOg(p.plot_id); return { id: p.plot_id, name: p.plot_name, loc: plotLoc(p.plot_name), type: p.cane_type, rai: p.area_rai, plant: p.plant_date, water: p.last_water_date || '', tags: p.tags || '', ongoing: og ? og.activity_group + ' · ' + og.activity_detail : '', watch: (gData.watches || []).filter(w => w.plot_id === p.plot_id).map(w => w.reason + (w.note ? ' (' + w.note + ')' : '')).join(', '), last: (l => l ? l.activity_group + ' · ' + l.activity_detail + ' · ' + l.timestamp : '')(chCancelLogs(p.plot_id, 'last')[0]) }; }),
+        plots: (gData.plots || []).map(p => { const og = chOg(p.plot_id); return { id: p.plot_id, name: p.plot_name, loc: plotLoc(p.plot_name), type: p.cane_type, rai: p.area_rai, plant: p.plant_date, water: p.last_water_date || '', tags: p.tags || '', ongoing: og ? og.activity_group + ' · ' + og.activity_detail + ' · เริ่ม ' + String(og.timestamp).split(' ')[0] + ' · คน ' + (og.operator || '-') : '', watch: (gData.watches || []).filter(w => w.plot_id === p.plot_id).map(w => w.reason + (w.note ? ' (' + w.note + ')' : '')).join(', '), last: (l => l ? l.activity_group + ' · ' + l.activity_detail + ' · ' + l.timestamp : '')(chCancelLogs(p.plot_id, 'last')[0]) }; }),
         workers: O.Worker || [], tractors: O.Tractor || [], trucks: O.Truck || [], pumps: O.Pump || [],
         chems: (gData.inventory || []).filter(i => i.category === 'Chemical').map(i => ({ name: i.name, unit: i.unit, pack: (num(i.pack_size) > 1 ? i.pack_size + ' ' + i.unit + '/' + (i.pack_name || '') : ''), stock_packs: Math.round(num(i.stock) / (num(i.pack_size) || 1) * 10) / 10, per_tank: num(i.per_tank) || 0, note: String(i.note || '').slice(0, 80) })),
         vehicles: (gData.assets || []).filter(a => a.category && a.category !== 'Worker').map(a => ({ name: a.name, cat: a.category, status: a.status && !/ปกติ|พร้อมใช้/.test(a.status) ? a.status : undefined, plate: a.plate || '', trailer: a.trailer_plate || '', reg: beToISO(a.reg_expire), regTrailer: beToISO(a.trailer_reg_expire), km: vehKm(a) || undefined })),
@@ -11004,6 +11004,18 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       const a = (gData.assets || []).filter(x => x.category !== 'Worker' && hit(x.name)).sort((x, y) => y.name.length - x.name.length)[0], km = vehKm(a);
       return km > 0 ? { km, src: 'ล่าสุดในแอป' } : null;
     }
+    // เตือนก่อนบันทึก (ไม่บล็อก): ลงซ้ำ หมวด+แปลง+วันเดียวกัน · วันที่ย้อนหลัง >30 วัน หรือล่วงหน้า >1 วัน (ไม่ใช้กับนัด)
+    function chLintHtml(it) {
+      if (it.type !== 'activity' && it.type !== 'finish') return '';
+      const w = [], d = it.date || todayISO(), diff = Math.round((Date.parse(d) - Date.parse(todayISO())) / 864e5);
+      if (diff < -30) w.push(`วันที่ย้อนหลัง ${-diff} วัน ตรวจวันอีกครั้ง`);
+      else if (diff > 1) w.push(`วันที่ล่วงหน้า ${diff} วัน (ยังไม่ถึง) ตรวจวันอีกครั้ง`);
+      if (it.type === 'activity' && it.group !== 'ฝนตก') {
+        const be = isoToBE(d), dup = (it.plots || []).filter(pid => (gData.activities || []).some(a => a.plot_id === pid && a.activity_group === it.group && String(a.timestamp).split(' ')[0] === be));
+        if (dup.length) w.push(`อาจลงซ้ำ: ${dup.map(pid => (chPlot(pid) || { plot_name: pid }).plot_name).join(', ')} มีงาน${it.group === 'รถไถเตรียมดิน/บำรุง' ? 'รถไถ' : it.group}วันนี้อยู่แล้ว`);
+      }
+      return w.map(x => `<div class="ch-warn">⚠️ ${esc(x)}</div>`).join('');
+    }
     function chItemHtml(it, i, mi, live) {
       const pn = ids => (ids || []).map(id => (chPlot(id) || { plot_name: id }).plot_name).join(', ');
       const un = k => it.unsure.includes(k);
@@ -11071,7 +11083,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
           + row('วันที่', dt(it.date)) + `<div class="ch-cn" style="margin-top:4px">ใช้ ${r1(fuelL())} ลิตร/ถัง → พอฉีด ≈ ${r1(it.qty / fuelL())} ถัง (ค่าประมาณ)</div>`;
       } else if (it.type === 'finish') {
         h = `<div class="ch-t">✅ งานเสร็จ</div>` + it.plots.map(pid => { const og = chOg(pid);
-          return og ? row(esc((chPlot(pid) || {}).plot_name || pid), `${og.activity_group} · ${og.activity_detail} (เริ่ม ${og.timestamp})`) : `<div class="ch-warn">${esc((chPlot(pid) || {}).plot_name || pid)} ไม่มีงานที่กำลังทำ</div>`; }).join('')
+          return og ? row(esc((chPlot(pid) || {}).plot_name || pid), `${og.activity_group} · ${og.activity_detail} (เริ่ม ${String(og.timestamp).split(' ')[0]}${og.operator && og.operator !== '-' ? ' · ' + og.operator : ''})`) : `<div class="ch-warn">${esc((chPlot(pid) || {}).plot_name || pid)} ไม่มีงานที่กำลังทำ</div>`; }).join('')
           + row('วันที่เสร็จ', dt(it.date));
       } else if (it.type === 'cancel') {
         if (it.which === 'watch') h = `<div class="ch-t">🗑️ ยกเลิกฝากดู</div>` + it.plots.map(pid => { const ws = chCancelWatch(pid, it.reason);
@@ -11174,6 +11186,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
         h += `<div class="ch-row"><span>ลงฝนตก</span><b>${n} แปลง</b></div>`;
         if (live) h += `<button type="button" class="btn btn-sm btn-outline-success mt-1" onclick="openRain(chatRainPlots(chat.msgs[${mi}].items[${i}]),'${esc(it.date)}')">เลือกรายแปลง…</button>`;
       }
+      h += chLintHtml(it);
       return `<div class="ch-it">${live ? `<button type="button" class="ch-x" aria-label="เอาออก" onclick="chatDrop(${mi},${i})">✕</button>` : ''}${h}</div>`;
     }
     // ===== แชตถามยืนยันให้อ่านง่าย (29 พ.ย. 69: "อ่านแล้วตอบไม่ถูกเลย") =====

@@ -3542,6 +3542,32 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 .td5 .sheet-close,.pl5 .tl-more-btn,.opt-chip button{position:relative}
 #setModal .opt-chip button{width:36px;height:36px}
 .qk>.btn{min-height:36px}
+/* 📋 แผนปุ๋ย-ยา ฤดูหน้า (fertPlan) */
+.fp-card{background:#fff;border:1px solid #DCE3DC;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(20,46,30,.05)}
+.fp-trig{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:#fff;border:0;text-align:left}
+.fp-trig-t{font-size:14.5px;font-weight:700;color:#16241B}
+.fp-trig-s{font-size:12.5px;color:#526158;margin-top:2px}
+.fp-body{padding:0 12px 14px;border-top:1px solid #EDF1EE}
+.fp-sum5{background:#F4F8F5;border:1px solid #D7E5DA;border-radius:11px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.55;color:#1D2E23}
+.fp-sum5 div+div{margin-top:3px}
+.fp-sec{margin-top:12px;padding-top:10px;border-top:1px dashed #E2E8E3}
+.fp-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700;color:#16241B;margin-bottom:6px}
+.fp-chips{display:flex;flex-wrap:wrap;gap:5px}
+.fp-chip{border:1px solid #D5DDD7;background:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px;color:#233529;cursor:pointer}
+.fp-chip.is-new{background:#E8F4EC;border-color:#9AC9AA;color:#17522E}
+.fp-chip.is-rat{background:#FDF3E4;border-color:#E7C38E;color:#78440C}
+.fp-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;font-size:13px}
+.fp-row input,.fp-mix-form input,.fp-mix-form select{font-size:15px;padding:4px 8px;border:1px solid #CFD8D2;border-radius:8px;background:#fff}
+.fp-in-num{width:84px;text-align:right;font-variant-numeric:tabular-nums}
+.fp-sub{font-size:11.5px;color:#5D6C63}
+.fp-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px;font-variant-numeric:tabular-nums}
+.fp-tbl th,.fp-tbl td{padding:6px 5px;border-bottom:1px solid #EEF2EE;text-align:right}
+.fp-tbl th:first-child,.fp-tbl td:first-child{text-align:left}
+.fp-tbl th{color:#526158;font-weight:600;background:#F8FAF8}
+.fp-btn{border:1px solid #CFD8D2;background:#fff;border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:600;color:#1F5E3B}
+.fp-btn.is-on{background:#1F5E3B;color:#fff;border-color:#1F5E3B}
+.fp-btn.is-del{color:#B42318;border-color:#E9B8B8}
+.fp-mix-form{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding:8px;background:#F8FAF8;border:1px solid #E2E8E3;border-radius:10px}
 </style>
 </head>
 <body>
@@ -3767,7 +3793,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           <div id="fert_block" class="p-2 rounded border border-success bg-white mt-1" style="display:none;">
             <small class="fw-bold text-success d-block mb-1">🌱 ปุ๋ยที่ใช้ (กระสอบ) — ตัดสต็อกอัตโนมัติ</small>
             <div class="d-flex gap-1 mb-2 align-items-center">
-              <input type="number" inputmode="decimal" class="form-control form-control-sm" id="fert_total" placeholder="รวมกี่ลูก" style="max-width:95px;">
+              <input type="number" inputmode="decimal" class="form-control form-control-sm" id="fert_total" placeholder="จำนวนกระสอบ" oninput="fertSum()" style="max-width:115px;">
               <button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="fertPreset('FERT_PRESET_BASE','ใส่ปุ๋ยรองพื้น')">รองพื้น</button>
               <button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="fertPreset('FERT_PRESET_RATOON','ใส่ปุ๋ยอ้อยตอ')">อ้อยตอ (ผสม)</button>
             </div>
@@ -6264,7 +6290,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const todo = head('ต้องทำวันนี้', nT || '', `<button type="button" class="wbtn" onclick="openWatch('')">+ ฝากดู</button>`)
         + (nT ? `<div class="srow-box">${urRows.join('') + doRows.join('') + wsRows.join('')}</div>` : none('วันนี้ไม่มีแปลงถึงคิว ไม่มีงานค้าง ไม่มีฝากดู'));
       const dq = dqItems(), dqH = dqHtml(head, dq); // ตรวจข้อมูล: มีจุดต้องเช็ก = ขึ้นต่อจากต้องทำวันนี้ · ปกติ = ท้ายหน้า
-      return top + todo + (dq.length ? dqH : '') + calHtml(head) + guardHtml(head) + fuelHtml(head) + nearCutMini(head) + h + (dq.length ? '' : dqH);
+      return top + todo + (dq.length ? dqH : '') + calHtml(head) + guardHtml(head) + fuelHtml(head) + nearCutMini(head) + fertPlanSection(head) + h + (dq.length ? '' : dqH);
     }
     let HOME_V = '5'; // '5' = v5 Gemini (24 พ.ย. 69 ผู้ใช้ชอบ) · 'A' = แบบ A (16 พ.ย.) · '' = แบบเดิม
     function nearCutMini(head) {
@@ -6275,6 +6301,243 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         <span class="srow-l"><span class="srow-n">${L.length} แปลง${nr ? ` · <b style="color:#8A5A0B">ครบตัด ${nr}</b>` : ' · ยังไม่มีแปลงครบตัด'}</span>
         <span class="srow-s">แก่สุด ${esc(o.p.plot_name)} ${esc(ageTxt(o.age))}</span></span><span style="color:#6B736E">›</span></button></div></div>`;
     }
+
+    // ===== 📋 แผนปุ๋ย-ยา ฤดูหน้า (raioy_plan_v1) =====
+    const FP_KEY = 'raioy_plan_v1', fpR2 = n => Math.round(n * 100) / 100;
+    let fertPlanOpen = false, fpMixAddOpen = false;
+    function fpLoad() {
+      let o = {}; try { o = JSON.parse(lsGet(FP_KEY) || '{}') || {}; } catch (e) { o = {}; }
+      return { plotGroups: o.plotGroups || {}, rates: o.rates || {}, topDress: o.topDress === 'top46' ? 'top46' : 'top21',
+        customMixes: Array.isArray(o.customMixes) ? o.customMixes : [], fertStock: o.fertStock || {}, chemStock: o.chemStock || {},
+        includeRatoonChem: !!o.includeRatoonChem, fertPrice: o.fertPrice || {}, chemPrice: o.chemPrice || {},
+        canePrice: o.canePrice || '', expYield: o.expYield || '' };
+    }
+    const fpSave = st => lsSet(FP_KEY, JSON.stringify(st));
+    function fpReset() { try { localStorage.removeItem(FP_KEY); } catch (e) {} fpMixAddOpen = false; fpRefresh(true); }
+    function fpPlotGroups(st) {
+      const plots = gData.plots || [], newPlots = [], ratPlots = [];
+      plots.forEach(p => {
+        const def = (p.cane_type === 'อ้อยใหม่' && !!beToISO(p.plant_date)) ? 'ratoon' : 'new';
+        const g = st.plotGroups[p.plot_id] === 'ratoon' || st.plotGroups[p.plot_id] === 'new' ? st.plotGroups[p.plot_id] : def;
+        (g === 'new' ? newPlots : ratPlots).push({ p, g, def, rai: num(p.area_rai) });
+      });
+      const newRai = r1(newPlots.reduce((s, x) => s + x.rai, 0));
+      const ratRai = r1(ratPlots.reduce((s, x) => s + x.rai, 0));
+      const firstPlots = newPlots.slice().sort((a, b) => {
+        const ua = !beToISO(a.p.plant_date) ? 0 : 1, ub = !beToISO(b.p.plant_date) ? 0 : 1;
+        if (ua !== ub) return ua - ub;
+        return (beToISO(a.p.plant_date) || '9999').localeCompare(beToISO(b.p.plant_date) || '9999');
+      });
+      return { newPlots, ratPlots, newRai, ratRai, firstPlots };
+    }
+    function fpActualRates() {
+      const pRai = {}; (gData.plots || []).forEach(p => { pRai[p.plot_id] = num(p.area_rai); });
+      const acc = { '16-8-8': { b: 0, r: 0 }, '21-0-0': { b: 0, r: 0 }, '46-0-0': { b: 0, r: 0 }, ratoon: { b: 0, r: 0 } };
+      (gData.activities || []).forEach(a => {
+        const det = String(a.activity_detail || ''), isF = a.activity_group === 'ใส่ปุ๋ย' || (a.activity_group === 'รถไถเตรียมดิน/บำรุง' && /ฝังปุ๋ย/.test(det));
+        if (!isF) return;
+        const rm = String(a.remark || '').match(/(\d+(?:\.\d+)?)\s*(?:กระสอบ|ลูก)/), qm = String(a.quantity || '').match(/(\d+(?:\.\d+)?)\s*(?:กระสอบ|ลูก)/);
+        const dm = [...det.matchAll(/x(\d+(?:\.\d+)?)/g)];
+        const bags = rm ? num(rm[1]) : qm ? num(qm[1]) : dm.reduce((s, m) => s + num(m[1]), 0);
+        const rai = pRai[a.plot_id] || 0;
+        if (!(bags > 0 && rai > 0)) return;
+        const key = (/16-8-8/.test(det) && /21-0-0/.test(det)) || /อ้อยตอ/.test(det) ? 'ratoon'
+          : /46-0-0/.test(det) ? '46-0-0' : /21-0-0/.test(det) ? '21-0-0' : (/16-8-8/.test(det) || /รองพื้น|ฝังปุ๋ย/.test(det)) ? '16-8-8' : '';
+        if (key && acc[key]) { acc[key].b += bags; acc[key].r += rai; }
+      });
+      const out = {};
+      Object.keys(acc).forEach(k => { out[k] = acc[k].r > 0 ? { rate: r1(acc[k].b * 50 / acc[k].r), fromData: true } : { rate: 50, fromData: false }; });
+      return out;
+    }
+    const fpRate = (st, act, key) => (st.rates[key] !== undefined && st.rates[key] !== '' && num(st.rates[key]) > 0) ? num(st.rates[key]) : (act[key] ? act[key].rate : 50);
+    function fpChemItems(st, newRai, ratRai) {
+      const perRai = (chemLib && num(chemLib.perRai)) || 0.75, newT = newRai * perRai, ratT = st.includeRatoonChem ? ratRai * perRai : 0;
+      const byId = {}; if (chemLib && Array.isArray(chemLib.items)) chemLib.items.forEach(c => { byId[c.id] = c; });
+      const fNew = chemLib && chemLib.formulas ? chemLib.formulas.find(f => f.id === 'new1') : null;
+      const fRat = chemLib && chemLib.formulas ? chemLib.formulas.find(f => f.id === 'ratoon') : null;
+      const ids = [...new Set([...(fNew ? fNew.items : []), ...(st.includeRatoonChem && fRat ? fRat.items : [])])];
+      const list = ids.length ? ids.map(id => { const c = byId[id] || { id, name: id, match: [id] }, it = chemInv(c);
+        return { key: id, name: c.name, it, inNew: !!(fNew && fNew.items.includes(id)), inRat: !!(fRat && fRat.items.includes(id)) }; })
+        : (gData.inventory || []).filter(i => i.category === 'Chemical').map(it => ({ key: it.item_id || it.name, name: it.note || it.name, it, inNew: true, inRat: false }));
+      return { perRai, newT: r1(newT), ratT: r1(ratT), items: list.map(x => {
+        const it = x.it, unit = it ? it.unit : 'ml', pt = it ? num(it.per_tank) : 0;
+        const dispScale = (unit === 'ml' || unit === 'g') ? 1000 : 1, dispUnit = unit === 'ml' ? 'ลิตร' : unit === 'g' ? 'กก.' : unit;
+        const tanks = (x.inNew ? newT : 0) + (x.inRat ? ratT : 0);
+        const need = pt > 0 ? r1((tanks * pt) / dispScale) : 0;
+        const defStock = it ? r1(num(it.stock) / dispScale) : 0;
+        const hasOv = st.chemStock[x.key] !== undefined && st.chemStock[x.key] !== '';
+        const stock = hasOv ? num(st.chemStock[x.key]) : defStock;
+        const buy = pt > 0 ? r1(Math.max(0, need - stock)) : 0;
+        return { ...x, pt, unit, dispScale, dispUnit, need, stock, defStock, buy };
+      }) };
+    }
+    function fpFertInvStock(fertName) {
+      const it = (gData.inventory || []).find(i => i.category === 'Fertilizer' && String(i.name || '').includes(fertName));
+      return it ? num(it.stock) : 0;
+    }
+    function fpCompute(st) {
+      const grp = fpPlotGroups(st), act = fpActualRates();
+      const baseRate = fpRate(st, act, '16-8-8'), top21Rate = fpRate(st, act, '21-0-0'), top46Rate = fpRate(st, act, '46-0-0'), ratRate = fpRate(st, act, 'ratoon');
+      const mixes = [
+        { id: 'base', name: 'รองพื้น 16-8-8', group: 'new', parts: [{ fert: '16-8-8', ratio: 1 }], rateKg: baseRate, active: true, builtIn: true },
+        { id: 'top21', name: 'แต่งหน้า 21-0-0', group: 'new', parts: [{ fert: '21-0-0', ratio: 1 }], rateKg: top21Rate, active: st.topDress === 'top21', builtIn: true },
+        { id: 'top46', name: 'แต่งหน้า 46-0-0', group: 'new', parts: [{ fert: '46-0-0', ratio: 1 }], rateKg: top46Rate, active: st.topDress === 'top46', builtIn: true },
+        { id: 'ratoon', name: 'อ้อยตอ 21-0-0:16-8-8 (3:1)', group: 'ratoon', parts: [{ fert: '21-0-0', ratio: 3 }, { fert: '16-8-8', ratio: 1 }], rateKg: ratRate, active: true, builtIn: true },
+        ...st.customMixes.map(m => ({ ...m, rateKg: num(m.rateKg) || 50, active: m.active !== false }))
+      ];
+      const needKg = {};
+      mixes.filter(m => m.active).forEach(m => {
+        const rai = m.group === 'new' ? grp.newRai : grp.ratRai, sr = m.parts.reduce((s, p) => s + (num(p.ratio) || 1), 0) || 1;
+        m.parts.forEach(p => { needKg[p.fert] = (needKg[p.fert] || 0) + rai * m.rateKg * ((num(p.ratio) || 1) / sr); });
+      });
+      ['16-8-8', '21-0-0', '46-0-0'].forEach(f => { if (needKg[f] === undefined) needKg[f] = 0; });
+      const fertRows = Object.keys(needKg).map(f => {
+        const needBags = r1(needKg[f] / 50), defStock = r1(fpFertInvStock(f));
+        const hasOv = st.fertStock[f] !== undefined && st.fertStock[f] !== '';
+        const stock = hasOv ? num(st.fertStock[f]) : defStock;
+        const buy = r1(Math.max(0, needBags - stock));
+        return { fert: f, needBags, stock, defStock, buy };
+      });
+      const chems = fpChemItems(st, grp.newRai, grp.ratRai);
+      const revPerRai = (num(st.canePrice) > 0 && num(st.expYield) > 0) ? Math.round(num(st.canePrice) * num(st.expYield)) : null;
+      const chemCostPerRai = g => {
+        const relevant = chems.items.filter(c => (g === 'new' ? c.inNew : (st.includeRatoonChem && c.inRat)) && c.pt > 0);
+        if (!relevant.length) return 0;
+        let tot = 0;
+        for (const c of relevant) { const pr = num(st.chemPrice[c.key]); if (!(pr > 0)) return null; tot += ((chems.perRai * c.pt) / c.dispScale) * pr; }
+        return tot;
+      };
+      const mixFertCost = m => {
+        const sr = m.parts.reduce((s, p) => s + (num(p.ratio) || 1), 0) || 1; let tot = 0;
+        for (const p of m.parts) { const pr = num(st.fertPrice[p.fert]); if (!(pr > 0)) return null; tot += (m.rateKg * ((num(p.ratio) || 1) / sr) / 50) * pr; }
+        return tot;
+      };
+      const compRows = [
+        { label: 'ปลูกใหม่ (รองพื้น + แต่งหน้า 21-0-0)', fertMixes: [mixes[0], mixes[1]], group: 'new' },
+        { label: 'ปลูกใหม่ (รองพื้น + แต่งหน้า 46-0-0)', fertMixes: [mixes[0], mixes[2]], group: 'new' },
+        { label: 'อ้อยตอ (21-0-0:16-8-8 · 3:1)', fertMixes: [mixes[3]], group: 'ratoon' },
+        ...st.customMixes.map(m => ({ label: m.name + (m.group === 'new' ? ' (ปลูกใหม่)' : ' (อ้อยตอ)'), fertMixes: [{ ...m, rateKg: num(m.rateKg) || 50 }], group: m.group }))
+      ].map(r => {
+        let fc = 0, miss = false;
+        r.fertMixes.forEach(m => { const c = mixFertCost(m); if (c === null) miss = true; else fc += c; });
+        const cc = chemCostPerRai(r.group);
+        const cost = (!miss && cc !== null) ? Math.round(fc + cc) : null;
+        const pct = (cost !== null && revPerRai !== null && revPerRai > 0) ? r1((cost / revPerRai) * 100) : null;
+        return { label: r.label, cost, rev: revPerRai, pct };
+      });
+      const newNeedBags = r1(mixes.filter(m => m.active && m.group === 'new').reduce((s, m) => s + grp.newRai * m.rateKg / 50, 0));
+      const ratNeedBags = r1(mixes.filter(m => m.active && m.group === 'ratoon').reduce((s, m) => s + grp.ratRai * m.rateKg / 50, 0));
+      return { grp, act, mixes, fertRows, chems, compRows, newNeedBags, ratNeedBags, baseRate, top21Rate, top46Rate, ratRate };
+    }
+    function fpSum5Html(d) {
+      const cTxt = d.chems.items.filter(c => c.pt > 0).map(c => `${c.name} ${c.buy} ${c.dispUnit}`).join(', ') || 'รอตั้งอัตราต่อถังในสต็อก';
+      const first = d.grp.firstPlots.slice(0, 2).map(x => `${esc(x.p.plot_name)}${!beToISO(x.p.plant_date) ? ' (ยังไม่ปลูก)' : ''}`).join(', ') || '—';
+      const fBuyNew = d.fertRows.filter(f => f.needBags > 0).map(f => `${f.fert} ซื้อ ${f.buy} กส.`).join(' · ') || '—';
+      return `<div>1) <b>กลุ่มแปลง:</b> ปลูกใหม่ <b>${d.grp.newRai} ไร่</b> (${d.grp.newPlots.length} แปลง) · อ้อยตอ <b>${d.grp.ratRai} ไร่</b> (${d.grp.ratPlots.length} แปลง)</div>`
+        + `<div>2) <b>ยาคุม (${d.chems.newT} ถัง):</b> ต้องซื้อ ${esc(cTxt)}</div>`
+        + `<div>3) <b>ปุ๋ยปลูกใหม่ (${d.grp.newRai} ไร่):</b> ใช้รวม ~<b>${d.newNeedBags} กระสอบ</b></div>`
+        + `<div>4) <b>ปุ๋ยอ้อยตอ (${d.grp.ratRai} ไร่):</b> ใช้รวม ~<b>${d.ratNeedBags} กระสอบ</b> (${esc(fBuyNew)})</div>`
+        + `<div>5) <b>แปลงที่เริ่มก่อน:</b> ${first}</div>`;
+    }
+    function fpCalcHtml(d) {
+      const fRows = d.fertRows.filter(f => f.needBags > 0 || f.stock > 0).map(f =>
+        `<tr><td>${esc(f.fert)}</td><td>${f.needBags}</td><td>${f.stock}</td><td><b>${f.buy}</b> กส.</td></tr>`).join('');
+      const cRows = d.chems.items.map(c =>
+        `<tr><td>${esc(c.name)}</td><td>${c.pt > 0 ? c.need : '—'}</td><td>${c.stock}</td><td><b>${c.pt > 0 ? c.buy : '—'}</b> ${esc(c.dispUnit)}</td></tr>`).join('');
+      const tRows = d.compRows.map(r =>
+        `<tr><td>${esc(r.label)}</td><td>${r.cost !== null ? baht(r.cost) : '—'}</td><td>${r.rev !== null ? baht(r.rev) : '—'}</td><td><b>${r.pct !== null ? r.pct + '%' : '—'}</b></td></tr>`).join('');
+      return `<div class="fp-sec"><div class="fp-h"><span>🛒 ยอดต้องซื้อ (ต้องใช้ − คงเหลือจริง)</span></div>
+        <table class="fp-tbl"><thead><tr><th>ปุ๋ย/ยา</th><th>ต้องใช้</th><th>คงเหลือ</th><th>ต้องซื้อ</th></tr></thead><tbody>${fRows}${cRows}</tbody></table></div>
+        <div class="fp-sec"><div class="fp-h"><span>💰 เทียบทุนต่อรายได้/ไร่</span></div>
+        <table class="fp-tbl"><thead><tr><th>แบบผสม</th><th>ทุน/ไร่</th><th>รายได้/ไร่</th><th>% ทุน</th></tr></thead><tbody>${tRows}</tbody></table></div>`;
+    }
+    function fpBodyHtml(st, d) {
+      const rIn = (k, lbl, val, actObj) => {
+        const src = actObj && actObj.fromData ? `เฉลี่ยจริง ${actObj.rate}` : 'ตั้งต้น 50';
+        return `<div class="fp-row"><div><b>${esc(lbl)}</b><div class="fp-sub">${src} กก./ไร่ · <span id="fp_bag_${k}">${fpR2(val / 50)}</span> กระสอบ/ไร่</div></div>
+          <input type="number" inputmode="decimal" class="fp-in-num" value="${st.rates[k] !== undefined ? esc(st.rates[k]) : ''}" placeholder="${actObj ? actObj.rate : 50}" oninput="fpIn('rates','${k}',this.value)"></div>`;
+      };
+      const chips = [...d.grp.newPlots, ...d.grp.ratPlots].map(x =>
+        `<button type="button" class="fp-chip ${x.g === 'new' ? 'is-new' : 'is-rat'}" onclick="fpTglPlot('${qa(x.p.plot_id)}')">${esc(x.p.plot_name)} (${x.rai} ไร่ · ${x.g === 'new' ? 'ปลูกใหม่' : 'อ้อยตอ'})</button>`).join('');
+      const fStockIn = d.fertRows.map(f => `<div class="fp-row"><span>${esc(f.fert)} (กส.) <small class="fp-sub">แอปมี ${f.defStock}</small></span>
+        <input type="number" inputmode="decimal" class="fp-in-num" value="${st.fertStock[f.fert] !== undefined ? esc(st.fertStock[f.fert]) : ''}" placeholder="${f.defStock}" oninput="fpIn('fertStock','${qa(f.fert)}',this.value)"></div>`).join('');
+      const cStockIn = d.chems.items.map(c => `<div class="fp-row"><span>${esc(c.name)} (${esc(c.dispUnit)}) <small class="fp-sub">แอปมี ${c.defStock}</small></span>
+        <input type="number" inputmode="decimal" class="fp-in-num" value="${st.chemStock[c.key] !== undefined ? esc(st.chemStock[c.key]) : ''}" placeholder="${c.defStock}" oninput="fpIn('chemStock','${qa(c.key)}',this.value)"></div>`).join('');
+      const fPriceIn = d.fertRows.map(f => `<div class="fp-row"><span>ราคา ${esc(f.fert)} (บาท/กระสอบ)</span>
+        <input type="number" inputmode="decimal" class="fp-in-num" value="${esc(st.fertPrice[f.fert] || '')}" placeholder="—" oninput="fpIn('fertPrice','${qa(f.fert)}',this.value)"></div>`).join('');
+      const cPriceIn = d.chems.items.filter(c => c.pt > 0).map(c => `<div class="fp-row"><span>ราคา ${esc(c.name)} (บาท/${esc(c.dispUnit)})</span>
+        <input type="number" inputmode="decimal" class="fp-in-num" value="${esc(st.chemPrice[c.key] || '')}" placeholder="—" oninput="fpIn('chemPrice','${qa(c.key)}',this.value)"></div>`).join('');
+      const cMixList = st.customMixes.map((m, i) => `<div class="fp-row"><span>${esc(m.name)} (${m.group === 'new' ? 'ปลูกใหม่' : 'อ้อยตอ'} · ${m.parts.map(p => `${p.fert}:${p.ratio}`).join(', ')} · ${m.rateKg} กก./ไร่)</span>
+        <button type="button" class="fp-btn is-del" onclick="fpDelMix(${i})">ลบ</button></div>`).join('');
+      return `<div class="fp-sum5" id="fp-sum5">${fpSum5Html(d)}</div>
+        <div class="fp-sec"><div class="fp-h"><span>1. แบ่งแปลง (แตะเพื่อย้ายกลุ่ม)</span><button type="button" class="fp-btn" onclick="fpReset()">คืนค่าตั้งต้น</button></div>
+          <div class="fp-chips">${chips || '<span class="fp-sub">ยังไม่มีแปลง</span>'}</div></div>
+        <div class="fp-sec"><div class="fp-h"><span>2. อัตราปุ๋ย (กก./ไร่)</span></div>
+          ${rIn('16-8-8', 'รองพื้น 16-8-8', d.baseRate, d.act['16-8-8'])}
+          ${rIn('21-0-0', 'แต่งหน้า 21-0-0', d.top21Rate, d.act['21-0-0'])}
+          ${rIn('46-0-0', 'แต่งหน้า 46-0-0', d.top46Rate, d.act['46-0-0'])}
+          ${rIn('ratoon', 'อ้อยตอ 21-0-0:16-8-8 (3:1)', d.ratRate, d.act.ratoon)}</div>
+        <div class="fp-sec"><div class="fp-h"><span>3. สูตรแต่งหน้า & เพิ่มแบบเอง</span><button type="button" class="fp-btn" onclick="fpMixAddOpen=!fpMixAddOpen;fpRefresh(true)">+ เพิ่มแบบเอง</button></div>
+          <div class="d-flex gap-2 mb-1">
+            <button type="button" class="fp-btn${st.topDress === 'top21' ? ' is-on' : ''}" onclick="fpSet('topDress','top21')">แต่งหน้า 21-0-0</button>
+            <button type="button" class="fp-btn${st.topDress === 'top46' ? ' is-on' : ''}" onclick="fpSet('topDress','top46')">แต่งหน้า 46-0-0</button>
+            <button type="button" class="fp-btn${st.includeRatoonChem ? ' is-on' : ''}" onclick="fpSet('includeRatoonChem',${!st.includeRatoonChem})">ยาคุมอ้อยตอ</button>
+          </div>${cMixList}
+          ${fpMixAddOpen ? `<div class="fp-mix-form">
+            <input id="fp_mx_name" placeholder="ชื่อแบบ เช่น ผสมเอง" style="flex:1 1 140px">
+            <select id="fp_mx_grp"><option value="new">ปลูกใหม่</option><option value="ratoon">อ้อยตอ</option></select>
+            <input id="fp_mx_parts" placeholder="สัดส่วน เช่น 21-0-0:2,16-8-8:1" style="flex:1 1 180px">
+            <input id="fp_mx_rate" type="number" inputmode="decimal" placeholder="กก./ไร่" style="width:90px">
+            <button type="button" class="fp-btn is-on" onclick="fpAddMix()">บันทึกแบบ</button></div>` : ''}</div>
+        <div class="fp-sec"><div class="fp-h"><span>4. คงเหลือนับจริง</span></div>${fStockIn}${cStockIn}</div>
+        <div class="fp-sec"><div class="fp-h"><span>5. ราคา & ผลผลิตคาด (เว้นว่าง = —)</span></div>
+          ${fPriceIn}${cPriceIn}
+          <div class="fp-row"><span>ราคาอ้อย (บาท/ตัน)</span><input type="number" inputmode="decimal" class="fp-in-num" value="${esc(st.canePrice)}" placeholder="—" oninput="fpIn('canePrice','',this.value)"></div>
+          <div class="fp-row"><span>ผลผลิตคาด (ตัน/ไร่)</span><input type="number" inputmode="decimal" class="fp-in-num" value="${esc(st.expYield)}" placeholder="—" oninput="fpIn('expYield','',this.value)"></div></div>
+        <div id="fp-calc">${fpCalcHtml(d)}</div>`;
+    }
+    function fertPlanSection(head) {
+      if (!chemLib) chemLoad(() => { if (fertPlanOpen) fpRefresh(true); });
+      const st = fpLoad(), d = fpCompute(st);
+      const card = `<div class="fp-card" id="fp-card"><button type="button" class="fp-trig" aria-expanded="${fertPlanOpen}" onclick="fertPlanOpen=!fertPlanOpen;render()">
+        <div><div class="fp-trig-t">📋 แผนปุ๋ย-ยา ฤดูหน้า</div><div class="fp-trig-s">ปลูกใหม่ ${d.grp.newRai} ไร่ · อ้อยตอ ${d.grp.ratRai} ไร่ · แตะปรับตัวเลขจริง</div></div>
+        <span class="chev">${TD5_CHEV.replace('<span class="chev">', '').replace(/<\/span>$/, '')}</span></button>
+        ${fertPlanOpen ? `<div class="fp-body" id="fp-body">${fpBodyHtml(st, d)}</div>` : ''}</div>`;
+      return head ? head('📋 แผนปุ๋ย-ยา ฤดูหน้า', '') + card : `<section>${td5Head('แผนปุ๋ย-ยา ฤดูหน้า')}${card}</section>`;
+    }
+    function fpRefresh(full) {
+      const st = fpLoad(), d = fpCompute(st);
+      if (full && $('fp-body')) { $('fp-body').innerHTML = fpBodyHtml(st, d); return; }
+      if ($('fp-sum5')) $('fp-sum5').innerHTML = fpSum5Html(d);
+      if ($('fp-calc')) $('fp-calc').innerHTML = fpCalcHtml(d);
+    }
+    function fpIn(kind, key, val) {
+      const st = fpLoad();
+      if (kind === 'canePrice' || kind === 'expYield') st[kind] = val;
+      else { if (val === '') delete st[kind][key]; else st[kind][key] = val; }
+      fpSave(st);
+      if (kind === 'rates' && $('fp_bag_' + key)) { const act = fpActualRates(); $('fp_bag_' + key).innerText = fpR2(fpRate(st, act, key) / 50); }
+      fpRefresh(false);
+    }
+    function fpSet(k, v) { const st = fpLoad(); st[k] = v; fpSave(st); fpRefresh(true); }
+    function fpTglPlot(pid) {
+      const st = fpLoad(), p = (gData.plots || []).find(x => x.plot_id === pid); if (!p) return;
+      const def = (p.cane_type === 'อ้อยใหม่' && !!beToISO(p.plant_date)) ? 'ratoon' : 'new';
+      const cur = st.plotGroups[pid] === 'ratoon' || st.plotGroups[pid] === 'new' ? st.plotGroups[pid] : def;
+      st.plotGroups[pid] = cur === 'new' ? 'ratoon' : 'new';
+      fpSave(st); fpRefresh(true);
+    }
+    function fpAddMix() {
+      const name = ($('fp_mx_name').value || '').trim() || 'แบบผสมเอง';
+      const group = $('fp_mx_grp').value === 'ratoon' ? 'ratoon' : 'new';
+      const raw = ($('fp_mx_parts').value || '').trim() || '21-0-0:1';
+      const parts = raw.split(',').map(s => s.split(':')).filter(x => x[0] && x[0].trim()).map(x => ({ fert: x[0].trim(), ratio: num(x[1]) || 1 }));
+      const rateKg = num($('fp_mx_rate').value) || 50;
+      const st = fpLoad();
+      st.customMixes.push({ id: 'cx_' + Date.now(), name, group, parts: parts.length ? parts : [{ fert: '21-0-0', ratio: 1 }], rateKg, active: true });
+      fpSave(st); fpMixAddOpen = false; fpRefresh(true);
+    }
+    function fpDelMix(i) { const st = fpLoad(); st.customMixes.splice(i, 1); fpSave(st); fpRefresh(true); }
 
     // ===== หน้าวันนี้ v5 (Gemini today-sugarcane-v5 · 24 พ.ย. 69 ผู้ใช้ชอบ "สวยดี") — หน้าตาตามแบบ ข้อมูล/ปุ่มต่อฟังก์ชันจริงเดิม =====
     // CSS: .td5 ท้าย <style> (ตัดมาจากไฟล์แบบ ใส่ .td5 นำหน้าทุกตัว) · ปฏิทิน/รายชม.อากาศ ใช้ของแบบ A เดิม (#plot-list มีทั้ง .tdA และ .td5)
@@ -6354,6 +6617,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           <span class="chev harvest-chev">${TD5_CHEV.replace('<span class="chev">', '').replace(/<\/span>$/, '')}</span></button>
           ${td5Cut ? `<div class="harvest-list">${L.map(r => `<button type="button" class="harvest-item tabular" onclick="openDossier('${r.p.plot_id}')"><span class="harvest-item-name">${esc(r.p.plot_name)}</span><span class="harvest-item-right"><span class="harvest-age">${esc(ageTxt(r.age))}</span><span class="harvest-pill ${r.ripe ? 'ready' : 'wait'}">${r.ripe ? 'ครบตัด' : 'รอตัด'}</span></span></button>`).join('')}</div>` : ''}</div></section>`;
       }
+      h += fertPlanSection();
       // 7) กลุ่มรถ & สต็อกหน้างาน: รถค้างซ่อม → น้ำมัน → หินคลุก
       const DM = downMap(), dn = Object.keys(DM).filter(n => (gData.assets || []).some(a => a.name === n && a.status !== 'ไม่ได้ใช้งาน'));
       if (dn.length) h += `<section>${td5Head('รถค้างซ่อม')}<div class="grouped-card">${dn.map(n => {
@@ -9466,7 +9730,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       const total = r3(items.reduce((s, x) => s + x.qty, 0));
       return { items, total, str: items.map(x => `${x.name} x${x.qty}`).join(' + ') };
     }
-    function fertSum() { const f = collectFert(); $('fert_sum').innerText = f.total ? `รวม ${f.total} กระสอบ` : ''; }
+    function fertSum() { const f = collectFert(), t = f.total || num($('fert_total').value); $('fert_sum').innerText = t ? `รวม ${t} กระสอบ` : ''; }
     function fertPreset(key, task) {
       const total = num($('fert_total').value);
       if (!total) return alert('ใส่จำนวนรวม (กี่ลูก) ก่อนครับ แล้วค่อยกดสูตร');
@@ -9664,6 +9928,9 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       } else if (log.activity_group === 'ใส่ปุ๋ย') {
         $('gen_det').value = det !== '-' ? det.split(' | ')[0] : '';
         fillFert(det);
+        const bm = String(log.remark || log.quantity || '').match(/(\d+(?:\.\d+)?)\s*(?:กระสอบ|ลูก)/);
+        if (!$('fert_total').value && bm) $('fert_total').value = bm[1];
+        fertSum();
         $('gen_qty').value = (!det.includes(' | ') && log.quantity !== '-') ? log.quantity : '';
       } else if (log.activity_group === 'ตัดอ้อย') {
         $('harv_method').value = det.includes('คนตัด') ? 'คนตัด' : 'รถตัดอ้อย';
@@ -9847,7 +10114,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       } else if (g === 'ใส่ปุ๋ย') {
         det = $('gen_det').value || 'บำรุงรักษา';
         if (fert.items.length) { det = `${det} | ${fert.str}`; qty = `${fert.total} กระสอบ`; usage = fert.items; }
-        else qty = $('gen_qty').value || '-';
+        else { const tb = num($('fert_total').value); qty = $('gen_qty').value || (tb > 0 ? `${tb} กระสอบ` : '-'); }
       } else if (g === 'ตัดอ้อย') {
         det = `${$('harv_method').value} - ${$('harv_burn').value}`;
         let trs = []; document.querySelectorAll('.tr-chk:checked').forEach(c => trs.push(c.value));
@@ -9868,10 +10135,13 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       if (!checkDate($('act_dt').value)) return;
       let wks = []; document.querySelectorAll('.w-chk:checked').forEach(c => wks.push(c.value));
 
+      const fertBags = (g === 'ใส่ปุ๋ย' || (g === 'รถไถเตรียมดิน/บำรุง' && $('trac_task').value === 'ฝังปุ๋ย')) ? (fert.total || num($('fert_total').value)) : 0;
+      let actRmk = $('act_rmk').value;
+      if (fertBags > 0 && !/\d+(?:\.\d+)?\s*(?:กระสอบ|ลูก)/.test(actRmk)) actRmk = (actRmk ? actRmk + ' ' : '') + `${fertBags} กระสอบ`;
       const base = {
         edit_log_id: $('edit_log_id').value, plotIds: $('act_pid').value.split(',').filter(Boolean), activity_group: g, activity_detail: det,
         equipment: eq, quantity: qty, operator: wks.length ? wks.join(' + ') : 'ไม่ระบุ',
-        custom_date: isoToBE($('act_dt').value), remark: $('act_rmk').value,
+        custom_date: isoToBE($('act_dt').value), remark: actRmk,
         is_ongoing: $('mode_ongoing').checked, usage, hire
       };
       // ทำหลายวัน (เช่น โทรถามงานแล้วลงย้อนหลัง): บันทึกแยกวันละ 1 รายการ ให้สรุปงานคนงานนับวันถูก

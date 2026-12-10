@@ -1133,6 +1133,62 @@ test('GAS ทะเบียน: setAssetReg_ เติม 7 ฟิลด์ใ�
   expect(sheets.Assets.rows[1][idx('permit_expire')] === '26/01/2571' && sheets.Assets.rows[2][idx('permit_expire')] === '26/01/2571', 'setPermitExpire ต้องอัปเดตทุกคันที่มี permit_no เดียวกัน');
 });
 
+test('แผนปุ๋ย: อัตราจริง 60 กก./ไร่ · ยอดซื้อหักคงเหลือไม่ติดลบ · ไม่กรอกราคาขึ้น — · บันทึกกระสอบลง remark', async ({ page, be, errors }) => {
+  const { beDate } = await import('./fake-backend.mjs');
+  const todayBE = beDate();
+  await page.evaluate((tbe) => {
+    gData.inventory.push(
+      { item_id: 'FT_1', category: 'Fertilizer', name: 'ปุ๋ย 16-8-8', unit: 'กระสอบ', stock: '4', per_tank: '0' },
+      { item_id: 'FT_2', category: 'Fertilizer', name: 'ปุ๋ย 21-0-0', unit: 'กระสอบ', stock: '2', per_tank: '0' },
+    );
+    gData.activities.unshift({
+      log_id: 'F_ACT_1', timestamp: tbe, plot_id: 'P01', activity_group: 'ใส่ปุ๋ย',
+      activity_detail: 'ใส่ปุ๋ยรองพื้น 16-8-8', equipment: '-', quantity: '14.4 กระสอบ', operator: 'สมชาย', remark: '[✅เสร็จสิ้น] 14.4 กระสอบ'
+    });
+    render();
+  }, todayBE);
+
+  // เปิดการ์ด 📋 แผนปุ๋ย-ยา ฤดูหน้า
+  await tap(page.locator('#fp-card .fp-trig'));
+  await page.locator('#fp-sum5').waitFor();
+  const sumTxt = await page.locator('#fp-sum5').innerText();
+  expect(sumTxt.includes('ปลูกใหม่ 12 ไร่') && sumTxt.includes('อ้อยตอ 8 ไร่'), `สรุปกลุ่มแปลงไม่ตรง: ${sumTxt}`);
+
+  // อัตราจริงจาก 14.4 กระสอบ / 12 ไร่ = 60 กก./ไร่ (1.2 กระสอบ/ไร่)
+  const rateHtml = await page.locator('#fp-body').innerText();
+  expect(rateHtml.includes('เฉลี่ยจริง 60 กก./ไร่') && rateHtml.includes('1.2 กระสอบ/ไร่'), `ไม่ได้คำนวณอัตราจริง 60 กก./ไร่: ${rateHtml}`);
+
+  // ยอดซื้อ 16-8-8: ปลูกใหม่ 12 ไร่ × 60 กก. = 14.4 กส. + อ้อยตอ 8 ไร่ × 50×(1/4) = 2 กส. → รวมใช้ 16.4 กส. หักคงเหลือ 4 = ซื้อ 12.4 กส.
+  const calc1 = await page.locator('#fp-calc').innerText();
+  expect(calc1.includes('16-8-8') && calc1.includes('16.4') && calc1.includes('12.4'), `ยอดซื้อ 16-8-8 ไม่ตรง: ${calc1}`);
+  // ไม่กรอกราคา → ตารางเทียบทุนต้องขึ้น — (ห้ามเดา)
+  expect(calc1.includes('—'), `ไม่กรอกราคาต้องขึ้น —: ${calc1}`);
+
+  // ใส่คงเหลือเกินยอดใช้ (20 กส.) → ยอดต้องซื้อเป็น 0 ไม่ติดลบ
+  const stock16 = page.locator('#fp-body input[oninput*="fertStock"][oninput*="16-8-8"]');
+  await stock16.fill('20');
+  const row16 = await page.locator('#fp-calc tr', { hasText: '16-8-8' }).first().innerText();
+  expect(!/\s-\d/.test(row16) && /\b0\s*กส\./.test(row16), `ใส่คงเหลือเกินยอดใช้ต้องไม่ติดลบ: ${row16}`);
+
+  // ตรวจ localStorage raioy_plan_v1 และปุ่มคืนค่าตั้งต้น
+  const savedPlan = await page.evaluate(() => JSON.parse(localStorage.getItem('raioy_plan_v1') || '{}'));
+  expect(savedPlan.fertStock && savedPlan.fertStock['16-8-8'] === '20', 'ไม่ได้บันทึกคงเหลือลง raioy_plan_v1');
+  await tap(page.locator('#fp-body button', { hasText: 'คืนค่าตั้งต้น' }));
+  const clearedPlan = await page.evaluate(() => localStorage.getItem('raioy_plan_v1'));
+  expect(!clearedPlan, 'กดคืนค่าตั้งต้นแล้วต้องล้าง raioy_plan_v1');
+
+  // งานใส่ปุ๋ย: กรอกช่องจำนวนกระสอบ → บันทึกลง remark "N กระสอบ"
+  await openForm(page, 'ทดสอบ หน้าบ้าน');
+  await tap(page.locator('#btn_g_fert'));
+  await tickWorker(page, 'สมชาย');
+  await page.locator('#fert_total').fill('15');
+  await tap(page.locator('#btnSaveAct'));
+  await page.locator('#actModal.show').waitFor({ state: 'hidden' });
+  const saveArg = be.calls.find((c) => c.fn === 'saveActivities').args[0];
+  expect(String(saveArg.remark || '').includes('15 กระสอบ'), `remark ต้องมี "15 กระสอบ" (ได้ "${saveArg.remark}")`);
+  expect(!errors.length, `มี error ในหน้า: ${errors.join(' | ')}`);
+});
+
 async function expectVisible(page, sel, msg) {
   expect(await page.locator(sel).isVisible(), msg);
 }

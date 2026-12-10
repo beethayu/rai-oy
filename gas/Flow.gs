@@ -122,8 +122,8 @@ function flowHit_(acts, g, m, from, to, x) {
 }
 // คำตอบของขั้นถาม: ผู้ใช้ตอบในฤดูนี้ก่อน · ไม่มี = เดาจากบันทึก (คำของแต่ละตัวเลือก)
 function flowAns_(s, ctx) {
-  const a = ctx.ans[s.id];
-  if (a && a.v && a.age >= s.f - 60) return { v: a.v, by: 'user', age: a.age }; // คำตอบใช้เฉพาะฤดูนี้ (แต่ละปีอาจทำไม่เหมือนกัน)
+  const a = ctx.ans[s.id], cut = s.g.length === 1 && s.g[0] === 'ตัดอ้อย';
+  if (a && a.v && a.age >= (cut ? 0 : s.f - 60)) return { v: a.v, by: 'user', age: a.age }; // คำตอบใช้เฉพาะฤดูนี้ (แต่ละปีอาจทำไม่เหมือนกัน)
   for (const o of s.o || []) { const h = o.m ? flowHit_(ctx.acts, [], o.m, s.f - 20, s.t + 45) : []; if (h.length) return { v: o.v, by: 'log', age: h[0].age }; }
   return null;
 }
@@ -206,7 +206,13 @@ function flowStat_(s, ctx, steps) {
   const base = () => after && after.pend ? (age > s.t + 30 ? { st: 'none' } : { st: 'wait', af: after.af })
     : Object.assign(age < F ? { st: 'wait', d: F - age } : age <= T ? { st: 'due' } : { st: 'none' }, after || {});
   if (k === 'ask') {
-    const a = flowAns_(s, ctx), o = a && s.o.find(x => x.v === a.v);
+    const a = flowAns_(s, ctx), o = a && s.o.find(x => x.v === a.v), cut = s.g.length === 1 && s.g[0] === 'ตัดอ้อย';
+    if (cut) { // ตรงกับ index.html (390d639): ถามไว้ตอเฉพาะหลังบันทึกตัดอ้อยจริง
+      if (o && o.go !== 'do') return { st: o.go === 'skip' ? 'skip' : 'ans', a, o };
+      const hasCut = hits.length > 0 || ctx.acts.some(x => x.g === 'ตัดอ้อย' && x.age >= 0 && age - x.age <= 60);
+      if (hasCut) return { st: 'ask' };
+      return base();
+    }
     if (hits.length) return { st: 'done', at: hits[hits.length - 1].age, a, o };
     if (o && o.go !== 'do') return { st: o.go === 'skip' ? 'skip' : 'ans', a, o };
     if (!o) { const r = base(); return r.st === 'due' ? { st: 'ask' } : r; }

@@ -7379,7 +7379,12 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       let waterDates = [], sprayList = [], fertList = [], harvList = [];
       let totalFertBags = 0, totalSprayTanks = 0, totalTrips = 0, totalTons = 0;
 
-      chLogs.forEach(l => {
+      // สรุปนับเฉพาะฤดูนี้ (วันที่ >= วันปลูก/เริ่มตอ) · อ้อยใหม่ให้งานรถเตรียมดินก่อนปลูก 180 วันนับด้วย · ประวัติด้านล่างยังดูได้ครบ
+      const seasonISO = beToISO(p.plant_date), prepISO = seasonISO && p.cane_type === 'อ้อยใหม่' ? new Date(Date.parse(seasonISO) - 180 * 864e5).toISOString().slice(0, 10) : seasonISO;
+      const inSeason = l => { if (!seasonISO) return true; const k = beToISO(l.timestamp); return !k || k >= (l.activity_group === 'รถไถเตรียมดิน/บำรุง' ? prepISO : seasonISO); };
+      const lastHarv = logs.filter(l => l.activity_group === 'ตัดอ้อย').map(l => beToISO(l.timestamp)).filter(Boolean).sort().pop() || '';
+      const nsBtn = `<button type="button" class="bigbtn ${an0Harv(p) ? 'bigbtn-main' : 'bigbtn-out'}" style="width:100%;min-height:46px;margin-bottom:10px" onclick="nsOpen('${p.plot_id}','${lastHarv}')">🌱 เริ่มฤดูใหม่</button>` + (seasonISO ? `<div class="vh-s" style="margin:-4px 4px 10px">สรุปด้านบนนับเฉพาะฤดูนี้ ตั้งแต่ ${dShort(seasonISO)} · ประวัติงานด้านล่างมีครบทุกปี</div>` : '');
+      chLogs.filter(inSeason).forEach(l => {
         let g = l.activity_group || '', d = l.activity_detail || '', q = l.quantity || '', dt = l.timestamp;
         if (g === 'รถไถเตรียมดิน/บำรุง') {
           const k = tracKind(d, p.cane_type), v = `${dt}${l.equipment && l.equipment !== '-' ? ` (${eqS(l.equipment)})` : ''}`;
@@ -7454,6 +7459,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         more(labor.slice().reverse().map(x => { const v = String(x.v).replace(/<[^>]+>/g, ''), m = v.match(/^(\d\d\/\d\d\/\d{4})\s*:?\s*(.*)$/), t = (m ? m[2] : v).split(/\s+โดย\s+/); return rowH(m ? m[1] : '', esc(t[0] || x.k), t[1] ? esc(t[1]) : ''); }), 4));
       // 6) ยา/ปุ๋ยที่ใช้จริง
       const uk = Object.keys(used);
+      html += nsBtn;
       if (uk.length) html += card('ยา / ปุ๋ย ที่ใช้จริง (จากสต็อก)', '', '', uk.map(n => `<div class="vh-row pd-r" style="grid-template-columns:1fr auto!important"><div class="vh-main">${esc(n)}</div><b>${fmtQty(invItem(n) || { unit: '' }, used[n])}</b></div>`).join(''));
       // 7) ตัดอ้อย + ผลผลิต
       html += card('ตัดอ้อย & ส่งโรงงาน', harvList.length ? `${totalTons ? r1(totalTons) + ' ตัน · ' + (totalTons / parseFloat(p.area_rai || 1)).toFixed(1) + ' ตัน/ไร่' : harvList.length + ' ครั้ง'}${totalTrips ? ' · ' + totalTrips + ' เที่ยว' : ''}` : 'ยังไม่ตัดฤดูนี้', '#7A2E0E', harvList.length ? lst(harvList) : '');
@@ -7493,7 +7499,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         const T = document.createElement('div'); T.innerHTML = html;
         const ph = [...T.querySelectorAll('.vh-cd')].filter(e => /รูป\/บันทึกหน้างาน/.test(e.textContent)).map(e => e.outerHTML).join(''), rg = T.querySelector('.row.g-2'), ed = T.querySelector('details.ds-edit');
         const ex = ph + (rg && rg.textContent.trim() ? rg.outerHTML : '');
-        html = `<div class="pl5-stack">${pl5Dossier({ p, an, ageD, ageM, wD, tags, trac, plant, subFert, weed, labor, waterDates, sprayList, fertList, harvList, totalSprayTanks, totalFertBags, totalTons, totalTrips, used, steps, extraHtml: ex })}${ed ? `<section>${ed.outerHTML}</section>` : ''}</div>`;
+        html = `<div class="pl5-stack"><section>${nsBtn}</section>${pl5Dossier({ p, an, ageD, ageM, wD, tags, trac, plant, subFert, weed, labor, waterDates, sprayList, fertList, harvList, totalSprayTanks, totalFertBags, totalTons, totalTrips, used, steps, extraHtml: ex })}${ed ? `<section>${ed.outerHTML}</section>` : ''}</div>`;
         $('dosTitle').innerHTML = `<span style="font-size:15px">${esc(plotLoc(p.plot_name))}</span>`;
       }
       $('dosBody').innerHTML = html; dsOpen = {}; dsHistAll = false; dsFilt = 'all'; dsHist(pid); try { dsAnaLoad(pid); } catch (e) {}
@@ -7775,6 +7781,32 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           return `<div class="ds-xi" onclick="event.stopPropagation();dsEdit('${pid}','${qa(x.l.log_id)}')"><div><b>${dsD(x.t, 1)}</b>${q}${hr}${xc ? `<small>${esc(xc)}</small>` : ''}<small>${esc(rmkClean(x.l.remark)) || '–'}</small></div><span>${eo ? 'ปิด ⌃' : 'แก้ไข ›'}</span></div>${eo ? `<div class="ds-ed" onclick="event.stopPropagation()">${calEditHtml({ logs: [x.l] }, id => ((gData.plots || []).find(p => p.plot_id === id) || {}).plot_name || id)}</div>` : ''}`; }).join('')}</div>`;
       });
       el.innerHTML = h + (runs.length ? moreHtml : '<div class="text-center text-muted small py-3">ยังไม่มีข้อมูล</div>');
+    }
+
+    function an0Harv(p) { try { return !!analyze(p).isHarvested; } catch (e) { return false; } }
+    // 🌱 เริ่มฤดูใหม่: แผ่นล่างเลือกรอบ (ตอ/ปลูกใหม่) + วันเริ่ม → startNewSeason
+    let nsType = 'อ้อยตอ';
+    function nsOpen(pid, harvISO) {
+      const p = (gData.plots || []).find(x => x.plot_id === pid); if (!p) return;
+      let el = $('nsSheet'); if (el) el.remove();
+      el = document.createElement('div'); el.id = 'nsSheet'; el.className = 'td5';
+      el.style.cssText = 'position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.4);display:flex;align-items:flex-end';
+      nsType = 'อ้อยตอ';
+      const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+      el.innerHTML = `<div style="background:#fff;width:100%;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))">
+        <div style="font-weight:700;font-size:18px;color:#1F5E3B">🌱 เริ่มฤดูใหม่</div>
+        <div class="vh-s" style="margin:4px 0 12px">${esc(p.plot_name)} · เดิม: ${esc(p.cane_type || '-')}</div>
+        <div class="vh-2b" style="margin-bottom:12px"><button type="button" id="nsT1" class="bigbtn bigbtn-main" style="min-height:46px" onclick="nsPick('อ้อยตอ')">อ้อยตอ (ไว้ตอ)</button><button type="button" id="nsT2" class="bigbtn bigbtn-out" style="min-height:46px" onclick="nsPick('อ้อยใหม่')">อ้อยใหม่ (รื้อตอปลูกใหม่)</button></div>
+        <label class="vh-fr"><span>วันเริ่มรอบใหม่</span><input class="vh-in" type="date" id="nsDate" style="font-size:16px;min-height:44px" value="${harvISO || today}"></label>
+        <div class="vh-s" style="margin:8px 2px 12px">ประวัติงานเก่าไม่หาย แต่สรุปกิจกรรมจะเริ่มนับเฉพาะฤดูใหม่ตั้งแต่วันนี้</div>
+        <div class="vh-2b"><button type="button" class="bigbtn bigbtn-out" style="min-height:46px" onclick="$('nsSheet').remove()">ยกเลิก</button><button type="button" id="nsGo" class="bigbtn bigbtn-main" style="min-height:46px" onclick="nsSave('${p.plot_id}')">เริ่มฤดูใหม่</button></div></div>`;
+      el.addEventListener('click', e => { if (e.target === el) el.remove(); });
+      document.body.appendChild(el);
+    }
+    function nsPick(t) { nsType = t; $('nsT1').className = 'bigbtn ' + (t === 'อ้อยตอ' ? 'bigbtn-main' : 'bigbtn-out'); $('nsT2').className = 'bigbtn ' + (t === 'อ้อยใหม่' ? 'bigbtn-main' : 'bigbtn-out'); }
+    function nsSave(pid) {
+      const d = $('nsDate').value; if (!d) { alert('เลือกวันเริ่มรอบใหม่ก่อน'); return; }
+      call('startNewSeason', [{ plot_id: pid, cane_type: nsType, plant_date: d }], r => { const s = $('nsSheet'); if (s) s.remove(); init(r); openDossier(pid); }, $('nsGo'));
     }
 
     function savePlotProfile(pid) {

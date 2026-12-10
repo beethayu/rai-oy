@@ -84,6 +84,14 @@ export function createBackend(setup) {
   // เลียนแบบ gas/Code.gs saveActivities (ยกเว้น splitUsage_ ของงานหลายแปลงชุดเดียว · syncPlots_ · ฝากดู)
   const handlers = {
     getInitialData: () => state,
+    // = gas startNewSeason
+    startNewSeason: ([p]) => {
+      const pl = state.plots.find((x) => x.plot_id === p.plot_id);
+      if (!pl) throw new Error('ไม่พบแปลง ' + p.plot_id);
+      const [y, m, d] = String(p.plant_date).split('-');
+      Object.assign(pl, { cane_type: p.cane_type === 'อ้อยใหม่' ? 'อ้อยใหม่' : 'อ้อยตอ', plant_date: `${pad(+d)}/${pad(+m)}/${+y + 543}`, status_note: '-' });
+      return state;
+    },
     saveActivities: ([p]) => {
       const date = p.custom_date || beDate(), pid0 = p.plotIds[0];
       if (p.edit_log_id) { // แก้แถวเดิม → คืนสต็อกเก่า → ตัดใหม่

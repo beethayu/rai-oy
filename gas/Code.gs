@@ -383,6 +383,35 @@ function updatePlotInfo(payload) {
   });
 }
 
+// เริ่มฤดูใหม่: เปลี่ยนชนิดอ้อย + วันเริ่มรอบ, ล้างงานล่าสุดเป็น "-" (ไม่ค้าง ✅ ตัดอ้อย ฤดูเดิม)
+// คง last_water_date ไว้ (รอบน้ำนับต่อจากน้ำครั้งล่าสุดจริง) · ประวัติงานเดิมไม่ลบ
+function startNewSeason(payload) {
+  const pl = payload || {};
+  const pid = String(pl.plot_id || '').trim();
+  if (!pid) throw new Error('ไม่ได้ระบุแปลง');
+  const type = pl.cane_type === 'อ้อยใหม่' ? 'อ้อยใหม่' : 'อ้อยตอ';
+  const m = String(pl.plant_date || '').trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (!m) throw new Error('วันที่เริ่มรอบไม่ถูกต้อง');
+  const y = +m[1] + (+m[1] < 2400 ? 543 : 0);
+  const be = ('0' + +m[3]).slice(-2) + '/' + ('0' + +m[2]).slice(-2) + '/' + y;
+  return withLock_(() => {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sh = ss.getSheetByName(SH.PLOTS);
+    const data = sh.getDataRange().getDisplayValues();
+    let hit = false;
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][0] !== pid) continue;
+      sh.getRange(i + 1, 4).setValue(type);
+      sh.getRange(i + 1, 6).setNumberFormat('@').setValue(be);
+      sh.getRange(i + 1, 8).setNumberFormat('@').setValue('-');
+      hit = true;
+      break;
+    }
+    if (!hit) throw new Error('ไม่พบแปลง ' + pid);
+    return readAll_(ss);
+  });
+}
+
 // ป้ายประจำแปลง (คอลัมน์ tags ในชีต Plots คั่นด้วยจุลภาค เช่น "ดินทราย") — สร้างคอลัมน์ให้เองถ้ายังไม่มี
 function plotTagCol_(sh) {
   const lastCol = Math.max(sh.getLastColumn(), 1);

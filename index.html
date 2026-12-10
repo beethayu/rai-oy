@@ -3224,7 +3224,7 @@ body.tabS .sec-hd{justify-content:flex-end}
 body.tabS .sec-hd:has(#sec-sub:empty){display:none}
 /* ก้อน 7 แชตบันทึกงาน (log-chat-v1) */
 #log-view.v6 #logSeg{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;background:#E5EBE6;border-radius:11px;margin:0 0 12px}
-#log-view.v6 #logSeg button{height:36px;padding:0;border-radius:8px;font-size:14px;color:var(--ink-2)}
+#log-view.v6 #logSeg button{min-height:44px;padding:0;border-radius:8px;font-size:14px;color:var(--ink-2)}
 #log-view.v6 #logSeg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,46,30,.1)}
 #log-view.v6 .ch-ai{background:#fff;border:1px solid var(--border);border-radius:16px 16px 16px 4px;padding:10px 13px;font-size:15px;line-height:1.5;box-shadow:var(--shadow);width:fit-content;max-width:92%}
 #log-view.v6 .ch-ai small{font-size:13px;color:var(--ink-3);margin-top:6px}
@@ -3278,8 +3278,23 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 #log-view.v6 .task-btn{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:106px;color:var(--ink)}
 #log-view.v6 .task-btn:active{background:var(--brand-soft)}
 #log-view.v6 .task-btn .ti{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:7px;background:#EEF2EE}
-#log-view.v6 .task-btn .tt{font-size:16px;font-weight:700}#log-view.v6 .task-btn .ts{font-size:12.5px;color:var(--ink-3);line-height:1.35}
+#log-view.v6 .task-btn .tt{font-size:16px;font-weight:700}#log-view.v6 .task-btn .ts{font-size:13px;color:var(--ink-3);line-height:1.35}
 #log-view.v6 .task-btn.k-water .ti,#log-view.v6 .task-btn.k-pump .ti{background:var(--water-soft)}#log-view.v6 .task-btn.k-chem .ti{background:#FFF1E6}#log-view.v6 .task-btn.k-fert .ti{background:var(--brand-soft)}#log-view.v6 .task-btn.k-trac .ti{background:#F4ECE1}#log-view.v6 .task-btn.k-harv .ti{background:#F3EEFF}
+#logSeg button{min-height:44px;font-size:14px}
+#log-view.v6 .pk-other-h{font-size:13.5px;font-weight:700;color:var(--ink-2);margin:14px 2px 8px}
+#log-view.v6 .pk-other-grid{display:flex;flex-direction:column;gap:8px}
+#log-view.v6 .pk-other-btn{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px 14px;display:flex;align-items:center;gap:12px;text-align:left;min-height:54px;width:100%;color:var(--ink)}
+#log-view.v6 .pk-other-btn:active{background:var(--brand-soft)}
+#log-view.v6 .pk-other-btn .oi{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;background:#EEF2EE;flex:none}
+#log-view.v6 .pk-other-btn .ot{display:block;font-size:15px;font-weight:700;line-height:1.25}
+#log-view.v6 .pk-other-btn .os{display:block;font-size:13px;color:var(--ink-3);line-height:1.3;margin-top:2px}
+.qk-in{font-size:16px!important;min-height:44px}
+.qk-btn{min-height:44px;font-size:14px!important;font-weight:700}
+.qk-chips{display:flex;flex-wrap:wrap;gap:8px}
+.qk-chip{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--border);background:#fff;color:var(--ink);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.qk-chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-dark)}
+#assetEditModal .form-control,#assetEditModal .form-select{font-size:16px}
+#assetEditModal .btn{min-height:44px;font-size:14px}
 #log-view.v6 .pk-note{background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--ink-2);margin-top:10px;line-height:1.45}
 #log-view.v6 .log-back{border:0;background:#fff;border:1px solid var(--border);border-radius:9px;color:var(--brand-dark);font-weight:700;font-size:14px;min-height:36px;padding:0 10px}
 #log-view.v6 .pick-q{border:1.5px solid var(--border);border-radius:12px;min-height:44px}
@@ -3640,7 +3655,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 
     <div id="plot-list"></div>
     <div id="log-view" class="v6" style="display:none;">
-      <div class="seg" id="logSeg"><button type="button" data-m="chat" onclick="setLogMode('chat')">พิมพ์เล่า</button><button type="button" data-m="pick" onclick="setLogMode('pick')">กดเลือกงาน</button></div>
+      <div class="seg" id="logSeg"><button type="button" data-m="pick" onclick="setLogMode('pick')">⚡ จดด่วน</button><button type="button" data-m="chat" onclick="setLogMode('chat')">💬 แชตให้ AI ช่วย</button></div>
       <div id="chatPane" style="display:none">
         <div id="chatList"></div>
         <div class="ch-bar"><div class="ch-sb is-off" id="chSaveBar"></div><div class="ch-pv" id="chatPv"></div><button type="button" class="ch-cam" aria-label="ถ่ายรูปหรือเลือกรูปหน้างาน" onclick="chatCam()">📷</button><label for="chatIn" class="visually-hidden">เล่างาน</label><textarea id="chatIn" rows="1" placeholder="เล่างาน / ถามประวัติ / ส่งรูป…" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea><button type="button" class="ch-send" aria-label="ส่ง" onclick="chatSend()">➤</button><input type="file" id="chatFile" accept="image/*" multiple hidden onchange="chatPick(this)"></div>
@@ -4055,6 +4070,92 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           <button type="button" class="btn btn-success w-100 fw-bold" id="btnRg" onclick="submitReg()">💾 บันทึก</button>
           <button type="button" class="btn btn-outline-success fw-bold w-100 mt-2" id="rg_share" onclick="regShare($('rg_name').value)">📤 แชร์ข้อมูลรถเข้า LINE</button>
           <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" id="rg_del" onclick="delReg()">ลบรถคันนี้ออกจากรายการ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade v5h" id="qkVehModal" tabindex="-1" data-back="จดด่วน">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
+      <div class="modal-content">
+        <div class="modal-header mhd py-2">
+          <h6 class="modal-title fw-bold">🔧 เลือกรถ / เครื่องจักร</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-3" id="qkVehBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade v5h" id="qkRemModal" tabindex="-1" data-back="จดด่วน">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
+      <div class="modal-content">
+        <div class="modal-header mhd py-2">
+          <h6 class="modal-title fw-bold">📌 เพิ่มนัด / รอทำ</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-3">
+          <div class="mb-3">
+            <label class="small fw-bold mb-1" for="qkr_text">เรื่องที่นัด / รอทำ</label>
+            <input type="text" class="form-control qk-in" id="qkr_text" placeholder="เช่น ต่อภาษีสิบล้อ, นัดช่างมาดูปั๊ม, ซื้อปุ๋ยเพิ่ม">
+          </div>
+          <div class="mb-3">
+            <label class="small fw-bold mb-1" for="qkr_date">วันที่</label>
+            <input type="date" class="form-control qk-in" id="qkr_date">
+          </div>
+          <div class="mb-2">
+            <label class="small fw-bold mb-1" for="qkr_lead">เตือนล่วงหน้า</label>
+            <select class="form-select qk-in" id="qkr_lead">
+              <option value="0">ไม่ต้องเตือนล่วงหน้า (เตือนเฉพาะวันจริง)</option>
+              <option value="1" selected>ล่วงหน้า 1 วัน</option>
+              <option value="3">ล่วงหน้า 3 วัน</option>
+              <option value="7">ล่วงหน้า 7 วัน</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer p-2">
+          <button type="button" class="btn btn-success w-100 qk-btn" id="btnQkRemSave" onclick="submitQkRem()">💾 บันทึกนัด / รอทำ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade v5h" id="qkOffModal" tabindex="-1" data-back="จดด่วน">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
+      <div class="modal-content">
+        <div class="modal-header mhd py-2">
+          <h6 class="modal-title fw-bold">👷 จดวันทำงานคน (นอกไร่)</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-3">
+          <div class="mb-3">
+            <label class="small fw-bold mb-1">เลือกคนงาน (เลือกได้หลายคน)</label>
+            <div class="qk-chips" id="qko_workers"></div>
+          </div>
+          <div class="mb-3">
+            <label class="small fw-bold mb-1" for="qko_text">งานที่ทำ</label>
+            <div class="qk-chips mb-2">
+              <button type="button" class="qk-chip" onclick="$('qko_text').value='ตัดหญ้า'">🌿 ตัดหญ้า</button>
+              <button type="button" class="qk-chip" onclick="$('qko_text').value='ซ่อมของ/จัดของ'">🔧 ซ่อมของ</button>
+              <button type="button" class="qk-chip" onclick="$('qko_text').value='วิ่งรถ/ส่งของ'">🚚 วิ่งรถ/ส่งของ</button>
+              <button type="button" class="qk-chip" onclick="$('qko_text').value='ช่วยงานบ้าน'">🏠 ช่วยงานบ้าน</button>
+            </div>
+            <input type="text" class="form-control qk-in" id="qko_text" placeholder="เช่น ตัดหญ้าบ้าน, วิ่งรถ, ซ่อมโรงรถ">
+          </div>
+          <div class="mb-3">
+            <label class="small fw-bold mb-1">ระยะเวลา</label>
+            <div class="qk-chips">
+              <button type="button" class="qk-chip on" id="qko_full" onclick="setQkOffHalf(false)">☀️ เต็มวัน</button>
+              <button type="button" class="qk-chip" id="qko_half" onclick="setQkOffHalf(true)">🕛 เลิกเที่ยง (ครึ่งวัน)</button>
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="small fw-bold mb-1" for="qko_date">วันที่ทำ</label>
+            <input type="date" class="form-control qk-in" id="qko_date">
+          </div>
+        </div>
+        <div class="modal-footer p-2">
+          <button type="button" class="btn btn-success w-100 qk-btn" id="btnQkOffSave" onclick="submitQkOff()">💾 บันทึกวันทำงาน</button>
         </div>
       </div>
     </div>
@@ -7343,7 +7444,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       $('log-view').style.display = t === 'log' ? 'block' : 'none';
       { const hide = t === 'urgent' || t === 'log' || (t === 'all' && !!PLOTS_V), none = $('tiles').dataset.none === '1';
         $('tiles').style.display = hide || none ? 'none' : ''; $('t-none').style.display = !hide && none ? '' : 'none'; }
-      if (t === 'log') { logModeApply(); if (!pkTask) pickStage('task'); else renderPick(); }
+      if (t === 'log') { logMode = 'pick'; logModeApply(); if (!pkTask) pickStage('task'); else renderPick(); }
       $('stock-view').style.display = t === 'stock' ? 'block' : 'none';
       $('table-view').style.display = t === 'table' ? 'block' : 'none';
       $('notice-box').style.display = t === 'urgent' ? 'block' : 'none';
@@ -7378,6 +7479,12 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     function openPick() { pkTask = null; pkSel = new Set(); switchTab('log'); }
     function renderTasks() {
       $('pickTasks').innerHTML = `<div class="task-grid">${TASKS.map(t => `<button type="button" class="task-btn k-${t.k}" onclick="pickTask('${t.k}')"><span class="ti">${t.i}</span><span class="tt">${t.t}</span><span class="ts">${t.s}</span></button>`).join('')}</div>
+        <div class="pk-other-h">งานอื่น (จดด่วน 1 ต่อ)</div>
+        <div class="pk-other-grid">
+          <button type="button" class="pk-other-btn" onclick="openQkVeh()"><span class="oi">🔧</span><span><span class="ot">งานรถ / ซ่อมบำรุง</span><span class="os">เปลี่ยนน้ำมันเครื่อง · ซ่อม · แจ้งเสีย</span></span></button>
+          <button type="button" class="pk-other-btn" onclick="openQkRem()"><span class="oi">📌</span><span><span class="ot">นัด / รอทำ</span><span class="os">ลงนัดเตือนล่วงหน้า · ขึ้นปฏิทิน + LINE</span></span></button>
+          <button type="button" class="pk-other-btn" onclick="openQkOff()"><span class="oi">👷</span><span><span class="ot">วันทำงานคน (นอกไร่)</span><span class="os">จดงานนอกไร่ · นับวันทำงานคนงาน</span></span></button>
+        </div>
         <div class="pk-note">ฝนตก ใช้ปุ่ม "ฝนตก" ด้านบนของแอป · บันทึกแปลงเดียว แตะแปลงในหน้าแปลงก็ได้</div>`;
     }
     function pickStage(st) {
@@ -7446,6 +7553,71 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     document.addEventListener('hidden.bs.modal', e => { if (e.target.id === 'actModal') e.target.dataset.back = 'ย้อน'; });
     function pkAfterSave() { if (pkSavedReset) { pkSavedReset = false; pkTask = null; pkSel = new Set(); } }
     function pickPlot(pid) { const p = gData.plots.find(x => x.plot_id === pid); if (p) openAct(pid, p.plot_name, 'new'); }
+    function openQkVeh() {
+      mProg = { id: '', t: 0 };
+      const list = (gData.assets || []).filter(a => a.category && a.category !== 'Worker');
+      if (!list.length) return alert('ยังไม่มีรายการรถในระบบ');
+      $('qkVehBody').innerHTML = `<div class="d-flex flex-column gap-2">${list.map(a => {
+        const st = a.status || 'พร้อมใช้';
+        return `<button type="button" class="qk-chip w-100 justify-content-between" onclick="pickQkVeh('${qa(a.name)}')"><span><b>${esc(eqS(a.name))}</b> <span class="text-muted small">(${esc(CH_CAT[a.category] || a.category)})</span></span><span class="small text-muted">${esc(st)}</span></button>`;
+      }).join('')}</div>`;
+      bootstrap.Modal.getOrCreateInstance($('qkVehModal')).show();
+    }
+    function pickQkVeh(name) {
+      const el = $('qkVehModal');
+      el.addEventListener('hidden.bs.modal', () => { mProg = { id: '', t: 0 }; openAssetEdit(name); }, { once: true });
+      hideModal('qkVehModal');
+    }
+    function openQkRem() {
+      mProg = { id: '', t: 0 };
+      $('qkr_text').value = '';
+      $('qkr_date').min = todayISO();
+      $('qkr_date').value = tmrISO();
+      $('qkr_lead').value = '1';
+      bootstrap.Modal.getOrCreateInstance($('qkRemModal')).show();
+    }
+    function submitQkRem() {
+      const text = $('qkr_text').value.trim(), date = $('qkr_date').value, lead = Number($('qkr_lead').value) || 0;
+      if (!text) return alert('กรุณาพิมพ์เรื่องที่นัดหรือรอทำ');
+      if (!date) return alert('กรุณาเลือกวันที่');
+      call('remOp', [{ fn: 'add', id: 'R' + Date.now(), p: { text, date, time: '', repeat: '', lead_days: lead } }], d => {
+        gData.reminders = d.reminders || []; saveCache(gData); hideModal('qkRemModal'); render();
+        planToast(`🔔 ลงนัดวันที่ ${isoToBE(date)} แล้ว · ขึ้นในปฏิทิน + LINE เช้า`);
+      }, $('btnQkRemSave'));
+    }
+    let qkOffWks = new Set(), qkOffHalf = false;
+    function setQkOffHalf(h) {
+      qkOffHalf = !!h;
+      $('qko_full').classList.toggle('on', !qkOffHalf);
+      $('qko_half').classList.toggle('on', qkOffHalf);
+    }
+    function tglQkOffW(name, el) {
+      if (qkOffWks.has(name)) qkOffWks.delete(name); else qkOffWks.add(name);
+      el.classList.toggle('on', qkOffWks.has(name));
+    }
+    function openQkOff() {
+      mProg = { id: '', t: 0 };
+      const wks = (gData.assets || []).filter(a => a.category === 'Worker').map(a => a.name);
+      const list = wks.length ? wks : ((gData.options && gData.options.Worker) || []);
+      qkOffWks = new Set();
+      $('qko_workers').innerHTML = list.map(w => `<button type="button" class="qk-chip" onclick="tglQkOffW('${qa(w)}', this)">${esc(w)}</button>`).join('') || '<span class="text-muted small">ไม่มีรายชื่อคนงาน</span>';
+      $('qko_text').value = '';
+      $('qko_date').max = todayISO();
+      $('qko_date').value = todayISO();
+      setQkOffHalf(false);
+      bootstrap.Modal.getOrCreateInstance($('qkOffModal')).show();
+    }
+    function submitQkOff() {
+      const wks = [...qkOffWks], text = $('qko_text').value.trim(), date = $('qko_date').value;
+      if (!wks.length) return alert('กรุณาเลือกคนงานอย่างน้อย 1 คน');
+      if (!text) return alert('กรุณาพิมพ์งานที่ทำ');
+      if (!checkDate(date)) return;
+      const fullText = qkOffHalf && !/เลิกเที่ยง|ครึ่งวัน/.test(text) ? `${text} · เลิกเที่ยง` : text;
+      call('chatApply', [[{ fn: 'note', id: 'N' + Date.now(), p: { text: fullText, amount: 0, shop: '', date, photo_ids: [], workers: wks.join(' + '), cat: 'งานนอกไร่' } }], 'qkn' + Date.now()], d => {
+        hideModal('qkOffModal'); init(d);
+        planToast(`👷 บันทึกวันทำงานนอกไร่ (${wks.join(' + ')}) แล้ว`);
+      }, $('btnQkOffSave'));
+    }
 
     // ================= V8: เปิดแอป / จำข้อมูลในเครื่อง =================
     function readCache() { try { return JSON.parse(lsGet(DATA_STORE) || 'null'); } catch (e) { return null; } }
@@ -10115,7 +10287,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       $('btnSaveAct').innerText = on ? 'ลงเป็นนัด/เตือน' : 'บันทึกข้อมูล';
     }
     function actPlanShow() { const ok = !$('edit_log_id').value; $('mode_plan').disabled = !ok; $('mode_plan_lb').style.display = ok ? '' : 'none'; actPlanMode(); }
-    function planToast(t) { let e = $('planToast'); if (!e) { e = document.createElement('div'); e.id = 'planToast'; e.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:3000;background:#15452A;color:#fff;font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.2);max-width:92%;text-align:center'; document.body.appendChild(e); } e.textContent = t; e.style.display = ''; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 3500); }
+    function planToast(t) { let e = $('planToast'); if (!e) { e = document.createElement('div'); e.id = 'planToast'; e.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:3000;pointer-events:none;background:#15452A;color:#fff;font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.2);max-width:92%;text-align:center'; document.body.appendChild(e); } e.textContent = t; e.style.display = ''; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 3500); }
     function actPlanSave(g, det, qty, wks) {
       const iso = $('act_dt').value;
       if (!iso || iso <= todayISO()) return alert('วางแผน ต้องเลือกวันข้างหน้า');
@@ -10213,7 +10385,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
     // ================= แชตจดงาน (5 พ.ย. 69): พิมพ์เล่า → สรุปให้ตรวจ → กดบันทึก =================
     // GAS chatParse (Gemini) แยกรายการ ยังไม่บันทึก · chatApply(ops) ลงชีตครั้งเดียว · ประวัติแชตจำใน localStorage raioy_chat
     const CHAT_STORE = 'raioy_chat';
-    let logMode = lsGet('raioy_logmode') || 'chat', chatBusy = false;
+    let logMode = 'pick', chatBusy = false;
     let chat = (() => { try { const c = JSON.parse(lsGet(CHAT_STORE) || 'null'); return c && Array.isArray(c.msgs) ? c : { msgs: [] }; } catch (e) { return { msgs: [] }; } })();
     chat.msgs.forEach(m => { if (m.saving) m.saving = false; }); // รีวิวก้อน 9: เปิดแอปใหม่ = ไม่มีคำขอค้าง ปุ่มบันทึกต้องกดได้ (rid เดิมยังกันลงซ้ำ)
     // AI เคยจับ "ซ่อมลำโพง 2420 บาท" เป็น Kubota B2420 (16 พ.ย. 69): รถที่ AI เลือก ต้องมีชื่อ/ยี่ห้อ/ชนิดในข้อความ · ไม่มีเลย แต่มีแค่ตัวเลขรุ่นปนในข้อความ = ทิ้งรายการนั้น

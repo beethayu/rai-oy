@@ -142,6 +142,19 @@ export function createBackend(setup) {
     // ===== แชต (gas/Chat.gs) · AI ตอบตามที่เคสตั้งไว้ใน state._chatReply (ไม่เรียก Gemini จริง) =====
     chatParse: () => JSON.parse(JSON.stringify(state._chatReply || { reply: 'รับทราบ', items: [], ask: [] })),
     // chatApply: rid เดิม = ไม่ลงซ้ำ (chatDup) · จำลองเฉพาะ op ที่เคสใช้ (act, remdone, rem, asset)
+    saveAssetEvent: ([p]) => {
+      const a = state.assets.find((x) => x.name === p.asset_name);
+      if (a && !p.keep_status) { a.status = p.status || a.status; a.updated_at = p.custom_date || beDate(); }
+      state.assetLogs.unshift({ log_id: 'AL' + Date.now() + seq++, timestamp: p.custom_date || beDate(), asset_name: p.asset_name, category: p.category, event_type: p.event_type, detail: p.issue_detail || '-', parts_or_battery: p.parts_needed || '-', ref_plot: '-', photo_id: '' });
+      return state;
+    },
+    remOp: ([op]) => {
+      const p = op.p || {}, be = (iso) => { const [y, m, d] = String(iso).split('-'); return `${d}/${m}/${+y + 543}`; };
+      if (op.fn === 'add' && !state.reminders.some((r) => r.rem_id === String(op.id))) {
+        state.reminders.push({ rem_id: String(op.id), created: beDate(), date: p.date ? (/^\d{4}-\d{2}-\d{2}$/.test(p.date) ? be(p.date) : p.date) : beDate(), time: p.time || '', text: p.text || '', repeat: p.repeat || '', lead_days: String(Number(p.lead_days) || 0), status: 'open', done_at: '', on_event: p.on_event || '', due_km: p.due_km ? String(p.due_km) : '' });
+      }
+      return { reminders: state.reminders.filter((r) => r.status === 'open') };
+    },
     chatApply: ([ops, rid]) => {
       if (rid && seen.has('chat:' + rid)) return { ...state, chatDone: 0, chatDup: true };
       let done = 0;
@@ -163,6 +176,12 @@ export function createBackend(setup) {
           const pk = /^รับรถ:/.test(p.on_event || '');
           state.reminders.push({ rem_id: String(op.id), created: beDate(), date: (pk || p.todo || kmOnly) && !p.date ? '' : p.date ? be(p.date) : beDate(), time: p.time || '', text: p.text || '', repeat: kmOnly || pk ? '' : p.repeat || '', lead_days: String(Math.max(0, Math.round(Number(p.lead_days) || 0))), status: 'open', done_at: '', on_event: p.on_event || '', due_km: km ? String(km) : '' });
           done++;
+        } else if (op.fn === 'note') {
+          const p = op.p || {}, be = (iso) => { const [y, m, d] = String(iso).split('-'); return `${d}/${m}/${+y + 543}`; };
+          if (!state.notes.some((n) => n.note_id === String(op.id))) {
+            state.notes.push({ note_id: String(op.id), created: beDate(), date: p.date ? (/^\d{4}-\d{2}-\d{2}$/.test(p.date) ? be(p.date) : p.date) : beDate(), text: p.text || '', amount: String(p.amount || ''), shop: p.shop || '', photo_ids: (p.photo_ids || []).join(','), workers: p.workers || '', cat: p.cat || '', kind: p.kind || '', tags: (p.tags || []).join(',') });
+            done++;
+          }
         } else if (op.fn === 'asset') {
           // = gas/Chat.gs chatApply asset (ส่วนที่เคสใช้): ลงประวัติ + สถานะรถ + odometer (เขียนเมื่อมากกว่าค่าเดิมเท่านั้น)
           const a = state.assets.find((x) => x.name === String(op.asset || '').trim()); if (!a) return;

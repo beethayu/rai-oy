@@ -216,6 +216,7 @@ const chatReply = (items) => (s) => { s._chatReply = { reply: 'จดให้�
 const waterItem = (extra = {}) => ({ type: 'activity', group: 'ขึ้นน้ำ', plots: ['P01'], detail: 'ราดร่อง', workers: ['สมชาย'], date: todayIso(), quantity: '', equipment: [], unsure: [], ...extra });
 async function chatSay(page, txt) {
   await tap(page.locator('.tab-btn[data-tab="log"]'));
+  await tap(page.locator('#logSeg button[data-m="chat"]'));
   await page.locator('#chatIn').fill(txt);
   await tap(page.locator('[onclick^="chatSend"]').first());
   await page.locator('.chb-btn.is-go').waitFor({ timeout: 10000 });
@@ -239,6 +240,7 @@ test('แชต: บันทึกการ์ดแล้วเน็ตหล
 
 test('แชต: การ์ดค้าง "กำลังบันทึก…" จากครั้งก่อน (ปิดแอประหว่างรอ) → เปิดแอปใหม่ ปุ่มบันทึกต้องกดได้', async ({ page }) => {
   await tap(page.locator('.tab-btn[data-tab="log"]'));
+  await tap(page.locator('#logSeg button[data-m="chat"]'));
   const btn = page.locator('.chb-btn.is-go');
   await btn.waitFor({ timeout: 10000 });
   expect(!(await btn.isDisabled()), 'ปุ่มบันทึกค้าง disabled ตลอด (saving: true ที่จำไว้ในเครื่อง)');
@@ -273,6 +275,7 @@ const oilTag = (s) => {
 };
 test('แชต: ส่งรูปป้ายถ่ายน้ำมันเครื่องย้อนหลัง + หน้าปัด → แยกไมล์วันทำ/หน้าปัด · ไม่ทับสถานะรถ · นัดตามไมล์ 2 รายการ เหลือ 143 กม. · บันทึกแล้ว odometer 601723', async ({ page, be, errors }) => {
   await tap(page.locator('.tab-btn[data-tab="log"]'));
+  await tap(page.locator('#logSeg button[data-m="chat"]'));
   await page.locator('#chatFile').setInputFiles([{ name: 'tag.png', mimeType: 'image/png', buffer: PNG_1PX }, { name: 'odo.png', mimeType: 'image/png', buffer: PNG_1PX }]);
   await page.waitForFunction(() => chatPics.length === 2, null, { timeout: 10000 });
   await tap(page.locator('[onclick^="chatSend"]').first()); // ส่งรูปอย่างเดียว ไม่พิมพ์
@@ -1257,6 +1260,52 @@ test('ตรวจข้อมูล: ปิดงาน (ไม่มี [⏳�
 async function expectVisible(page, sel, msg) {
   expect(await page.locator(sel).isVisible(), msg);
 }
+
+test('บันทึกงาน: เปิดหน้าเจอ ⚡ จดด่วน ทันที · สลับไป 💬 แชตได้ · งานอื่น 3 ปุ่มบันทึกตรง 1 ต่อ', async ({ page, be, errors }) => {
+  await tap(page.locator('.tab-btn[data-tab="log"]'));
+  await expectVisible(page, '#pickWrap', 'เปิดแท็บแล้วไม่เจอโหมด ⚡ จดด่วน');
+  expect(await page.locator('#logSeg button[data-m="pick"]').evaluate((b) => b.classList.contains('on')), 'ปุ่ม ⚡ จดด่วน ไม่ได้ active');
+  expect(await page.locator('#log-view .task-btn').count() === 6, 'ปุ่มงานไร่เดิมต้องมี 6 ปุ่ม');
+  expect(await page.locator('#log-view .pk-other-btn').count() === 3, 'ปุ่มงานอื่นต้องมี 3 ปุ่ม');
+  const dims = await page.evaluate(() => [...document.querySelectorAll('#logSeg button, #log-view .pk-other-btn')].map((b) => ({ h: b.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(b).fontSize) })));
+  expect(dims.every((d) => d.h >= 44 && d.fs >= 13), `ขนาดปุ่ม/ฟอนต์ไม่ผ่านเกณฑ์: ${JSON.stringify(dims)}`);
+
+  // 1) งานรถ / ซ่อมบำรุง → เลือกรถแล้วเปิด assetEditModal → บันทึกงานบำรุง 1 ต่อ
+  await tap(page.locator('#log-view .pk-other-btn', { hasText: 'งานรถ / ซ่อมบำรุง' }));
+  await page.locator('#qkVehModal.show').waitFor({ timeout: 5000 });
+  await tap(page.locator('#qkVehBody button').first());
+  await page.locator('#assetEditModal.show').waitFor({ timeout: 5000 });
+  await page.locator('#ae_mt').fill('เปลี่ยนน้ำมันเครื่อง');
+  await tap(page.locator('#btnMt'));
+  await page.locator('#assetEditModal.show').waitFor({ state: 'hidden', timeout: 5000 });
+  await page.waitForFunction(() => !document.querySelector('.modal-backdrop') && Date.now() >= ghostUntil, null, { timeout: 3000 });
+  expect(be.count('saveAssetEvent') === 1, 'งานรถ/ซ่อมบำรุง ไม่ได้บันทึกตรงผ่าน saveAssetEvent');
+  errors.length = 0;
+
+  // 2) นัด / รอทำ → บันทึกตรง remOp ครั้งเดียว
+  await tap(page.locator('#log-view .pk-other-btn', { hasText: 'นัด / รอทำ' }));
+  await page.locator('#qkRemModal.show').waitFor({ timeout: 5000 });
+  await page.locator('#qkr_text').fill('ต่อภาษีสิบล้อ');
+  await tap(page.locator('#btnQkRemSave'));
+  await page.locator('#qkRemModal.show').waitFor({ state: 'hidden', timeout: 5000 });
+  await page.waitForFunction(() => !document.querySelector('.modal-backdrop') && Date.now() >= ghostUntil, null, { timeout: 3000 });
+  expect(be.count('remOp') === 1 && be.state.reminders.some((r) => r.text === 'ต่อภาษีสิบล้อ'), 'นัด/รอทำ ไม่ได้บันทึกตรงผ่าน remOp');
+
+  // 3) วันทำงานคน (นอกไร่) → บันทึกตรง chatApply(note) ครั้งเดียว
+  await tap(page.locator('#log-view .pk-other-btn', { hasText: 'วันทำงานคน (นอกไร่)' }));
+  await page.locator('#qkOffModal.show').waitFor({ timeout: 5000 });
+  await tap(page.locator('#qko_workers button').first());
+  await page.locator('#qko_text').fill('ตัดหญ้าบ้าน');
+  await tap(page.locator('#btnQkOffSave'));
+  await page.locator('#qkOffModal.show').waitFor({ state: 'hidden', timeout: 5000 });
+  await page.waitForFunction(() => !document.querySelector('.modal-backdrop') && Date.now() >= ghostUntil, null, { timeout: 3000 });
+  expect(be.count('chatApply') === 1 && be.state.notes.some((n) => n.text.includes('ตัดหญ้าบ้าน')), 'วันทำงานคนนอกไร่ ไม่ได้บันทึกตรง');
+
+  // สลับไป 💬 แชตให้ AI ช่วย ได้ปกติ
+  await tap(page.locator('#logSeg button[data-m="chat"]'));
+  await expectVisible(page, '#chatIn', 'สลับไปโหมดแชต AI แล้วไม่เห็นช่องพิมพ์');
+  expect(!errors.length, `มี error: ${errors.join(' | ')}`);
+});
 
 // ---------- รัน ----------
 const filters = process.argv.slice(2);

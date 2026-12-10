@@ -8511,8 +8511,36 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         </div>` : ''}
       </div>`;
     }
-    function regTaxHistHtml() {
+    function taxRegEntries() {
       const isTaxOrIns = t => isTaxRegItem(t) || /ประกัน/.test(String(t || ''));
+      const amtDec = d => { const m = String(d || '').match(/ค่า\s*([\d,]+(?:\.\d+)?)\s*บ/); return m ? num(m[1].replace(/,/g, '')) : 0; };
+      const rows = [], billIds = new Set(), expKeys = [];
+      (gData.expenses || []).forEach(e => {
+        const txt = [e.item, e.category, e.note].join(' ');
+        const v = num(e.amount), iso = beToISO(e.timestamp);
+        if (!iso || v <= 0 || !isTaxOrIns(txt)) return;
+        if (e.bill_id) billIds.add(String(e.bill_id).trim());
+        const car = String(e.asset || '').trim();
+        expKeys.push({ iso, car, v });
+        rows.push({ iso, car, shop: e.shop, txt, v });
+      });
+      (gData.assetLogs || []).forEach(l => {
+        const txt = [l.event_type, l.event, l.detail].filter(Boolean).join(' ');
+        const iso = beToISO(l.timestamp);
+        if (!iso || !isTaxOrIns(txt)) return;
+        const mBid = String(l.log_id || '').match(/^(B\d+)_A/);
+        if (mBid && billIds.has(mBid[1])) return;
+        const refBid = String((l.parts_or_battery || '') + ' ' + (l.detail || '')).match(/\b(B\d+)\b/);
+        if (refBid && billIds.has(refBid[1])) return;
+        const v = amtDec(l.detail);
+        if (v <= 0) return;
+        const car = String(l.asset_name || '').trim();
+        if (expKeys.some(x => x.iso === iso && x.car === car && Math.abs(x.v - v) < 0.01)) return;
+        rows.push({ iso, car, shop: vehShop(l.detail), txt, v });
+      });
+      return rows;
+    }
+    function regTaxHistHtml() {
       const taxKind = t => {
         const s = String(t || '');
         if (/พ\.ร\.บ|พรบ/.test(s)) return 'พ.ร.บ.';
@@ -8530,39 +8558,15 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         if (/ขนส่ง|สุกเค้|ภาษี|ทะเบียน|พ\.ร\.บ|พรบ|ตรวจสภาพ|ตรอ\./.test(t)) return 'ขนส่ง / สุกเค้';
         return 'อื่น ๆ';
       };
-      const amtDec = d => { const m = String(d || '').match(/ค่า\s*([\d,]+(?:\.\d+)?)\s*บ/); return m ? num(m[1].replace(/,/g, '')) : 0; };
-      const rows = [], billIds = new Set(), expKeys = [];
-      (gData.expenses || []).forEach(e => {
-        const txt = [e.item, e.category, e.note].join(' ');
-        const v = num(e.amount), iso = beToISO(e.timestamp);
-        if (!iso || v <= 0 || !isTaxOrIns(txt)) return;
-        if (e.bill_id) billIds.add(String(e.bill_id).trim());
-        const car = String(e.asset || '').trim();
-        expKeys.push({ iso, car, v });
-        rows.push({ iso, car, place: normPlace(e.shop, txt), kind: taxKind(txt), v });
-      });
-      (gData.assetLogs || []).forEach(l => {
-        const txt = [l.event_type, l.event, l.detail].filter(Boolean).join(' ');
-        const iso = beToISO(l.timestamp);
-        if (!iso || !isTaxOrIns(txt)) return;
-        const mBid = String(l.log_id || '').match(/^(B\d+)_A/);
-        if (mBid && billIds.has(mBid[1])) return;
-        const refBid = String((l.parts_or_battery || '') + ' ' + (l.detail || '')).match(/\b(B\d+)\b/);
-        if (refBid && billIds.has(refBid[1])) return;
-        const v = amtDec(l.detail);
-        if (v <= 0) return;
-        const car = String(l.asset_name || '').trim();
-        if (expKeys.some(x => x.iso === iso && x.car === car && Math.abs(x.v - v) < 0.01)) return;
-        rows.push({ iso, car, place: normPlace(vehShop(l.detail), txt), kind: taxKind(txt), v });
-      });
       const byDay = {};
-      rows.forEach(r => {
+      taxRegEntries().forEach(r => {
+        const place = normPlace(r.shop, r.txt), kind = taxKind(r.txt);
         const d = byDay[r.iso] || (byDay[r.iso] = { iso: r.iso, total: 0, cars: new Set(), places: {} });
         d.total += r.v;
         if (r.car) d.cars.add(eqS(r.car));
-        const p = d.places[r.place] || (d.places[r.place] = { name: r.place, total: 0, kinds: {}, cars: new Set() });
+        const p = d.places[place] || (d.places[place] = { name: place, total: 0, kinds: {}, cars: new Set() });
         p.total += r.v;
-        p.kinds[r.kind] = (p.kinds[r.kind] || 0) + r.v;
+        p.kinds[kind] = (p.kinds[kind] || 0) + r.v;
         if (r.car) p.cars.add(eqS(r.car));
       });
       const days = Object.values(byDay).sort((a, b) => b.iso.localeCompare(a.iso));
@@ -9564,9 +9568,9 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       const CAT = { Truck: 'สิบล้อ', Tractor: 'รถไถ', Car: 'รถใช้ในไร่', Home: 'รถที่บ้าน', Moto: 'มอเตอร์ไซค์', Pump: 'เครื่องสูบน้ำ' };
       const ICON = { Truck: '🚛', Tractor: '🚜', Car: '🚚', Home: '🚗', Moto: '🛵', Pump: '🐍' };
       $('ahTitle').innerText = `${eqS(a.name)} · ${CAT[a.category] || ''}`;
-      const yE = (gData.expenses || []).filter(e => e.asset === name && beToISO(e.timestamp).slice(0, 4) === yr).map(e => ({ tax: isTaxRegItem([e.item, e.category, e.note].join(' ')), v: num(e.amount) }))
-        .concat((gData.assetLogs || []).filter(l => l.asset_name === name && beToISO(l.timestamp).slice(0, 4) === yr).map(l => ({ tax: isTaxRegItem((l.event || '') + ' ' + (l.detail || '')), v: vehAmt(l.detail) })));
-      const cost = yE.filter(x => !x.tax).reduce((t, x) => t + x.v, 0), taxCost = yE.filter(x => x.tax).reduce((t, x) => t + x.v, 0); // ภาษี/พ.ร.บ./ตรอ. ไม่นับเป็นค่าซ่อม
+      const yE = (gData.expenses || []).filter(e => e.asset === name && beToISO(e.timestamp).slice(0, 4) === yr && !isTaxRegItem([e.item, e.category, e.note].join(' '))).map(e => num(e.amount))
+        .concat((gData.assetLogs || []).filter(l => l.asset_name === name && beToISO(l.timestamp).slice(0, 4) === yr && !isTaxRegItem([l.event_type, l.event, l.detail].filter(Boolean).join(' '))).map(l => vehAmt(l.detail)));
+      const cost = yE.reduce((t, v) => t + v, 0), taxCost = taxRegEntries().filter(r => r.car === name && r.iso.slice(0, 4) === yr).reduce((t, r) => t + r.v, 0); // ภาษี/พ.ร.บ./ตรอ. ไม่นับเป็นค่าซ่อม
       const mile = vehKm(a), kmSt = vehKmStale(a);
       const ri = a.reg_expire && a.reg_expire !== '-' ? regInfo(a.reg_expire) : null;
       const tile = (k, v, col, sub) => `<div class="vh-t"><i>${k}</i><b class="tabular"${col ? ` style="color:${col}"` : ''}>${v}</b>${sub || ''}</div>`;
@@ -9580,7 +9584,8 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
         ? `<small class="vh-t-sub">อัปเดต ${dShort(kmSt.date)}${kmSt.age > 0 ? ` (${kmSt.age} วัน)` : ' (วันนี้)'}</small>`
         : `<small class="vh-t-sub">${mile ? 'แตะเพื่ออัปเดต' : 'แตะเพื่อจดไมล์'}</small>`;
       const kmTile = `<button type="button" class="vh-t vh-t-btn${kmSt.stale ? ' is-warn' : ''}" id="vhKmTile" onclick="vehKmEd=!vehKmEd;vehRender()" aria-label="อัปเดตเลขไมล์"><i>${a.category === 'Tractor' ? 'ชม./ไมล์ล่าสุด' : 'ไมล์ล่าสุด'}</i><b class="tabular" style="color:${mile ? '#111827' : '#4B5563'}">${mile ? mile.toLocaleString('en-US') : 'ยังไม่จด'}</b>${kmSub}${kmSt.stale ? '<span class="u-pill-warn vh-t-pill">⚠️ อัปเดตไมล์</span>' : ''}</button>`;
-      h += `<div class="vh-tiles">${tile('ภาษีหมด', ri ? dShort(beToISO(a.reg_expire)) + ' ' + vehYY(beToISO(a.reg_expire)) : '—', ri ? urgCol(urgDay(ri.d)) : '#4B5563', ri && ri.d <= 30 ? `<small class="vh-t-sub" style="color:${urgCol(urgDay(ri.d))};font-weight:600">${ri.d <= 7 ? '🔴 ' : '⚠️ '}${ri.txt}</small>` : '') + (taxCost > 0 ? `<small class="vh-t-sub">ภาษี/พ.ร.บ. ปีนี้ ${baht(taxCost)} บ.</small>` : '')}${kmTile}${tile('ค่าซ่อมปีนี้', cost ? baht(cost) + ' บ.' : '0 บ.', cost ? '#111827' : '#4B5563')}</div>`;
+      const taxSub = (ri && ri.d <= 30 ? `<small class="vh-t-sub" style="color:${urgCol(urgDay(ri.d))};font-weight:600">${ri.d <= 7 ? '🔴 ' : '⚠️ '}${ri.txt}</small>` : '') + (taxCost > 0 ? `<small class="vh-t-sub">ภาษี/พ.ร.บ. ปีนี้ ${baht(taxCost)} บ.</small>` : '');
+      h += `<div class="vh-tiles">${tile('ภาษีหมด', ri ? dShort(beToISO(a.reg_expire)) + ' ' + vehYY(beToISO(a.reg_expire)) : '—', ri ? urgCol(urgDay(ri.d)) : '#4B5563', taxSub)}${kmTile}${tile('ค่าซ่อมปีนี้', cost ? baht(cost) + ' บ.' : '0 บ.', cost ? '#111827' : '#4B5563')}</div>`;
       if (REG_CATS.includes(a.category)) {
         const ageS = dash(a.reg_date) ? regAgeTxt(a.reg_date) : '';
         h += `<details class="vh-cd" style="margin-bottom:10px"><summary class="vh-k" style="cursor:pointer;list-style:none">▸ ข้อมูลจากเล่มทะเบียน (วันจดทะเบียน / รุ่น / เลขตัวถัง / เลขเครื่อง)</summary>

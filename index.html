@@ -2483,7 +2483,7 @@
 .td5 .ask-card.is-answered .ico-diamond{background: var(--brand);}
 .td5 .ask-q-text{font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.35; flex: 1;}
 .td5 .ask-btn-row{display: flex; align-items: center; gap: 8px;}
-.td5 .ask-choice-btn{flex: 1; height: 38px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--ask-border); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: transform 0.1s, background 0.15s, border-color 0.15s;}
+.td5 .ask-choice-btn{flex: 1; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--ask-border); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: transform 0.1s, background 0.15s, border-color 0.15s;}
 .td5 .ask-choice-btn:active{transform: scale(0.97);}
 .td5 .ask-choice-btn.is-primary{border-color: var(--brand); background: var(--brand); color: #FFFFFF;}
 .td5 .ask-choice-btn.is-secondary{border-color: var(--ask-border); background: var(--ask-soft); color: var(--ask);}
@@ -2577,7 +2577,7 @@
 .td5 .td5-ask-pl { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line-soft); }
 .td5 .td5-ask-pl:first-of-type { border-top: 0; }
 .td5 .td5-ask-pn { font-weight: 600; font-size: 14.5px; min-width: 0; }
-.td5 .td5-ask-pb { display: flex; gap: 6px; flex-shrink: 0; } .td5 .td5-ask-pb .ask-choice-btn { min-height: 36px; padding: 0 12px; font-size: 14px; flex: none; }
+.td5 .td5-ask-pb { display: flex; gap: 6px; flex-shrink: 0; } .td5 .td5-ask-pb .ask-choice-btn { min-height: 44px; padding: 0 12px; font-size: 14px; flex: none; }
 .td5 .td5-none { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; color: var(--ink-2); font-size: 14px; }
 .td5 .td5-dim { font-size: 13px; color: var(--ink-2); margin-top: 6px; line-height: 1.45; }
 .td5 .td5-pl-r { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line-soft); font-size: 14.5px; }
@@ -8469,7 +8469,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           prev.lines.push(line(l)); return;
         }
         const prevLastDate = prev && prev.lines && prev.lines.length ? prev.lines[prev.lines.length - 1].date : (prev ? prev.start : '');
-        const sameRound = prev && prev.kind === 'job' && !prev.closed && (
+        const shopClash = !!(shop && prev && prev.shop && shop !== prev.shop); // คนละร้าน แยกกลุ่มเสมอ แม้วันเดียวกัน
+        const sameRound = prev && prev.kind === 'job' && !prev.closed && !shopClash && (
           prev.start === l.timestamp
           || (shop && prev.shop && shop === prev.shop)
           || ((!shop || !prev.shop) && Math.abs(dayDiff(beToISO(prevLastDate), iso)) <= 60 && !(/ตรวจ|ถ่ายรูป/.test(e) && !prev.lines.some(x => /ซ่อม|อาการ|อะไหล่|บิล|🛒/.test(x.ev + x.txt))))

@@ -9089,7 +9089,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       }) || null;
     }
     // ดึงชื่อร้านเฉพาะ segment ที่ขึ้นต้นด้วย "ร้าน" (ไม่ดูดคำว่า "ร้าน..." กลางประโยคจดด่วน และไม่ดูดประโยคยาว) · ข้อความก้อนเดียวไม่มี · ยาวเกิน 20 ตัว = ประโยค ไม่ใช่ชื่อร้าน (เช่น "ร้านแจ้งเปลี่ยนหัวเทียน…")
-    const vehShopSeg = (x, solo) => { const m = String(x || '').trim().match(/^ร้าน\s*(.+)$/); if (!m) return ''; const s = m[1].replace(/^ร้าน\s*/, '').trim(); return !s || s.length > 65 || (solo && s.length > 20 && !/\([^)]+\)\s*$/.test(s)) ? '' : s; };
+    const vehShopSeg = (x, solo) => { const m = String(x || '').trim().match(/^ร้าน\s*(.+)$/); if (!m) return ''; const s = m[1].replace(/^ร้าน\s*/, '').trim(); return !s || !/[\u0E00-\u0E7F]/.test(s) || s.length > 65 || (solo && s.length > 20 && !/\([^)]+\)\s*$/.test(s)) ? '' : s; };
     const vehShop = d => { const segs = String(d || '').split('·').map(x => x.trim()).filter(Boolean), solo = segs.length === 1; for (const x of segs) { const s = vehShopSeg(x, solo); if (s) return s; } return ''; };
     const vehClean = d => { const segs = String(d || '').split('·').map(x => x.trim()).filter(Boolean), solo = segs.length === 1; return segs.filter(x => x !== '-' && !/^⚠️ แชตเข้าใจผิด/.test(x) && !vehShopSeg(x, solo) && !/^ไมล์\s/.test(x) && !/^หน้าปัด\s/.test(x) && !/^ค่า\s[\d,]+\s*บ/.test(x) && !/^ที่\s/.test(x)).join(' · '); };
     const vehAmt = d => { const m = String(d || '').match(/ค่า\s*([\d,]+)\s*บ/); return m ? num(m[1].replace(/,/g, '')) : 0; };

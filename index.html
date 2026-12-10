@@ -915,6 +915,7 @@
     .rg-place { margin-top: 7px; padding-top: 7px; border-top: 1px dashed #D1D8D2; font-size: 13.5px; line-height: 1.5; }
     .rg-place-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 700; color: #1F2A23; }
     .rg-place-sub { font-size: 13px; color: #4B5563; margin-top: 2px; }
+    .rg-paybar { margin-top: 8px; padding: 7px 9px; border-radius: 9px; background: #EEF4EF; border: 1px solid #CFE0D5; font-size: 13px; line-height: 1.5; color: #1F2A23; }
     .sat-cmpsw { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; background: #fff; border-radius: 12px; padding: 8px 12px; margin-top: 8px; font-size: 15px; font-weight: 700; color: #1F2A23; text-align: left; }
     .sat-cmpsw small { font-weight: 400; color: #6B736E; font-size: 12.5px; } .cmpf-k { font-size: 12.5px; color: #6B736E; }
     .sat-img .stk { display: grid; width: 100%; } .sat-img .stk img { grid-area: 1 / 1; width: 100%; } /* ภาพหลัง + จุดแห้งซ้อนกัน */
@@ -3349,8 +3350,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 .v6 .srow-bad{box-shadow:inset 4px 0 0 #C0392B;background:#FFFBFA}
 .v6 .srow-off{background:#F3F4F6;box-shadow:inset 4px 0 0 #9CA3AF;opacity:.78}
 #fleet-view.v6 .srow-main{flex-wrap:wrap;gap:6px 10px}
-#fleet-view.v6 .srow-l{flex:1 1 50%;min-width:140px}
-#fleet-view.v6 .srow-main .pill{max-width:48%}
+#fleet-view.v6 .srow-l{flex:1 1 auto;min-width:72px}
+#fleet-view.v6 .srow-main .pill{max-width:68%;margin-left:auto}
 .v6 .srow-main .pill{font-size:13px;font-weight:700;padding:2px 9px;margin-top:1px;max-width:72%;white-space:normal;text-align:right;line-height:1.3}
 .v6 .pill-urgent{background:#FDECEC;color:#B91C1C}
 .v6 .srow-act{padding:0 12px 12px}
@@ -8516,15 +8517,17 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const amtDec = d => { const m = String(d || '').match(/ค่า\s*([\d,]+(?:\.\d+)?)\s*บ/); return m ? num(m[1].replace(/,/g, '')) : 0; };
       const rows = [], billIds = new Set(), expKeys = [];
       (gData.expenses || []).forEach(e => {
+        const itemTxt = String(e.item || '').trim();
         const txt = [e.item, e.category, e.note].join(' ');
         const v = num(e.amount), iso = beToISO(e.timestamp);
         if (!iso || v <= 0 || !isTaxOrIns(txt)) return;
         if (e.bill_id) billIds.add(String(e.bill_id).trim());
         const car = String(e.asset || '').trim();
         expKeys.push({ iso, car, v });
-        rows.push({ iso, car, shop: e.shop, txt, v });
+        rows.push({ iso, car, shop: e.shop, itemTxt, txt, v });
       });
       (gData.assetLogs || []).forEach(l => {
+        const itemTxt = String(l.detail || '').trim();
         const txt = [l.event_type, l.event, l.detail].filter(Boolean).join(' ');
         const iso = beToISO(l.timestamp);
         if (!iso || !isTaxOrIns(txt)) return;
@@ -8536,54 +8539,64 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         if (v <= 0) return;
         const car = String(l.asset_name || '').trim();
         if (expKeys.some(x => x.iso === iso && x.car === car && Math.abs(x.v - v) < 0.01)) return;
-        rows.push({ iso, car, shop: vehShop(l.detail), txt, v });
+        rows.push({ iso, car, shop: vehShop(l.detail), itemTxt, txt, v });
       });
       return rows;
     }
     function regTaxHistHtml() {
-      const taxKind = t => {
-        const s = String(t || '');
-        if (/พ\.ร\.บ|พรบ/.test(s)) return 'พ.ร.บ.';
-        if (/ตรวจสภาพ|ตรอ\./.test(s)) return 'ตรวจสภาพ';
-        if (/ประกัน/.test(s)) return 'ประกัน';
+      const pickKind = s => {
         if (/ค่าบริการ|ฝากต่อ/.test(s)) return 'ค่าบริการ';
-        return 'ภาษี';
+        if (/ตรวจสภาพ|^ตรอ\.|ตรวจ\s*ตรอ\./.test(s)) return 'ตรวจสภาพ';
+        if (/พ\.ร\.บ|พรบ/.test(s)) return 'พ.ร.บ.';
+        if (/ตรอ\./.test(s)) return 'ตรวจสภาพ';
+        if (/ประกัน/.test(s)) return 'ประกัน';
+        if (/ภาษี|ทะเบียน|เงินเพิ่ม/.test(s)) return 'ภาษี';
+        return '';
       };
-      const normPlace = (shop, txt) => {
+      const taxKind = (itemTxt, fullTxt) => pickKind(String(itemTxt || '')) || pickKind(String(fullTxt || '')) || 'ภาษี';
+      const payPoint = (shop, kind) => {
         const s = String(shop || '').trim();
-        if (s && s !== '-' && !/^ต่อทะเบียน\b/.test(s)) return s;
-        const t = String(txt || '');
-        if (/วัชพล|วัชรพล/.test(t)) return 'ตรอ.วัชพล บริการ';
-        if (/วิริยะ/.test(t)) return 'วิริยะประกันภัย';
-        if (/ขนส่ง|สุกเค้|ภาษี|ทะเบียน|พ\.ร\.บ|พรบ|ตรวจสภาพ|ตรอ\./.test(t)) return 'ขนส่ง / สุกเค้';
+        if (s && s !== '-' && !/^ต่อทะเบียน\b/.test(s)) {
+          return /วัชพล|วัชรพล/.test(s) ? 'ตรอ.วัชพล' : s;
+        }
+        if (kind === 'ภาษี') return 'ขนส่ง';
+        if (kind === 'พ.ร.บ.') return 'พ.ร.บ./สุกเค้';
+        if (kind === 'ตรวจสภาพ') return 'ตรวจสภาพ';
+        if (kind === 'ประกัน') return 'ประกันภัย';
         return 'อื่น ๆ';
       };
       const byDay = {};
       taxRegEntries().forEach(r => {
-        const place = normPlace(r.shop, r.txt), kind = taxKind(r.txt);
-        const d = byDay[r.iso] || (byDay[r.iso] = { iso: r.iso, total: 0, cars: new Set(), places: {} });
+        const kind = taxKind(r.itemTxt, r.txt), pt = payPoint(r.shop, kind);
+        const d = byDay[r.iso] || (byDay[r.iso] = { iso: r.iso, total: 0, byCar: {}, byPay: {} });
         d.total += r.v;
-        if (r.car) d.cars.add(eqS(r.car));
-        const p = d.places[place] || (d.places[place] = { name: place, total: 0, kinds: {}, cars: new Set() });
-        p.total += r.v;
-        p.kinds[kind] = (p.kinds[kind] || 0) + r.v;
-        if (r.car) p.cars.add(eqS(r.car));
+        const cName = r.car ? eqS(r.car) : 'ไม่ระบุคัน';
+        const c = d.byCar[cName] || (d.byCar[cName] = { name: cName, total: 0, kinds: {} });
+        c.total += r.v;
+        c.kinds[kind] = (c.kinds[kind] || 0) + r.v;
+        d.byPay[pt] = (d.byPay[pt] || 0) + r.v;
       });
       const days = Object.values(byDay).sort((a, b) => b.iso.localeCompare(a.iso));
-      const KIND_ORD = ['ภาษี', 'พ.ร.บ.', 'ตรวจสภาพ', 'ประกัน', 'ค่าบริการ'];
+      const KIND_ORD = ['ภาษี', 'พ.ร.บ.', 'ตรวจสภาพ', 'ค่าบริการ', 'ประกัน'];
+      const PAY_ORD = ['ขนส่ง', 'พ.ร.บ./สุกเค้', 'ตรวจสภาพ', 'ตรอ.วัชพล'];
       const body = !days.length ? '<div class="text-muted">ยังไม่มีบันทึกยอดต่อภาษี/ประกัน</div>' : days.map(d => {
-        const pls = Object.values(d.places).sort((a, b) => b.total - a.total).map(p => {
-          const ks = KIND_ORD.filter(k => p.kinds[k] > 0).map(k => `${k} ${baht(p.kinds[k])} บ.`).join(' · ');
-          const cs = [...p.cars].map(esc).join(', ');
+        const cars = Object.values(d.byCar).sort((a, b) => b.total - a.total);
+        const carRows = cars.map(c => {
+          const ks = KIND_ORD.filter(k => c.kinds[k] > 0).map(k => `${k} ${baht(c.kinds[k])} บ.`).join(' · ');
           return `<div class="rg-place">
-            <div class="rg-place-hd"><span>${esc(p.name)}</span><span class="tabular">${baht(p.total)} บ.</span></div>
+            <div class="rg-place-hd"><span>${esc(c.name)}</span><span class="tabular">${baht(c.total)} บ.</span></div>
             ${ks ? `<div class="rg-place-sub">${ks}</div>` : ''}
-            ${cs ? `<div class="rg-place-sub">รถ: ${cs}</div>` : ''}
           </div>`;
         }).join('');
+        const pays = Object.entries(d.byPay).sort((a, b) => {
+          const ia = PAY_ORD.indexOf(a[0]), ib = PAY_ORD.indexOf(b[0]);
+          if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+          return b[1] - a[1];
+        }).map(([k, v]) => `${esc(k)} ${baht(v)} บ.`).join(' · ');
         return `<div class="rg-day">
-          <div class="rg-day-hd"><span>${esc(satD(d.iso))} · ${d.cars.size} คัน</span><span class="rg-day-tot">${baht(d.total)} บ.</span></div>
-          ${pls}
+          <div class="rg-day-hd"><span>${esc(satD(d.iso))} · ${cars.length} คัน</span><span class="rg-day-tot">${baht(d.total)} บ.</span></div>
+          ${carRows}
+          ${pays ? `<div class="rg-paybar"><b>เตรียมเงินตามจุดจ่าย:</b> ${pays}</div>` : ''}
         </div>`;
       }).join('');
       return `<div class="rg-sum">

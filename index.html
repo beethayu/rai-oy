@@ -7027,7 +7027,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       td5Open('ตรวจข้อมูลอัตโนมัติ', `พบ ${L.length} จุดควรเช็ก`, L.map(o => {
         const k = esc(qa(o.k)), go = o.iso ? `<button type="button" class="task-inline-btn is-due" onclick="td5Close();dqGo('${k}')">ดูในปฏิทิน ${esc(dShort(o.iso))}</button>`
           : o.stock ? `<button type="button" class="task-inline-btn is-due" onclick="td5Close();switchTab('stock')">ไปหน้าสต็อก</button>` : o.pid ? `<button type="button" class="task-inline-btn is-due" onclick="td5Close();dqBurnMap('${qa(o.pid)}')">ดูจุดแห้งบนแผนที่</button>` : '';
-        return `<div class="detail-box is-warn"><div class="detail-label">${o.ic} ${esc(o.t)}</div><div>${esc(o.s)}</div>${o.x ? `<div class="td5-dim">${esc(o.x)}</div>` : ''}
+        return `<div class="detail-box is-warn" data-dq-k="${esc(o.k)}"><div class="detail-label">${o.ic} ${esc(o.t)}</div><div>${esc(o.s)}</div>${o.x ? `<div class="td5-dim">${esc(o.x)}</div>` : ''}
+          ${pendReasonBox(o)}
           <div class="td5-dq-b">${go}<button type="button" class="task-inline-btn" onclick="td5Close();dqDismiss('${k}')">ถูกแล้ว ไม่ต้องเตือน</button></div></div>`;
       }).join('') + `<div class="td5-dim">ตรวจ: ${what}</div>`);
     }
@@ -7074,7 +7075,10 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         if (iso > t0 && !seenB['f' + b]) { seenB['f' + b] = 1;
           add({ k: 'fut:' + b, ic: '📅', t: `งานลงวันข้างหน้า · ${nm}`, s: `${dShort(iso)} · ${det(a) || grpLabel(a)}`, x: 'งานที่ยังไม่ได้ทำไม่ควรลงเป็นงานจริง (สต็อก/ผังแปลงเปลี่ยนแล้ว) — ถ้าเป็นแผน ลบแล้วตั้งเป็นนัด/เตือนแทน ถ้าลงวันผิด ลากไปวันที่ทำจริง', iso, log: a }); }
         else if (on && iso <= isoAdd(t0, -DQ_LONG) && !seenB['o' + b]) { seenB['o' + b] = 1;
-          add({ k: 'long:' + b, ic: '⏳', t: `กำลังทำ ${dayDiff(iso, t0)} วันแล้ว · ${nm}`, s: `เริ่ม ${dShort(iso)} · ${det(a) || grpLabel(a)}`, x: `ยังขึ้น "กำลังทำ" เกิน ${DQ_LONG} วัน — ลืมกดเสร็จไหม? ถ้าเสร็จแล้ว แตะงานในปฏิทินแล้วเปลี่ยนสถานะเป็นเสร็จแล้ว`, iso, log: a }); } });
+          const why = (gData.pendNotes || []).find(n => String(n.batch || '') === b);
+          const whyDt = why && why.updated ? String(why.updated).split('/').slice(0, 2).join('/') : '';
+          const whyLine = why && why.reason ? ` · 📝 ${why.reason}${whyDt ? ' · ' + whyDt : ''}` : '';
+          add({ k: 'long:' + b, ic: '⏳', t: `กำลังทำ ${dayDiff(iso, t0)} วันแล้ว · ${nm}`, s: `เริ่ม ${dShort(iso)} · ${det(a) || grpLabel(a)}${whyLine}`, x: `ยังขึ้น "กำลังทำ" เกิน ${DQ_LONG} วัน — ลืมกดเสร็จไหม? ถ้าเสร็จแล้ว แตะงานในปฏิทินแล้วเปลี่ยนสถานะเป็นเสร็จแล้ว`, iso, log: a, batch: b, why: why || null }); } });
       // 5) ให้น้ำมันแล้วไม่มีงานฉีดของทีมนั้น (เครื่องสูบใช้ทุกทีม ไม่ตรวจ)
       try { fuelTeams().forEach(t => { if (t.team.length === 1 && t.team[0] === PUMP) return;
         t.gives.forEach(g => { if (!g.iso || g.iso < lo || g.iso > isoAdd(t0, -2)) return;
@@ -7111,10 +7115,36 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       return head('ตรวจข้อมูล', `<span style="color:#B45309;font-weight:700">ควรเช็ก ${L.length}</span>`) + `<div class="srow-box">${L.map(o => {
         const open = dqOpen === o.k, go = o.iso ? `<button type="button" class="bigbtn bigbtn-main" onclick="dqGo('${esc(qa(o.k))}')">ดูในปฏิทิน ${esc(dShort(o.iso))}</button>`
           : o.stock ? `<button type="button" class="bigbtn bigbtn-main" onclick="switchTab('stock')">ไปหน้าสต็อก</button>` : o.pid ? `<button type="button" class="bigbtn bigbtn-main" onclick="dqBurnMap('${qa(o.pid)}')">ดูจุดแห้งบนแผนที่</button>` : '';
-        return `<div class="srow ${open ? 'open' : ''}" style="background:#FFF4E0"><button type="button" class="srow-main" onclick="dqOpen=dqOpen==='${esc(qa(o.k))}'?'':'${esc(qa(o.k))}';render()">
+        return `<div class="srow ${open ? 'open' : ''}" data-dq-k="${esc(o.k)}" style="background:#FFF4E0"><button type="button" class="srow-main" onclick="dqOpen=dqOpen==='${esc(qa(o.k))}'?'':'${esc(qa(o.k))}';render()">
           <span class="srow-l"><span class="srow-n">${o.ic} ${esc(o.t)}</span><span class="srow-s">${esc(o.s)}</span></span><span style="color:#6B736E">${open ? '▴' : '▾'}</span></button>
-          ${open ? `<div class="srow-act"><div class="srow-s" style="padding:0 2px 8px;color:#1F2A23">${esc(o.x)}</div><div class="pq-btns">${go}<button type="button" class="bigbtn bigbtn-out" onclick="dqDismiss('${esc(qa(o.k))}')">ถูกแล้ว ไม่ต้องเตือน</button></div></div>` : ''}</div>`;
+          ${open ? `<div class="srow-act"><div class="srow-s" style="padding:0 2px 8px;color:#1F2A23">${esc(o.x)}</div>${pendReasonBox(o)}<div class="pq-btns">${go}<button type="button" class="bigbtn bigbtn-out" onclick="dqDismiss('${esc(qa(o.k))}')">ถูกแล้ว ไม่ต้องเตือน</button></div></div>` : ''}</div>`;
       }).join('')}</div>`;
+    }
+    function pendReasonBox(o) {
+      if (!o || !o.batch) return '';
+      const b = esc(qa(o.batch)), cur = o.why && o.why.reason ? o.why.reason : '';
+      const chips = ['ดินชื้น/แฉะ', 'รอรถไถ', 'รอคนงาน'].map(lbl =>
+        `<button type="button" class="task-inline-btn${cur === lbl ? ' is-due' : ''}" style="min-height:44px" onclick="savePendReason('${b}','${esc(qa(lbl))}',this)">${lbl}</button>`
+      ).join('');
+      return `<div class="pend-box" data-pend-batch="${esc(o.batch)}" style="margin:8px 0;padding:8px;border-radius:10px;background:#fff;border:1px solid #E5E7EB">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${chips}</div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="text" class="pend-in" maxlength="80" value="${esc(cur)}" placeholder="พิมพ์เหตุผลเอง (ว่าง = ลบ)" aria-label="เหตุผลที่ยังค้าง" style="flex:1;min-width:0;min-height:44px;font-size:15px;border:1px solid var(--border);border-radius:10px;padding:0 10px;background:#fff;color:var(--ink)">
+          <button type="button" class="task-inline-btn is-due" style="min-height:44px;white-space:nowrap" onclick="savePendReason('${b}',this.previousElementSibling.value,this)">บันทึกเหตุผล</button>
+        </div>
+      </div>`;
+    }
+    function savePendReason(batch, reason, btn) {
+      const b = String(batch || '').trim();
+      if (!b) return;
+      const r = String(reason || '').trim().slice(0, 80);
+      call('setPendReason', [b, r], res => {
+        gData.pendNotes = (gData.pendNotes || []).filter(n => String(n.batch || '') !== b);
+        if (res && res.reason) gData.pendNotes.push({ batch: b, reason: res.reason, updated: res.updated || isoToBE(todayISO()), by: '' });
+        try { lsSet(DATA_STORE, JSON.stringify(gData)); } catch (e) {}
+        render();
+        if ($('td5Bd') && $('td5Bd').classList.contains('open')) td5Dq();
+      }, btn);
     }
     function dqDismiss(k) {
       try { const M = dqOk(), lo = isoAdd(todayISO(), -90); Object.keys(M).forEach(x => { if (M[x] < lo) delete M[x]; }); M[k] = todayISO(); localStorage.setItem('raioy_dqok', JSON.stringify(M)); } catch (e) {}

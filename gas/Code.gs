@@ -281,7 +281,8 @@ const ACT_KEYS_ = ['plots', 'activities', 'inventory', 'stockLogs'];
 function readSome_(ss, keys) {
   const f = {
     plots: () => readSheet_(ss, SH.PLOTS), activities: () => sortDesc_(readSheet_(ss, SH.ACT)),
-    inventory: () => readSheet_(ss, SH.INV, true), stockLogs: () => sortDesc_(readSheet_(ss, SH.SLOG, true))
+    inventory: () => readSheet_(ss, SH.INV, true), stockLogs: () => sortDesc_(readSheet_(ss, SH.SLOG, true)),
+    pendNotes: () => readSheet_(ss, 'PendNotes')
   };
   const o = { partial: true, version: APP_VERSION, today: getTodayStr() };
   keys.forEach(k => { if (!f[k]) throw new Error('readSome_: ' + k); o[k] = f[k](); });
@@ -297,6 +298,7 @@ function readAll_(ss) {
     today: getTodayStr(),
     plots: readSheet_(ss, SH.PLOTS),
     activities: sortDesc_(readSheet_(ss, SH.ACT)),
+    pendNotes: readSheet_(ss, 'PendNotes'),
     options: readOptions_(ss),
     assets: readSheet_(ss, SH.ASSET),
     assetLogs: sortDesc_(readSheet_(ss, SH.ALOG)),
@@ -1825,5 +1827,32 @@ function renameAsset(oldN, newN) {
     sub(ss.getSheetByName('Reminders'), 'on_event', /^(รับรถ:|อยู่ร้าน:)(.+)()$/);
     sub(ss.getSheetByName(SH.SLOG), 'note', /^(⛽ให้น้ำมัน\|)([^|]+)(\|.*)?$/);
     return readAll_(ss);
+  });
+}
+
+// บันทึก/ลบเหตุผลงานค้าง (upsert ตาม batch · ส่งเหตุผลว่าง = ลบแถว · ไม่แตะ remark/syncPlots_)
+function setPendReason(batch, reason) {
+  const b = String(batch || '').trim();
+  if (!b) throw new Error('ไม่มีรหัสชุดงาน');
+  const r = String(reason || '').trim().slice(0, 80);
+  return withLock_(() => {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sh = getOrCreate_(ss, 'PendNotes', ['batch', 'reason', 'updated', 'by']);
+    const d = sh.getDataRange().getDisplayValues();
+    let idx = 0;
+    for (let i = 1; i < d.length; i++) {
+      if (String(d[i][0] || '').trim() === b) { idx = i + 1; break; }
+    }
+    if (!r) {
+      if (idx > 0) sh.deleteRow(idx);
+      return { batch: b, reason: '', updated: '' };
+    }
+    const upd = getTodayStr();
+    let by = '';
+    try { by = Session.getActiveUser().getEmail() || ''; } catch (e) {}
+    const row = [b, r, upd, by];
+    if (idx > 0) sh.getRange(idx, 1, 1, 4).setNumberFormat('@').setValues([row]);
+    else appendRows_(sh, [row]);
+    return { batch: b, reason: r, updated: upd };
   });
 }

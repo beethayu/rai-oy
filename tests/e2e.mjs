@@ -1189,6 +1189,71 @@ test('แผนปุ๋ย: อัตราจริง 60 กก./ไร่ ·
   expect(!errors.length, `มี error ในหน้า: ${errors.join(' | ')}`);
 });
 
+const oldPendSetup = (withNote) => (s) => {
+  s.activities.push({
+    log_id: 'L9001_0',
+    timestamp: beDate(Date.now() - 10 * 86400e3),
+    plot_id: 'P01',
+    activity_group: 'รถไถเตรียมดิน/บำรุง',
+    activity_detail: 'ไถดะ',
+    equipment: 'รถไถ 1',
+    quantity: '-',
+    operator: 'สมชาย',
+    remark: '[⏳กำลังทำ] ทดสอบค้าง',
+  });
+  if (withNote) s.pendNotes.push({ batch: 'L9001', reason: 'รอรถไถ', updated: beDate(), by: '' });
+};
+
+test('ตรวจข้อมูล: กดปุ่มลัด "รอรถไถ" ในงานค้างเกิน 7 วัน → แสดง 📝 และการ์ดยังอยู่', async ({ page, be, errors }) => {
+  await tap(page.locator('.grouped-card', { hasText: 'ตรวจข้อมูลอัตโนมัติ' }).locator('button', { hasText: 'ดู' }));
+  await page.locator('#td5Bd.open').waitFor();
+  const box = page.locator('#td5Bd .detail-box[data-dq-k="long:L9001"]');
+  await box.waitFor();
+  await tap(box.locator('button', { hasText: 'รอรถไถ' }));
+  await box.getByText('📝 รอรถไถ').waitFor();
+  expect(be.count('setPendReason') === 1, `ต้องเรียก setPendReason 1 ครั้ง (ได้ ${be.count('setPendReason')})`);
+  expect(be.state.pendNotes.length === 1 && be.state.pendNotes[0].reason === 'รอรถไถ', 'หลังบ้านไม่ได้เก็บเหตุผล "รอรถไถ"');
+  expect(await box.isVisible(), 'การ์ดงานค้างต้องยังอยู่หลังจดเหตุผล');
+  await tap(page.locator('#td5Bd .sheet-close'));
+  await page.locator('#td5Bd.open').waitFor({ state: 'hidden' });
+  const cardTxt = await page.locator('.grouped-card', { hasText: 'ตรวจข้อมูลอัตโนมัติ' }).innerText();
+  expect(cardTxt.includes('พบ 1 จุด') && cardTxt.includes('📝 รอรถไถ'), `การ์ดตรวจข้อมูลต้องยังแสดงเตือนและ 📝: ${cardTxt}`);
+  expect(!errors.length, `มี error ในหน้า: ${errors.join(' | ')}`);
+}, { setup: oldPendSetup(false) });
+
+test('ตรวจข้อมูล: พิมพ์เหตุผลเองบันทึกได้ · ส่งเหตุผลว่างแล้วแถวถูกลบ', async ({ page, be, errors }) => {
+  await tap(page.locator('.grouped-card', { hasText: 'ตรวจข้อมูลอัตโนมัติ' }).locator('button', { hasText: 'ดู' }));
+  await page.locator('#td5Bd.open').waitFor();
+  const box = page.locator('#td5Bd .detail-box[data-dq-k="long:L9001"]');
+  await box.locator('input.pend-in').fill('อะไหล่ยังมาไม่ถึง');
+  await tap(box.locator('button', { hasText: 'บันทึกเหตุผล' }));
+  await box.getByText('📝 อะไหล่ยังมาไม่ถึง').waitFor();
+  expect(be.state.pendNotes.length === 1 && be.state.pendNotes[0].reason === 'อะไหล่ยังมาไม่ถึง', 'บันทึกเหตุผลที่พิมพ์เองไม่สำเร็จ');
+
+  await box.locator('input.pend-in').fill('');
+  await tap(box.locator('button', { hasText: 'บันทึกเหตุผล' }));
+  await page.waitForFunction(() => (gData.pendNotes || []).length === 0);
+  expect(be.state.pendNotes.length === 0, `ส่งเหตุผลว่างแล้วแถวต้องถูกลบ (เหลือ ${be.state.pendNotes.length})`);
+  const boxTxt = await box.innerText();
+  expect(!boxTxt.includes('📝'), `ลบเหตุผลแล้วต้องไม่แสดง 📝: ${boxTxt}`);
+  expect(!errors.length, `มี error ในหน้า: ${errors.join(' | ')}`);
+}, { setup: oldPendSetup(false) });
+
+test('ตรวจข้อมูล: ปิดงาน (ไม่มี [⏳กำลังทำ] แล้ว) การ์ดงานค้างหายเอง', async ({ page, be, errors }) => {
+  const dqCard = page.locator('.grouped-card', { hasText: 'ตรวจข้อมูลอัตโนมัติ' });
+  expect((await dqCard.innerText()).includes('พบ 1 จุด'), 'ก่อนปิดงานต้องพบ 1 จุด');
+  await tap(dqCard.locator('button', { hasText: 'ดู' }));
+  await page.locator('#td5Bd.open').waitFor();
+  await tap(page.locator('#td5Bd .detail-box[data-dq-k="long:L9001"] button', { hasText: 'ดูในปฏิทิน' }));
+  await page.locator('#ce_done').waitFor();
+  await tap(page.locator('#ce_done'));
+  await tap(page.locator('.cal-ed button.go', { hasText: 'บันทึก' }));
+  await page.locator('.cal-ed').waitFor({ state: 'hidden' });
+  expect(be.count('editActivities') === 1, `ต้องเรียก editActivities 1 ครั้ง (ได้ ${be.count('editActivities')})`);
+  await dqCard.getByText('✓ ไม่พบจุดผิด').waitFor();
+  expect(!errors.length, `มี error ในหน้า: ${errors.join(' | ')}`);
+}, { setup: oldPendSetup(true) });
+
 async function expectVisible(page, sel, msg) {
   expect(await page.locator(sel).isVisible(), msg);
 }

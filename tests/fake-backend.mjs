@@ -37,7 +37,7 @@ export function seedData() {
     ],
     stockLogs: [], watches: [], rockPoints: [], rockLogs: [],
     lands: [], damages: [], pins: [], guards: [], reminders: [], notes: [], soilChecks: [], waterPlans: [],
-    flows: [], flowDef: [], plotPhotos: [], yields: [], rainLog: [],
+    flows: [], flowDef: [], plotPhotos: [], yields: [], rainLog: [], pendNotes: [],
     settings: { hasToken: false },
   };
 }
@@ -274,6 +274,22 @@ export function createBackend(setup) {
       return { pins: state.pins };
     },
     chatPhotos: ([ids]) => Object.fromEntries((ids || []).map((id) => [id, PNG1_B64])),
+    setPendReason: ([batch, reason]) => {
+      const b = String(batch || '').trim();
+      if (!b) throw new Error('ไม่มีรหัสชุดงาน');
+      const r = String(reason || '').trim().slice(0, 80);
+      state.pendNotes = state.pendNotes || [];
+      const idx = state.pendNotes.findIndex((n) => String(n.batch || '') === b);
+      if (!r) {
+        if (idx >= 0) state.pendNotes.splice(idx, 1);
+        return { batch: b, reason: '', updated: '' };
+      }
+      const upd = beDate();
+      const row = { batch: b, reason: r, updated: upd, by: '' };
+      if (idx >= 0) state.pendNotes[idx] = row;
+      else state.pendNotes.push(row);
+      return { batch: b, reason: r, updated: upd };
+    },
   };
   // ลงแถวบิล + รับเข้าสต็อก (ไม่ทำประวัติรถ/อะไหล่/รูป)
   function writeBill(billId, b) {

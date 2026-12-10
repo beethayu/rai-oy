@@ -6534,8 +6534,9 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const cTxt = d.chems.items.filter(c => c.pt > 0).map(c => `${c.name} ${c.buy} ${c.dispUnit}`).join(', ') || 'รอตั้งอัตราต่อถังในสต็อก';
       const first = d.grp.firstPlots.slice(0, 2).map(x => `${esc(x.p.plot_name)}${!beToISO(x.p.plant_date) ? ' (ยังไม่ปลูก)' : ''}`).join(', ') || '—';
       const fBuyNew = d.fertRows.filter(f => f.needBags > 0).map(f => `${f.fert} ซื้อ ${f.buy} กส.`).join(' · ') || '—';
+      const chemTankTxt = d.chems.ratT > 0 ? `${r1(d.chems.newT + d.chems.ratT)} ถัง · ใหม่ ${d.chems.newT} + ตอ ${d.chems.ratT}` : `${d.chems.newT} ถัง`;
       return `<div>1) <b>กลุ่มแปลง:</b> ปลูกใหม่ <b>${d.grp.newRai} ไร่</b> (${d.grp.newPlots.length} แปลง) · อ้อยตอ <b>${d.grp.ratRai} ไร่</b> (${d.grp.ratPlots.length} แปลง)</div>`
-        + `<div>2) <b>ยาคุม (${d.chems.newT} ถัง):</b> ต้องซื้อ ${esc(cTxt)}</div>`
+        + `<div>2) <b>ยาคุม (${chemTankTxt}):</b> ต้องซื้อ ${esc(cTxt)}</div>`
         + `<div>3) <b>ปุ๋ยปลูกใหม่ (${d.grp.newRai} ไร่):</b> ใช้รวม ~<b>${d.newNeedBags} กระสอบ</b></div>`
         + `<div>4) <b>ปุ๋ยอ้อยตอ (${d.grp.ratRai} ไร่):</b> ใช้รวม ~<b>${d.ratNeedBags} กระสอบ</b> (${esc(fBuyNew)})</div>`
         + `<div>5) <b>แปลงที่เริ่มก่อน:</b> ${first}</div>`;
@@ -7230,7 +7231,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       return `<div class="pend-box" data-pend-batch="${esc(o.batch)}" style="margin:8px 0;padding:8px;border-radius:10px;background:#fff;border:1px solid #E5E7EB">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${chips}</div>
         <div style="display:flex;gap:6px;align-items:center">
-          <input type="text" class="pend-in" maxlength="80" value="${esc(cur)}" placeholder="พิมพ์เหตุผลเอง (ว่าง = ลบ)" aria-label="เหตุผลที่ยังค้าง" style="flex:1;min-width:0;min-height:44px;font-size:15px;border:1px solid var(--border);border-radius:10px;padding:0 10px;background:#fff;color:var(--ink)">
+          <input type="text" class="pend-in" maxlength="80" value="${esc(cur)}" placeholder="พิมพ์เหตุผลเอง (ว่าง = ลบ)" aria-label="เหตุผลที่ยังค้าง" style="flex:1;min-width:0;min-height:44px;font-size:16px;border:1px solid var(--border);border-radius:10px;padding:0 10px;background:#fff;color:var(--ink)">
           <button type="button" class="task-inline-btn is-due" style="min-height:44px;white-space:nowrap" onclick="savePendReason('${b}',this.previousElementSibling.value,this)">บันทึกเหตุผล</button>
         </div>
       </div>`;
@@ -12611,8 +12612,8 @@ Export.table.toDrive({
     }
     // คำตอบของขั้นถาม: ผู้ใช้ตอบในฤดูนี้ก่อน · ไม่มี = เดาจากบันทึก (คำของแต่ละตัวเลือก)
     function flowAns_(s, ctx) {
-      const a = ctx.ans[s.id];
-      if (a && a.v && a.age >= s.f - 60) return { v: a.v, by: 'user', age: a.age }; // คำตอบใช้เฉพาะฤดูนี้ (แต่ละปีอาจทำไม่เหมือนกัน)
+      const a = ctx.ans[s.id], cut = s.g.length === 1 && s.g[0] === 'ตัดอ้อย';
+      if (a && a.v && a.age >= (cut ? 0 : s.f - 60)) return { v: a.v, by: 'user', age: a.age }; // คำตอบใช้เฉพาะฤดูนี้ (แต่ละปีอาจทำไม่เหมือนกัน)
       for (const o of s.o || []) { const h = o.m ? flowHit_(ctx.acts, [], o.m, s.f - 20, s.t + 45) : []; if (h.length) return { v: o.v, by: 'log', age: h[0].age }; }
       return null;
     }
@@ -12697,7 +12698,13 @@ Export.table.toDrive({
       const base = () => after && after.pend ? (age > s.t + 30 ? none(s.f, s.t) : { st: 'wait', af: after.af })
         : Object.assign(age < F ? { st: 'wait', d: F - age } : age <= T ? { st: 'due' } : none(F, T), after || {});
       if (k === 'ask') {
-        const a = flowAns_(s, ctx), o = a && s.o.find(x => x.v === a.v);
+        const a = flowAns_(s, ctx), o = a && s.o.find(x => x.v === a.v), cut = s.g.length === 1 && s.g[0] === 'ตัดอ้อย';
+        if (cut) {
+          if (o && o.go !== 'do') return { st: o.go === 'skip' ? 'skip' : 'ans', a, o };
+          const hasCut = hits.length > 0 || ctx.acts.some(x => x.g === 'ตัดอ้อย' && x.age >= 0 && age - x.age <= 60);
+          if (hasCut) return { st: 'ask' };
+          return base();
+        }
         if (hits.length) return { st: 'done', at: hits[hits.length - 1].age, a, o };
         if (o && o.go !== 'do') return { st: o.go === 'skip' ? 'skip' : 'ans', a, o };
         if (!o) { const r = base(); return r.st === 'due' ? { st: 'ask' } : r; }

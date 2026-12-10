@@ -339,6 +339,20 @@ function sortChatPhotos() {
 // ดูรูปที่เก็บไว้ (เปิดดูเต็มในแอป) — ยอมให้อ่านเฉพาะไฟล์ในโฟลเดอร์รูปแชตเท่านั้น
 function chatPhotos(ids) { return chatBlobs_(ids); }
 
+// รูปย่อสำหรับอัลบั้ม (เร็วกว่า chatPhotos) — ตรวจโฟลเดอร์เหมือน chatBlobs_ · getThumbnail() คืน null ให้ใช้ getBlob() แทน
+function chatThumbs(ids) {
+  const okIds = [chatFolder_().getId(), billFolder_().getId()], out = {};
+  (ids || []).slice(0, 30).forEach(id => {
+    try {
+      const f = DriveApp.getFileById(String(id));
+      if (!underFolder_(f, okIds)) return;
+      const th = f.getThumbnail();
+      out[id] = Utilities.base64Encode((th || f.getBlob()).getBytes());
+    } catch (e) {}
+  });
+  return out;
+}
+
 // รูปใบเสร็จที่ส่งในแชต → ตัวอ่านบิลเดิม (readBill เก็บสำเนาในโฟลเดอร์บิลเอง) คืนข้อมูลบิล + pages_b64 ให้หน้าตรวจ "เพิ่มหน้าบิล" ได้
 function chatBillRead(ids) {
   const bl = chatBlobs_(ids), pages = (ids || []).map(id => bl[id]).filter(Boolean);

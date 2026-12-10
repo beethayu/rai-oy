@@ -25,6 +25,72 @@
       if (k === DATA_STORE) { try { localStorage.removeItem(DATA_STORE); } catch (e) {} return false; }
       try { localStorage.removeItem(DATA_STORE); localStorage.setItem(k, v); return true; } catch (e) { return false; }
     };
+    // IndexedDB แคชกลาง (รูปอัลบั้ม + ภาพดาวเทียม) — พัง/Private Mode คืน null ข้ามแคชไปทำงานปกติ
+    const IDB_NAME = 'raioy_cache', IDB_STORE = 'kv', IDB_MAX = 300;
+    let _idbP = null;
+    function idbOpen() {
+      if (_idbP) return _idbP;
+      _idbP = new Promise(res => {
+        try {
+          if (typeof indexedDB === 'undefined') return res(null);
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            try {
+              const db = req.result;
+              const st = db.objectStoreNames.contains(IDB_STORE) ? req.transaction.objectStore(IDB_STORE) : db.createObjectStore(IDB_STORE, { keyPath: 'k' });
+              if (!st.indexNames.contains('ts')) st.createIndex('ts', 'ts', { unique: false });
+            } catch (e) {}
+          };
+          req.onsuccess = () => {
+            const db = req.result;
+            db.onversionchange = () => { try { db.close(); } catch (e) {} _idbP = null; };
+            res(db);
+          };
+          req.onerror = () => { _idbP = null; res(null); };
+          req.onblocked = () => res(null);
+        } catch (e) { _idbP = null; res(null); }
+      });
+      return _idbP;
+    }
+    function idbGet(key) {
+      return idbOpen().then(db => {
+        if (!db) return null;
+        return new Promise(res => {
+          try {
+            const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(String(key));
+            req.onsuccess = () => res(req.result && 'v' in req.result ? req.result.v : null);
+            req.onerror = () => res(null);
+          } catch (e) { res(null); }
+        });
+      }).catch(() => null);
+    }
+    function idbSet(key, val) {
+      return idbOpen().then(db => {
+        if (!db) return false;
+        return new Promise(res => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const st = tx.objectStore(IDB_STORE);
+            st.put({ k: String(key), v: val, ts: Date.now() });
+            const cntReq = st.count();
+            cntReq.onsuccess = () => {
+              let drop = (cntReq.result || 0) - IDB_MAX;
+              if (drop <= 0) return;
+              try {
+                const cur = st.index('ts').openCursor();
+                cur.onsuccess = () => {
+                  const c = cur.result;
+                  if (c && drop > 0) { c.delete(); drop--; c.continue(); }
+                };
+              } catch (e) {}
+            };
+            tx.oncomplete = () => res(true);
+            tx.onerror = () => res(false);
+            tx.onabort = () => res(false);
+          } catch (e) { res(false); }
+        });
+      }).catch(() => false);
+    }
 
     // ลิงก์แบบ .../rai-oy/?k=รหัส : จำรหัสแล้วลบออกจากแถบที่อยู่
     (function () {
@@ -39,7 +105,7 @@
     // ===== เวอร์ชันแอป (15 พ.ย. 69): GitHub Action แทน __BUILD__ ด้วย ปีเดือนวันชั่วโมงนาที(ไทย)-commit ก่อนขึ้น Pages =====
     const APP_BUILD = '__BUILD__';
     let apiBusy = 0;
-    const API_BG = /^(get[A-Z]\w*|weatherForecast|soilWeather|rainDaily|rainClimate|rockThumbs|chatPhotos)$/; // อ่านเบื้องหลัง ไม่กันการอัปเดต (บันทึก/AI กัน)
+    const API_BG = /^(get[A-Z]\w*|weatherForecast|soilWeather|rainDaily|rainClimate|rockThumbs|chatPhotos|chatThumbs)$/; // อ่านเบื้องหลัง ไม่กันการอัปเดต (บันทึก/AI กัน)
     // สลับแอประหว่างรอ AI (19 พ.ย. 69): iOS พักหน้าเว็บ คำขอหลุด แต่ Apps Script ทำต่อจนเสร็จและเก็บผลตาม rid → กลับมาแล้วไปเอาผล (getResult) ไม่ขึ้น "เชื่อมต่อไม่ได้"
     let pageHidAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) pageHidAt = Date.now(); });
     const API_KEEP = /^(chatParse|chatBillRead|readBill|chatApply|vehSave|partOp)$/;
@@ -8579,19 +8645,45 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       all.forEach(it => { counts[it.cat] = (counts[it.cat] || 0) + 1; });
       const active = VEH_ALBUM_CATS.includes(vehAlbumCat) ? vehAlbumCat : VEH_ALBUM_CATS[0];
       const list = all.filter(it => it.cat === active);
-      const need = [...new Set(list.map(it => it.photoId).filter(id => !(id in photoCache) && !vehAlbumLoading.has(id)))];
+      const need = [...new Set(list.map(it => it.photoId).filter(id => !(id in photoCache) && !(id in photoThumbCache) && !vehAlbumLoading.has(id)))];
       if (need.length) {
         need.forEach(id => vehAlbumLoading.add(id));
-        for (let i = 0; i < need.length; i += 10) { // ยิงทีละ ≤10 รูป กันหลังบ้านตัด/หมดเวลา
-          const part = need.slice(i, i + 10);
-          callApi('chatPhotos', [part]).then(r => {
-            part.forEach(id => { photoCache[id] = (r || {})[id] || ''; vehAlbumLoading.delete(id); });
-            if ($('assetHistModal') && $('assetHistModal').classList.contains('show') && vehCur === a.name) vehRender();
-          }).catch(() => { part.forEach(id => vehAlbumLoading.delete(id)); });
-        }
+        const refreshAlb = () => { if ($('assetHistModal') && $('assetHistModal').classList.contains('show') && vehCur === a.name) vehRender(); };
+        Promise.all(need.map(id => Promise.all([idbGet('ph_full_' + id), idbGet('ph_th_' + id)]).then(([f, t]) => ({ id, f, t })))).then(res => {
+          const miss = [];
+          let hit = false;
+          res.forEach(({ id, f, t }) => {
+            if (f) { photoCache[id] = f; vehAlbumLoading.delete(id); hit = true; }
+            else if (t) { photoThumbCache[id] = t; vehAlbumLoading.delete(id); hit = true; }
+            else miss.push(id);
+          });
+          if (hit) refreshAlb();
+          for (let i = 0; i < miss.length; i += 10) { // ยิงทีละ ≤10 รูป กันหลังบ้านตัด/หมดเวลา
+            const part = miss.slice(i, i + 10);
+            callApi('chatThumbs', [part]).then(r => {
+              part.forEach(id => {
+                const b64 = (r || {})[id] || '';
+                photoThumbCache[id] = b64;
+                if (b64) idbSet('ph_th_' + id, b64);
+                vehAlbumLoading.delete(id);
+              });
+              refreshAlb();
+            }).catch(() => callApi('chatPhotos', [part]).then(r => {
+              part.forEach(id => {
+                const b64 = (r || {})[id] || '';
+                photoCache[id] = b64;
+                if (b64) idbSet('ph_full_' + id, b64);
+                vehAlbumLoading.delete(id);
+              });
+              refreshAlb();
+            }).catch(() => { part.forEach(id => vehAlbumLoading.delete(id)); }));
+          }
+        });
       }
-      const nMiss = list.filter(it => it.photoId in photoCache && !photoCache[it.photoId]).length;
-      const shown = list.filter(it => !(it.photoId in photoCache) || photoCache[it.photoId]);
+      const hasPic = id => (id in photoCache) || (id in photoThumbCache);
+      const getPic = id => (id in photoCache ? photoCache[id] : photoThumbCache[id]);
+      const nMiss = list.filter(it => hasPic(it.photoId) && !getPic(it.photoId)).length;
+      const shown = list.filter(it => !hasPic(it.photoId) || getPic(it.photoId));
       const tabs = VEH_ALBUM_CATS.map(c => `<button type="button" class="vh-alb-tab${c === active ? ' on' : ''}" onclick="vehAlbumCat='${qa(c)}';vehRender()"><span>${esc(c)}</span><span class="vh-alb-cnt">${counts[c] || 0}</span></button>`).join('');
       const groupsMap = new Map();
       shown.forEach(it => {
@@ -8601,7 +8693,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       });
       const groups = [...groupsMap.values()].sort((x, y) => (y.iso || '').localeCompare(x.iso || ''));
       const renderItem = it => {
-        const inner = !(it.photoId in photoCache) ? '⏳' : `<img src="data:image/jpeg;base64,${photoCache[it.photoId]}" alt="${esc(it.cat)}">`;
+        const inner = !hasPic(it.photoId) ? '⏳' : `<img src="data:image/jpeg;base64,${getPic(it.photoId)}" alt="${esc(it.cat)}">`;
         const cleanDet = String(it.detail || '').replace(/\[หมวด:[^\]]+\]\s*/g, '').trim();
         const detShort = cleanDet && cleanDet !== it.cat ? (cleanDet.length > 36 ? cleanDet.slice(0, 36) + '…' : cleanDet) : it.cat;
         const phTitle = [it.iso ? thDate(it.iso) : '', detShort].filter(Boolean).join(' · ');
@@ -8609,7 +8701,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       };
       const groupsHtml = groups.map(g => {
         const dateLbl = g.iso ? thDate(g.iso) : 'ไม่ระบุวันที่';
-        const shops = [...new Set(g.items.map(it => it.shop).filter(Boolean))].slice(0, 2);
+        const shops = [...new Set(g.items.map(it => it.shop).filter(s => s && /[\u0E00-\u0E7F]/.test(s)))].slice(0, 2);
         const hdTxt = [dateLbl, shops.join(', '), `${g.items.length} รูป`].filter(Boolean).join(' · ');
         return `<div class="vh-alb-date">${esc(hdTxt)}</div><div class="vh-alb-grid">${g.items.map(renderItem).join('')}</div>`;
       }).join('');
@@ -9953,7 +10045,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
     const thImgs = th => (th || []).length ? `<div class="ch-th">${th.map(t => `<img src="data:image/jpeg;base64,${t}" alt="รูปหน้างาน">`).join('')}</div>` : '';
 
     // ดูรูปเต็มที่เก็บใน Drive (โหลดตอนแตะ ไม่ฝังในข้อมูลหลัก)
-    const photoCache = {};
+    const photoCache = {}, photoThumbCache = {};
     let phZoom = 1, phCurIds = [], phCurOpts = null;
     function phSetZoom(z) {
       phZoom = Math.max(1, Math.min(4, Math.round(z * 10) / 10));
@@ -9990,15 +10082,41 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
         const catBar = phCurOpts && phCurOpts.logId
           ? `<div class="ph-bar"><select id="phCatSel" class="ph-sel" aria-label="เลือกหมวดรูป">${VEH_ALBUM_CATS.map(c => `<option value="${esc(c)}"${c === phCurOpts.cat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select><button type="button" class="ph-btn" onclick="phMoveCat('${qa(phCurOpts.logId)}')">ย้ายหมวด</button></div>`
           : '';
-        const imgs = ids.map(id => !(id in photoCache) ? '<div class="text-muted p-3">⏳ กำลังโหลดรูป…</div>'
-          : photoCache[id] ? `<div class="ph-stage mb-2"><img src="data:image/jpeg;base64,${photoCache[id]}" style="width:${Math.round(phZoom * 100)}%" alt="รูปหน้างาน"></div>` : '<div class="text-muted p-3">ไม่พบรูป (อาจถูกลบจาก Drive)</div>').join('');
+        const imgs = ids.map(id => {
+          const full = photoCache[id], th = photoThumbCache[id];
+          if (full) return `<div class="ph-stage mb-2"><img src="data:image/jpeg;base64,${full}" style="width:${Math.round(phZoom * 100)}%" alt="รูปหน้างาน"></div>`;
+          if (th) return `<div class="ph-stage mb-2"><img src="data:image/jpeg;base64,${th}" style="width:${Math.round(phZoom * 100)}%" alt="รูปหน้างาน"></div>`;
+          if (id in photoCache) return '<div class="text-muted p-3">ไม่พบรูป (อาจถูกลบจาก Drive)</div>';
+          return '<div class="text-muted p-3">⏳ กำลังโหลดรูป…</div>';
+        }).join('');
         $('phBody').innerHTML = zoomBar + catBar + imgs;
       };
       draw(); const pm = $('photoModal'); if (!$('vhShop')) pm.style.zIndex = ''; bootstrap.Modal.getOrCreateInstance(pm).show();
       setTimeout(() => { const bd = document.querySelectorAll('.modal-backdrop'); if (bd.length) bd[bd.length - 1].style.zIndex = 1070; }, 60); // เปิดซ้อนบนหน้าประวัติรถ ต้องอยู่เหนือหน้านั้น
       const need = ids.filter(id => !(id in photoCache));
-      if (need.length) callApi('chatPhotos', [need]).then(r => { need.forEach(id => { photoCache[id] = (r || {})[id] || ''; }); draw(); })
-        .catch(e => { $('phBody').innerHTML = `<div class="text-danger p-3">❌ ${esc(e.message)}</div>`; });
+      if (need.length) {
+        Promise.all(need.map(id => Promise.all([idbGet('ph_full_' + id), !(id in photoThumbCache) ? idbGet('ph_th_' + id) : Promise.resolve(null)]).then(([f, t]) => ({ id, f, t })))).then(res => {
+          if (phCurIds !== ids) return;
+          const miss = [];
+          let hit = false;
+          res.forEach(({ id, f, t }) => {
+            if (f) { photoCache[id] = f; hit = true; }
+            else { if (t) { photoThumbCache[id] = t; hit = true; } miss.push(id); }
+          });
+          if (hit) draw();
+          if (miss.length) {
+            callApi('chatPhotos', [miss]).then(r => {
+              if (phCurIds !== ids) return;
+              miss.forEach(id => {
+                const b64 = (r || {})[id] || '';
+                photoCache[id] = b64;
+                if (b64) idbSet('ph_full_' + id, b64);
+              });
+              draw();
+            }).catch(e => { if (phCurIds === ids && !ids.some(id => photoCache[id] || photoThumbCache[id])) $('phBody').innerHTML = `<div class="text-danger p-3">❌ ${esc(e.message)}</div>`; });
+          }
+        });
+      }
     }
 
     // ---- ถามจากประวัติงาน (รอบ 2): สรุปทั้งไร่ในเครื่อง ส่งไปใน ctx.stats (ไม่ส่งทุกแถว) ----
@@ -14335,7 +14453,7 @@ Export.table.toDrive({
     // ดูภาพดาวเทียม (จุดอ่อน/น้ำขัง) = ซ่อนพื้นที่เสียหายที่วาดไว้ให้อัตโนมัติ (18 พ.ย. 69 ผู้ใช้: ปิดที่วาดไฟไหม้ไม่ได้ บังจุดอ่อน) · ปุ่มในแถบเปิดกลับได้
     let fmDmgShow = (() => { try { return localStorage.getItem('raioy_dmgshow') !== '0'; } catch (e) { return true; } })(); // จำค่าที่ผู้ใช้เลือกไว้ทุกแท็บ จนกว่าจะกดเปลี่ยน (18 พ.ย.)
     const fmDmgHidden = () => fmSatOn && !fmDmgShow; // สีปกติ = เริ่มแสดง · จุดอ่อน/น้ำขัง = เริ่มซ่อน · ทุกโหมดมีปุ่มเปิดปิด
-    let fmSatOn = false, fmSatMode = 'n', fmSatWant = false, fmSatExp = false, fmSatLayer = null, fmSatDate = {}, fmSatOv = {};
+    let fmSatOn = false, fmSatMode = 'n', fmSatWant = false, fmSatExp = false, fmSatLayer = null, fmSatDate = {}, fmSatOv = {}, fmSatTok = 0, fmSatProg = { done: 0, tot: 0 };
     function fmSyncBars() {
       const m = $('farmMapModal'), full = !!(m && m.classList.contains('fm-full'));
       const hide = !full && !!(fmSel || fmSpot || fmEdit || kmItems || fmTools || fmPinForm || fmPinMove) && !fmSheetMin;
@@ -14361,25 +14479,27 @@ Export.table.toDrive({
       $('fmSatBtn').classList.toggle('on', fmSatOn); $('farmMapModal').classList.toggle('fm-sat-ui', fmSatOn); $('fmMap').classList.toggle('fm-saton', fmSatOn);
       if (fmSatOn && fmRain) fmRainToggle();
       if (fmSatOn && !fmSheetMin) fmSheetSet(true);
-      if (!fmSatOn) { fmSatExp = false; fmSatDate = {}; if (fmSatLayer) fmSatLayer.clearLayers(); fmSatOv = {}; fmSyncBars(); fmRender(); return; }
+      if (!fmSatOn) { fmSatTok++; fmSatProg = { done: 0, tot: 0 }; fmSatExp = false; fmSatDate = {}; if (fmSatLayer) fmSatLayer.clearLayers(); fmSatOv = {}; fmSyncBars(); fmRender(); return; }
       fmSyncBars();
       satEnsure(() => { fmSatBarHtml(); fmSyncBars(); fmRender(); fmSatDraw(); });
     }
-    function fmSatSetMode(m) { fmSatMode = m; fmRender(); if (m === 'f') soilLoad(); fmSatBarHtml(); fmSatDraw(); fmPanel(true); }
+    function fmSatSetMode(m) { fmSatTok++; fmSatMode = m; fmRender(); if (m === 'f') soilLoad(); fmSatBarHtml(); fmSatDraw(); fmPanel(true); }
     function fmSatBarHtml() {
       const sb = $('fmSatBar'); if (!sb) return;
       const W = fmSatMode === 'w', F = fmSatMode === 'f', B = fmSatMode === 'b', latest = (satData.sat || []).reduce((m, r) => r[0] > m ? r[0] : m, '');
       const mLbl = B ? 'แห้งลง' : F ? 'น้ำขัง 2 ปี' : W ? 'จุดอ่อน' : 'สีปกติ';
       const dTxt = F ? (spotBusy ? 'กำลังสร้างภาพ…' : '2 ปีย้อนหลัง') : 'ภาพ ' + (latest ? satDs(latest) : '-');
       const strip = B ? 'linear-gradient(90deg,#9E100A,#F05A14,#E5E7EB)' : F ? 'linear-gradient(90deg,#9ECCFF,#5A9EF2,#1F6BD9,#0D3A9E)' : W ? 'linear-gradient(90deg,#CC261F,#F58C33,#EDE6B8,#2E8C38)' : 'linear-gradient(90deg,#A0703A,#D9A23A,#F2D94D,#B9C64A,#62A045,#2E7D32)';
+      const loadHtml = fmSatProg.tot > 0 && fmSatProg.done < fmSatProg.tot
+        ? `<div class="fm-sat-load" style="font-size:12px;color:#1F5E3B;font-weight:600;padding:4px 2px 2px">⏳ กำลังโหลดภาพ... (${fmSatProg.done}/${fmSatProg.tot} แปลง)</div>` : '';
       sb.classList.toggle('is-min', !fmSatExp);
       const modes = `<div class="fm-sat-top"><div class="fm-rseg fm-sat-mseg"><button type="button" class="${fmSatMode === 'n' ? 'on' : ''}" onclick="fmSatSetMode('n')">สีปกติ</button><button type="button" class="${W ? 'on' : ''}" onclick="fmSatSetMode('w')">จุดอ่อน</button><button type="button" class="${F ? 'on' : ''}" onclick="fmSatSetMode('f')">น้ำขัง</button><button type="button" class="${B ? 'on' : ''}" onclick="fmSatSetMode('b')">แห้งลง</button></div><button type="button" class="fm-sat-tgl" aria-expanded="${fmSatExp ? 'true' : 'false'}" onclick="fmSatExp=!fmSatExp;fmSatBarHtml()">${fmSatExp ? '▾ ย่อ' : '▴ ข้อมูล'}</button></div>`;
       if (!fmSatExp) {
-        sb.innerHTML = `${modes}<div class="fm-sat-strip" style="background:${strip}"></div>`;
+        sb.innerHTML = `${modes}${loadHtml}<div class="fm-sat-strip" style="background:${strip}"></div>`;
         fmSyncBars();
         return;
       }
-      sb.innerHTML = `${modes}<div class="fm-sat-head"><div class="fm-sat-info"><span class="fm-sat-mode">🛰️ ${mLbl}</span><span class="fm-sat-date">${dTxt}</span></div></div>
+      sb.innerHTML = `${modes}${loadHtml}<div class="fm-sat-head"><div class="fm-sat-info"><span class="fm-sat-mode">🛰️ ${mLbl}</span><span class="fm-sat-date">${dTxt}</span></div></div>
         ${(gData.damages || []).some(x => pPath(x.boundary).length >= 3) ? `<button type="button" class="fm-dmgtg" onclick="fmDmgShow=!fmDmgShow;try{localStorage.setItem('raioy_dmgshow',fmDmgShow?'1':'0')}catch(e){};fmRender();fmSatBarHtml()"><span>🔥 แสดงรอยเสียหายที่วาดไว้</span><span class="fm-sw ${fmDmgShow ? 'on' : ''}"></span></button>` : ''}
         ${B ? burnBarHtml() : F ? `<div class="fm-sat-strip" style="background:${strip}"></div><div class="sat-key1"><span><i style="background:#9ECCFF"></i>1 ครั้ง</span><span><i style="background:#5A9EF2"></i>2</span><span><i style="background:#1F6BD9"></i>3–4</span><span><i style="background:#0D3A9E"></i>5+</span><span><i style="background:#8C8C8C"></i>ข้อมูลน้อย</span></div><div class="fm-sat-note">นับเฉพาะตอนอ้อยเล็ก/หลังตัด · สีเข้ม = แอ่งน้ำขังบ่อย</div>`
         : W ? `<div class="fm-sat-strip" style="background:${strip}"></div><div class="sat-key1"><span><i style="background:#CC261F"></i>อ่อนมาก</span><span><i style="background:#F58C33"></i>อ่อนกว่า</span><span><i style="background:#EDE6B8"></i>ปกติ</span><span><i style="background:#2E8C38"></i>ดีกว่า</span></div>`
@@ -14388,15 +14508,41 @@ Export.table.toDrive({
     }
     function fmSatDraw() {
       if (!fmMap || !fmSatOn || !satInfo) return;
+      const tok = ++fmSatTok, mode = fmSatMode;
       if (!fmSatLayer) { fmMap.createPane('satPane', fmMap.getPane('rotatePane') || undefined).style.zIndex = 390; fmSatLayer = L.layerGroup().addTo(fmMap); }   // ต้องอยู่ใน rotatePane (leaflet-rotate) ไม่งั้นภาพเลื่อนหลุดจอ
       if (!fmMap._satFix) { fmMap._satFix = 1; // ภาพดาวเทียมเลื่อนหลังซูม/หมุน (18 พ.ย. 69 ผู้ใช้: ซูมเข้าออกไม่ค่อยตรง) → วางตำแหน่งใหม่ทุกครั้งที่ซูม/หมุน/เลื่อนเสร็จ
         fmMap.on('zoomend moveend viewreset rotate resize', () => Object.values(fmSatOv).forEach(o => { try { o && o._reset && o._reset(); } catch (e) {} })); }
       fmSatLayer.clearLayers(); fmSatOv = {};
-      const W = fmSatMode === 'w';
-      satInfo.items.forEach(x => {
-        if ((!x.last && fmSatMode !== 'f') || x.pts.length < 3 || (x.land && !fmShowLands)) return;
-        fmSatOne(x);
+      const list = satInfo.items.filter(x => {
+        if ((!x.last && mode !== 'f') || x.pts.length < 3 || (x.land && !fmShowLands)) return false;
+        if (mode === 'b' && (!burnPairOf(x) || x.land)) return false;
+        return true;
       });
+      let vb = null; try { vb = fmMap.getBounds(); } catch (e) {}
+      const inView = [], outView = [];
+      list.forEach(x => {
+        let hit = false;
+        if (vb) { try { hit = vb.intersects(L.latLngBounds(x.pts)); } catch (e) {} }
+        (hit ? inView : outView).push(x);
+      });
+      fmSatProg = { done: 0, tot: list.length };
+      fmSatBarHtml();
+      const stepDone = () => {
+        if (tok !== fmSatTok) return;
+        fmSatProg.done++;
+        fmSatBarHtml();
+      };
+      inView.forEach(x => fmSatOne(x, tok, mode, stepDone));
+      if (outView.length) {
+        let idx = 0;
+        const pump = () => {
+          if (tok !== fmSatTok || !fmSatOn) return;
+          const end = Math.min(idx + 10, outView.length);
+          for (; idx < end; idx++) fmSatOne(outView[idx], tok, mode, stepDone);
+          if (idx < outView.length) setTimeout(pump, 80);
+        };
+        setTimeout(pump, inView.length ? 120 : 0);
+      }
     }
     // วางภาพของแปลงเดียว ตามวันที่ที่เลือกไว้ (ไม่เลือก = ภาพล่าสุด) · เปลี่ยนวันที่ = เปลี่ยนเฉพาะแปลงนั้นทันที
     const spotWait = {}, spotHave = {}; let spotQ = [], spotT = null, spotBusy = 0;
@@ -14426,30 +14572,61 @@ Export.table.toDrive({
       const done = r => { spotBusy--; ids.forEach(id => { const v = (r && r[id]) || ''; if (v) spotHave[id] = v; spotStatSet(id, r ? v : null); const w = spotWait[id] || []; delete spotWait[id]; w.forEach(f => f(v)); }); if ($('fmSatBar') && fmSatMode === 'f') fmSatBarHtml(); };
       callApi('getWaterSpots', [ids]).then(done).catch(() => done(null));
     }
-    function fmSatOne(x) {
-      if (fmSatMode === 'b') {
-        const pr = burnPairOf(x); if (!pr || x.land) return;
-        burnImg(x, pr, r => {
-          if (!r || !fmSatOn || fmSatMode !== 'b') return;
-          if (fmSatOv[x.key]) fmSatLayer.removeLayer(fmSatOv[x.key]);
-          if (r.img) fmSatOv[x.key] = L.imageOverlay(r.img, L.latLngBounds(x.pts), { pane: 'satPane', interactive: false }).addTo(fmSatLayer);
-          fmLabels(); fmSatBarHtml(); if (fmSel && fmSel.id === x.id) fmPanel(true);
+    function fmSatOne(x, tok, mode, onDone) {
+      const done = onDone || (() => {});
+      const curTok = tok !== undefined ? tok : fmSatTok, curMode = mode || fmSatMode;
+      const alive = () => curTok === fmSatTok && fmSatOn && fmSatMode === curMode;
+      if (curMode === 'b') {
+        const pr = burnPairOf(x); if (!pr || x.land) return done();
+        const ck = 'sat_' + x.id + '_' + pr.B + '_b', bk = x.id + '|' + pr.A + '|' + pr.B;
+        const applyB = r => {
+          if (!alive()) return;
+          if (r && r.img) {
+            if (fmSatOv[x.key]) fmSatLayer.removeLayer(fmSatOv[x.key]);
+            fmSatOv[x.key] = L.imageOverlay(r.img, L.latLngBounds(x.pts), { pane: 'satPane', interactive: false }).addTo(fmSatLayer);
+          }
+          if (r) { fmLabels(); if (fmSel && fmSel.id === x.id) fmPanel(true); }
+          done();
+        };
+        if (burnRes[bk]) return applyB(burnRes[bk]);
+        idbGet(ck).then(cached => {
+          if (!alive()) return;
+          if (cached && cached.A === pr.A && cached.B === pr.B) { burnRes[bk] = cached; burnMemo(x, cached); return applyB(cached); }
+          burnImg(x, pr, r => { if (r) idbSet(ck, r); applyB(r); });
         });
         return;
       }
-      if (fmSatMode === 'f') {
-        spotImg(x.id, img => {
-          if (!img || !fmSatOn || fmSatMode !== 'f') return;
-          if (fmSatOv[x.key]) fmSatLayer.removeLayer(fmSatOv[x.key]);
-          fmSatOv[x.key] = L.imageOverlay(img, L.latLngBounds(x.pts), { pane: 'satPane', interactive: false }).addTo(fmSatLayer);
+      if (curMode === 'f') {
+        const ck = 'sat_' + x.id + '_2y_f';
+        const applyF = img => {
+          if (!alive()) return;
+          if (img) {
+            if (fmSatOv[x.key]) fmSatLayer.removeLayer(fmSatOv[x.key]);
+            fmSatOv[x.key] = L.imageOverlay(img, L.latLngBounds(x.pts), { pane: 'satPane', interactive: false }).addTo(fmSatLayer);
+          }
+          done();
+        };
+        if (spotHave[x.id] !== undefined) return applyF(spotHave[x.id]);
+        idbGet(ck).then(cached => {
+          if (!alive()) return;
+          if (cached) { spotHave[x.id] = cached; spotStatSet(x.id, cached); return applyF(cached); }
+          spotImg(x.id, img => { if (img) idbSet(ck, img); applyF(img); });
         });
         return;
       }
-      const W = fmSatMode === 'w', d = fmSatDate[x.key] || x.last.d;
-      satImg(x, d, W, img => {
-        if (!img || !fmSatOn || fmSatMode !== (W ? 'w' : 'n') || (fmSatDate[x.key] || x.last.d) !== d) return;
-        if (fmSatOv[x.key]) fmSatLayer.removeLayer(fmSatOv[x.key]);
-        fmSatOv[x.key] = L.imageOverlay(img, L.latLngBounds(x.pts), { pane: 'satPane', interactive: false, className: 'fm-sat-img' }).addTo(fmSatLayer);
+      const W = curMode === 'w', d = fmSatDate[x.key] || x.last.d, ck = 'sat_' + x.id + '_' + d + '_' + curMode;
+      const applyNW = img => {
+        if (!alive() || (fmSatDate[x.key] || x.last.d) !== d) return;
+        if (img) {
+          if (fmSatOv[x.key]) fmSatLayer.removeLayer(fmSatOv[x.key]);
+          fmSatOv[x.key] = L.imageOverlay(img, L.latLngBounds(x.pts), { pane: 'satPane', interactive: false, className: 'fm-sat-img' }).addTo(fmSatLayer);
+        }
+        done();
+      };
+      idbGet(ck).then(cached => {
+        if (!alive() || (fmSatDate[x.key] || x.last.d) !== d) return;
+        if (cached) return applyNW(cached);
+        satImg(x, d, W, img => { if (img) idbSet(ck, img); applyNW(img); });
       });
     }
     // ===== 🔥 รอยไหม้จากดาวเทียม (18 พ.ย. 69) — คู่ภาพใส ก่อน/หลัง · จุดที่ NBR ตกมากกว่าค่ากลางของแปลงในคู่เดียวกัน ≥ 0.08 (และ ≥ 0.06)

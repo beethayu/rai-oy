@@ -3299,6 +3299,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 #assetHistModal .vh-alb-tab.on { background: #1F5E3B; border-color: #1F5E3B; color: #fff; }
 #assetHistModal .vh-alb-cnt { font-size: 13px; font-weight: 700; padding: 0 6px; border-radius: 999px; background: rgba(0,0,0,.08); }
 #assetHistModal .vh-alb-tab.on .vh-alb-cnt { background: rgba(255,255,255,.22); color: #fff; }
+#assetHistModal .vh-alb-date { font-size: 13px; font-weight: 700; color: #374151; margin: 10px 0 6px; }
+#assetHistModal .vh-alb-date:first-child { margin-top: 2px; }
 #assetHistModal .vh-alb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 #assetHistModal .vh-alb-item { position: relative; aspect-ratio: 1; min-height: 44px; padding: 0; border: 1px solid #DCE3DC; border-radius: 10px; overflow: hidden; background: #F1F5F2; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #4B5563; }
 #assetHistModal .vh-alb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -8552,8 +8554,10 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       (gData.assetLogs || []).forEach(l => {
         if (l.asset_name !== name || !l.photo_id) return;
         const cat = vehAlbumCatOf(l);
+        const iso = beToISO(String(l.timestamp || '').split(' ')[0]);
+        const shop = vehShop(l.detail);
         String(l.photo_id).split(',').map(x => x.trim()).filter(Boolean).forEach(pid => {
-          out.push({ logId: l.log_id, photoId: pid, cat, detail: l.detail || '', date: l.timestamp || '' });
+          out.push({ logId: l.log_id, photoId: pid, cat, detail: l.detail || '', date: l.timestamp || '', iso, shop });
         });
       });
       return out;
@@ -8589,11 +8593,28 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const nMiss = list.filter(it => it.photoId in photoCache && !photoCache[it.photoId]).length;
       const shown = list.filter(it => !(it.photoId in photoCache) || photoCache[it.photoId]);
       const tabs = VEH_ALBUM_CATS.map(c => `<button type="button" class="vh-alb-tab${c === active ? ' on' : ''}" onclick="vehAlbumCat='${qa(c)}';vehRender()"><span>${esc(c)}</span><span class="vh-alb-cnt">${counts[c] || 0}</span></button>`).join('');
+      const groupsMap = new Map();
+      shown.forEach(it => {
+        const key = it.iso || '';
+        if (!groupsMap.has(key)) groupsMap.set(key, { iso: key, items: [] });
+        groupsMap.get(key).items.push(it);
+      });
+      const groups = [...groupsMap.values()].sort((x, y) => (y.iso || '').localeCompare(x.iso || ''));
+      const renderItem = it => {
+        const inner = !(it.photoId in photoCache) ? '⏳' : `<img src="data:image/jpeg;base64,${photoCache[it.photoId]}" alt="${esc(it.cat)}">`;
+        const cleanDet = String(it.detail || '').replace(/\[หมวด:[^\]]+\]\s*/g, '').trim();
+        const detShort = cleanDet && cleanDet !== it.cat ? (cleanDet.length > 36 ? cleanDet.slice(0, 36) + '…' : cleanDet) : it.cat;
+        const phTitle = [it.iso ? thDate(it.iso) : '', detShort].filter(Boolean).join(' · ');
+        return `<button type="button" class="vh-alb-item" aria-label="ดูรูป ${esc(phTitle)}" onclick="viewPhotos('${qa(phTitle)}','${qa(it.photoId)}',{logId:'${qa(it.logId)}',cat:'${qa(it.cat)}'})">${inner}</button>`;
+      };
+      const groupsHtml = groups.map(g => {
+        const dateLbl = g.iso ? thDate(g.iso) : 'ไม่ระบุวันที่';
+        const shops = [...new Set(g.items.map(it => it.shop).filter(Boolean))].slice(0, 2);
+        const hdTxt = [dateLbl, shops.join(', '), `${g.items.length} รูป`].filter(Boolean).join(' · ');
+        return `<div class="vh-alb-date">${esc(hdTxt)}</div><div class="vh-alb-grid">${g.items.map(renderItem).join('')}</div>`;
+      }).join('');
       const grid = list.length
-        ? `<div class="vh-alb-grid">${shown.map(it => {
-            const inner = !(it.photoId in photoCache) ? '⏳' : `<img src="data:image/jpeg;base64,${photoCache[it.photoId]}" alt="${esc(it.cat)}">`;
-            return `<button type="button" class="vh-alb-item" aria-label="ดูรูป ${esc(it.cat)}" onclick="viewPhotos('${qa(eqS(a.name) + ' · ' + it.cat)}','${qa(it.photoId)}',{logId:'${qa(it.logId)}',cat:'${qa(it.cat)}'})">${inner}</button>`;
-          }).join('')}</div>${nMiss ? `<div class="vh-alb-empty">⚠️ โหลดรูปไม่ได้ ${nMiss} รูป (อาจถูกลบจาก Drive)</div>` : ''}`
+        ? `${groupsHtml}${nMiss ? `<div class="vh-alb-empty">⚠️ โหลดรูปไม่ได้ ${nMiss} รูป (อาจถูกลบจาก Drive)</div>` : ''}`
         : `<div class="vh-alb-empty">ยังไม่มีรูปในหมวดนี้ · กด "+ เพิ่มรูป" ได้เลย</div>`;
       return `<div class="vh-cd" id="vhAlbumCard"><div class="vh-alb-hd"><div class="vh-k" style="margin:0">📷 อัลบั้มรูปคันนี้</div><button type="button" class="vh-alb-add" id="vhAlbAddBtn" onclick="vehAlbumCam()">+ เพิ่มรูป</button></div><div class="vh-alb-tabs">${tabs}</div>${grid}</div>`;
     }
@@ -8612,11 +8633,12 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
     function vehBill() { billFor = vehCur; hideModal('assetHistModal'); pickBill(false); }
     // ปิดตัวเลือกรูปโดยไม่เลือก (iOS 16.4+ ส่ง cancel) = กลับหน้ารถเดิม ไม่ค้างหน้าหลัก
     document.addEventListener('DOMContentLoaded', () => { const f = $('billFile'); if (f) f.addEventListener('cancel', () => { if (billFor && !billDraft) { const b = billFor; billFor = ''; setTimeout(() => vehOpen(b), 350); } }); });
+    const isVehShopAppt = txt => /(เข้าอู่|เข้าร้าน|ไปร้าน|ไปอู่|เอารถไปซ่อม)/.test(String(txt || '')) && !/(เสร็จก่อน|รับคนงาน)/.test(String(txt || ''));
     function vehApptDone(id, went) {
       const r = (gData.reminders || []).find(x => x.rem_id === id); if (!r) return;
       if (!went) { if (!confirm('ยกเลิกนัดนี้?')) return; return remDo('del', id).then(vehRender); }
       if (/^อยู่ร้าน:/.test(r.on_event || '')) return remDo('done', id).then(vehRender); // โทรเช็คแล้ว → เลื่อนไปสัปดาห์หน้า (รับรถแล้วปิดเอง)
-      const txt = String(r.text).split(' · ').slice(1).join(' · ') || r.text, shopy = /ร้าน|อู่|ช่าง|ซ่อม|เช็ค/.test(txt), m = txt.match(/(?:ร้าน|อู่)\s*(\S+)/);
+      const txt = String(r.text).split(' · ').slice(1).join(' · ') || r.text, shopy = isVehShopAppt(txt), m = txt.match(/(?:ร้าน|อู่)\s*(\S+)/);
       const op = { fn: 'asset', asset: vehCur, event: shopy ? 'ซ่อม' : 'บันทึก', detail: txt.replace(/^เอา(รถ)?ไป/, ''), shop: shopy && m ? m[1] : '', place: '', date: isoToBE(todayISO()), plates: [], photo_ids: [], state: shopy ? 'at_shop' : '' };
       call('chatApply', [[op, { fn: 'remdone', id }], 'VA' + Date.now()], d => { init(d); vehRender(); }, null, null, () => vehRender());
     }
@@ -8898,14 +8920,21 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       const appts = vehRems(a).filter(r => (!r.repeat || /^อยู่ร้าน:/.test(r.on_event || '')) && beToISO(r.date)).sort((x, y) => beToISO(x.date).localeCompare(beToISO(y.date)));
       if (appts.length) h += `<div class="vh-cd warn"><div class="vh-k">นัด / เตือน คันนี้</div>${appts.map(r => {
         const iso = beToISO(r.date), n = dayDiff(todayISO(), iso), txt = String(r.text).replace(new RegExp('^\\s*(' + [a.name, eqS(a.name)].map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\s*·?\\s*', 'i'), '');
-        const call1 = /^อยู่ร้าน:/.test(r.on_event || ''), go = call1 ? 'โทรแล้ว' : /ร้าน|อู่|ช่าง|ซ่อม|เช็ค/.test(txt) ? 'ไปแล้ว รถอยู่ร้าน' : 'ทำแล้ว';
+        const call1 = /^อยู่ร้าน:/.test(r.on_event || ''), shopGo = !call1 && isVehShopAppt(txt), go = call1 ? 'โทรแล้ว' : shopGo ? 'ไปแล้ว รถอยู่ร้าน' : '✓ ทำแล้ว';
+        const doneAct = (call1 || shopGo) ? `vehApptDone('${qa(r.rem_id)}',1)` : `remDo('done','${qa(r.rem_id)}',this).then(vehRender)`;
         return `<div class="vh-row"><div class="vh-dt"><b class="tabular">${dShort(iso)}</b><small class="tabular" style="color:${urgCol(urgDay(n))};font-weight:${n <= 30 ? '700' : '600'}">${n <= 7 ? '🔴 ' : n <= 30 ? '⚠️ ' : ''}${n === 0 ? 'วันนี้' : n === 1 ? 'พรุ่งนี้' : n < 0 ? 'เลย ' + (-n) + ' วัน' : 'อีก ' + n + ' วัน'}</small></div><div class="vh-tx"><span class="vh-tg o">${call1 ? "โทรเช็ค" : "นัด"}</span><div class="vh-main">${esc(txt)}</div>
-          ${n <= 0 && vehRowOpen !== r.rem_id ? `<button type="button" class="bigbtn bigbtn-main vh-go" onclick="vehApptDone('${qa(r.rem_id)}',1)">${go}</button>` : ''}</div>${dots(r.rem_id)}
-          ${ACT(r.rem_id, `<button type="button" class="bigbtn bigbtn-main" onclick="vehApptDone('${qa(r.rem_id)}',1)">${go}</button><button type="button" class="bigbtn bigbtn-out vh-del" onclick="vehApptDone('${qa(r.rem_id)}',0)">ยกเลิกนัด</button>`)}</div>`; }).join('')}</div>`;
+          ${n <= 0 && vehRowOpen !== r.rem_id ? `<button type="button" class="bigbtn bigbtn-main vh-go" onclick="${doneAct}">${go}</button>` : ''}</div>${dots(r.rem_id)}
+          ${ACT(r.rem_id, `<button type="button" class="bigbtn bigbtn-main" onclick="${doneAct}">${go}</button><button type="button" class="bigbtn bigbtn-out vh-del" onclick="vehApptDone('${qa(r.rem_id)}',0)">ยกเลิกนัด</button>`)}</div>`; }).join('')}</div>`;
       // บำรุงตามระยะ
       const worst = mt.some(m => m.st === 'late') ? 'late' : mt.some(m => m.st === 'soon') ? 'soon' : 'ok';
       const sug = a.category === 'Pump' ? [] : ['น้ำมันเครื่อง'].filter(k => !mt.some(m => m.item.includes(k)));
-      const lastOf = k => (gData.assetLogs || []).find(l => l.asset_name === name && String(l.detail || '').includes(k));
+      const lastOf = k => (gData.assetLogs || []).find(l => {
+        if (l.asset_name !== name) return false;
+        const ev = String(l.event_type || ''), det = String(l.detail || '');
+        if (/ค้างซ่อม|อะไหล่/.test(ev)) return false;
+        if (/ยังไม่ได้|ไม่ได้ถ่าย|ไม่ได้เปลี่ยน|ยังไม่เปลี่ยน/.test(det)) return false;
+        return det.includes(k);
+      });
       h += `<div class="cd vh-cd${worst === 'late' ? ' bad' : worst === 'soon' ? ' warn' : ''}"><div class="vh-k">บำรุงตามระยะ</div>
         <div class="vh-ti ${worst === 'late' ? 'r' : worst === 'soon' ? 'o' : 'g'}">${!mt.length ? 'ยังไม่ได้ตั้งรอบ' : worst === 'late' ? 'เลยรอบแล้ว' : worst === 'soon' ? 'ใกล้ถึงรอบ' : 'ยังไม่ถึงรอบ'}</div>
         ${mt.sort((x, y) => x.left - y.left).map(m => {

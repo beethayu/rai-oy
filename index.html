@@ -5746,14 +5746,16 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     let calSel = '', calYM = '', calMv = null;
     const isoAdd = (iso, k) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + k); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
     const CAL_GUARD = '#6D28D9', CAL_FUEL = '#9A3412';
+    const calRemHide = (r, iso, t0) => r.status !== 'done' && iso <= t0 && dayDiff(iso, t0) <= 30;
     function calIndex() {
       const X = {}, at = iso => X[iso] = X[iso] || { logs: [], rain: [], fuel: [], guards: [], ripe: [], reg: [], rem: [], fin: [], wx: null };
+      const t0 = todayISO();
       (gData.notes || []).forEach(n => { const iso = beToISO(n.date); if (iso) (at(iso).notes = at(iso).notes || []).push(n); });
       // 🚚 เรื่องรถ (22 พ.ย. 69 ผู้ใช้: ชาร์จแบตหน้ายาว ขึ้นปฏิทินด้วยไหม) — ประวัติรถรวมเป็นแถวเดียวต่อคันต่อวัน แตะ = เปิดหน้ารถ · ไม่เอาบันทึกวันหมดภาษี
       (gData.assetLogs || []).forEach(l => { if (/ทะเบียน|ภาษี/.test(l.event_type || '')) return; const iso = beToISO(String(l.timestamp || '').split(' ')[0]); if (!iso) return;
         const o = at(iso); o.veh = o.veh || {}; (o.veh[l.asset_name] = o.veh[l.asset_name] || []).push(l); });
-      (gData.reminders || []).forEach(r => { const iso = beToISO(r.date); if (!iso) return; at(iso).rem.push(r);
-        if (r.repeat === 'สัปดาห์') for (let k = 1; k <= 10; k++) at(isoAdd(iso, 7 * k)).rem.push(r); }); // ทุกวันไม่ใส่จุด (รก) แต่ขึ้นแถวทุกวัน
+      (gData.reminders || []).forEach(r => { const iso = beToISO(r.date); if (!iso) return; if (!calRemHide(r, iso, t0)) at(iso).rem.push(r);
+        if (r.repeat === 'สัปดาห์') for (let k = 1; k <= 10; k++) { const d = isoAdd(iso, 7 * k); if (!calRemHide(r, d, t0)) at(d).rem.push(r); } }); // ทุกวันไม่ใส่จุด (รก) แต่ขึ้นแถวทุกวัน
       (gData.activities || []).forEach(a => { const iso = beToISO(String(a.timestamp || '').split(' ')[0]); if (!iso) return;
         const fm = String(a.remark || '').match(/เสร็จ (\d{1,2}\/\d{1,2}\/\d{4})/); if (fm) { const fi = beToISO(fm[1]); if (fi && fi !== iso) (at(fi).fin = at(fi).fin || []).push(a); }
         (/^ฝนตก/.test(a.activity_group) ? at(iso).rain : at(iso).logs).push(a); });
@@ -5764,7 +5766,6 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         o.pnote = o.pnote || {}; (o.pnote[k] = o.pnote[k] || { ...x, plots: [] }).plots.push(x.plot_id); });
       (gData.guards || []).forEach(g => { const st = guardStat(g); if (st.future) { at(st.s).guards.push(g); return; }
         for (let d = st.s, k = 0; d <= st.e && k < 400; d = isoAdd(d, 1), k++) { if (d === st.e && !st.open && d !== st.s) break; at(d).guards.push(g); } });
-      const t0 = todayISO();
       try { nearCutList().forEach(r => { const left = (r.type === 'อ้อยใหม่' ? 300 : 330) - r.age; if (left > 0) at(isoAdd(t0, left)).ripe.push(r); }); } catch (e) {}
       try { regItems().forEach(i => { const iso = beToISO(i.exp); if (iso && iso >= t0) at(iso).reg.push(i); }); } catch (e) {}
       try { const locs = wxLocs();
@@ -5802,8 +5803,8 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       o = o || {}; const t0 = todayISO();
       const pname = id => ((gData.plots || []).find(p => p.plot_id === id) || {}).plot_name || id;
       const out = [];
-      // วันนี้: นัด/เตือนอยู่ใน "ต้องทำวันนี้" · เฝ้าไร่อยู่หัวข้อเฝ้าไร่ แล้ว → ไม่ขึ้นซ้ำในปฏิทิน (24 พ.ย. 69)
-      if (iso !== t0) (o.rem || []).forEach(r => out.push(remRowHtml(r, iso)));
+      // แยกนัดค้างออกจากปฏิทิน (แบบ A): นัดยังไม่เสร็จที่ถึงกำหนด/เลยกำหนด ≤30 วัน อยู่ใน "ต้องทำวันนี้" แล้ว · คงนัดที่ทำแล้วและนัดวันข้างหน้า
+      (o.rem || []).filter(r => !calRemHide(r, iso, t0)).forEach(r => out.push(remRowHtml(r, iso)));
       if (iso > t0) (gData.reminders || []).forEach(r => { if (r.repeat === 'วัน' && beToISO(r.date) && beToISO(r.date) < iso) out.push(remRowHtml(r, iso)); });
       (gData.reminders || []).forEach(r => { const d = beToISO(r.date), n = d ? dayDiff(iso, d) : 0;
         if (iso >= t0 && n > 0 && n <= num(r.lead_days)) out.push(djRow({ icon: '🔔', what: `<span style="color:#6B736E">อีก ${n} วัน · ${esc(r.text)}</span>`, extra: esc(calLbl(d)) })); });

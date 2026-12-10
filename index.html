@@ -829,7 +829,7 @@
     .rg-sum { background: #fff; border: 1px solid #E1E6E2; border-radius: 14px; padding: 12px 14px; margin-bottom: 6px; }
     .rg-k { font-size: 12.5px; color: #6B736E; } .rg-t { font-size: 18px; font-weight: 700; margin: 2px 0 4px; } .rg-f { font-size: 14.5px; color: #1F2A23; margin-top: 2px; }
     .rg-h { display: flex; justify-content: space-between; align-items: center; margin: 16px 2px 6px; font-weight: 700; color: var(--green); font-size: 15px; }
-    .rg-add { border: 0; background: transparent; color: var(--green); font-weight: 700; font-size: 14px; padding: 4px 0; }
+    .rg-add { border: 0; background: transparent; color: var(--green); font-weight: 700; font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; }
     .rg-plate { display: inline-block; border: 1.5px solid #3A443E; border-radius: 6px; padding: 0 6px; font-size: 13px; font-weight: 700; color: #1F2A23; background: #fff; margin-right: 6px; line-height: 1.5; }
     .rg-row .srow-s { margin-top: 3px; } .rg-tr { padding-top: 4px !important; } .rg-tri { font-size: 14px; color: #6B736E; font-weight: 600; padding-left: 4px; }
     .rg-tag { text-align: center; flex-shrink: 0; border-radius: 12px; padding: 5px 10px; line-height: 1.25; } .rg-tag b { display: block; font-size: 14.5px; } .rg-tag small { font-size: 12.5px; white-space: nowrap; }
@@ -2867,9 +2867,9 @@
 #flowModal .sat-seg button,#flowModal .fl-vw button{height:36px;border:0;border-radius:8px;background:transparent;color:#4B5A51;font-size:14px;font-weight:600;box-shadow:none}
 #flowModal .sat-seg button.on,#flowModal .fl-vw button.on{background:#fff;color:#16241B;box-shadow:0 1px 3px rgba(20,46,30,.1)}
 /* หัว/เนื้อหน้าต่าง v5: ดาวเทียม · น้ำในดิน · ฝน (แบบ Gemini drafts/subpages-data-v1.html · 24 พ.ย. 69) */
-.v5h .modal-header{justify-content:space-between;gap:8px}.v5h .modal-header .btn-close{display:none}
+.v5h .modal-header{justify-content:space-between;gap:8px;padding-top:6px;padding-bottom:6px}.v5h .modal-header .btn-close{display:none}
 .v5h .modal-header .modal-title{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:70px}
-.v5h .mb-back{display:inline-flex;align-items:center;flex:none;border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:600;font-size:14px;line-height:1.4;border-radius:9px;padding:4px 10px 4px 6px;margin:0;white-space:nowrap;min-width:70px}
+.v5h .mb-back{display:inline-flex;align-items:center;flex:none;border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:600;font-size:14px;line-height:1.4;border-radius:9px;padding:4px 10px 4px 6px;margin:0;white-space:nowrap;min-width:70px;min-height:44px}
 .v5h .mb-back+.modal-title{margin-right:70px}
 .v5h .modal-body{background:#F4F6F3}
 .v5b{display:flex;flex-direction:column;gap:10px}
@@ -3438,6 +3438,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 .v5h .modal-body .form-control::placeholder{color:#9CA3AF!important;font-style:italic;font-weight:400}
 .v5h .modal-body input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}
 .v5h .btn-success{background:#1F5E3B;border-color:#1F5E3B;border-radius:12px}
+#regModal #btnRg,#regModal #rg_share,#regModal #rg_del{min-height:44px;display:flex;align-items:center;justify-content:center}
 .v5h .btn-outline-success{border-color:#A8CBB5;color:#15452A;border-radius:10px}.v5h .btn-outline-success:active{background:#E8F3EC;color:#15452A}
 .v5h .modal-body .srow-box{border:1px solid #DCE3DC;border-radius:14px;box-shadow:0 1px 2px rgba(20,46,30,.06);background:#fff}
 .v5h .modal-body .srow-h{font-size:15px;font-weight:700;color:#16241B;margin:16px 2px 7px}

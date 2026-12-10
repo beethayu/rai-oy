@@ -3252,6 +3252,10 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 .v6 .srow-s{font-size:13px;color:var(--ink-3);line-height:1.4}
 #fleet-view.v6 .srow-l>.srow-s:nth-child(2){color:var(--ink);font-weight:600;font-size:13.5px}
 .v6 .srow-bad{box-shadow:inset 4px 0 0 #C0392B;background:#FFFBFA}
+.v6 .srow-off{background:#F3F4F6;box-shadow:inset 4px 0 0 #9CA3AF;opacity:.78}
+#fleet-view.v6 .srow-main{flex-wrap:wrap;gap:6px 10px}
+#fleet-view.v6 .srow-l{flex:1 1 50%;min-width:140px}
+#fleet-view.v6 .srow-main .pill{max-width:48%}
 .v6 .srow-main .pill{font-size:13px;font-weight:700;padding:2px 9px;margin-top:1px;max-width:72%;white-space:normal;text-align:right;line-height:1.3}
 .v6 .pill-urgent{background:#FDECEC;color:#B91C1C}
 .v6 .srow-act{padding:0 12px 12px}
@@ -3429,7 +3433,9 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
 /* หน้าต่างที่เหลือ → หน้าเต็ม v5 (ชิ้นเก่า card-sec/seg/ปุ่ม/ช่องกรอก ในหน้าต่าง v5h) */
 .v5h .modal-body .card-sec{background:#fff;border:1px solid #DCE3DC;border-radius:14px;box-shadow:0 1px 2px rgba(20,46,30,.06)}
 .v5h .modal-body .card-sec h6{font-size:15px;font-weight:700;color:#16241B}
-.v5h .modal-body .form-control,.v5h .modal-body .form-select{font-size:16px;border-radius:10px;border-color:#DCE3DC;min-height:42px}
+.v5h .modal-body label{color:#374151}
+.v5h .modal-body .form-control,.v5h .modal-body .form-select{font-size:16px;border-radius:10px;border-color:#DCE3DC;min-height:42px;color:#111827;font-weight:600}
+.v5h .modal-body .form-control::placeholder{color:#9CA3AF!important;font-style:italic;font-weight:400}
 .v5h .modal-body input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}
 .v5h .btn-success{background:#1F5E3B;border-color:#1F5E3B;border-radius:12px}
 .v5h .btn-outline-success{border-color:#A8CBB5;color:#15452A;border-radius:10px}.v5h .btn-outline-success:active{background:#E8F3EC;color:#15452A}
@@ -3911,35 +3917,43 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           <input type="hidden" id="rg_name">
           <div id="rg_newbox"><label class="small fw-bold">ชื่อรถ</label><input type="text" class="form-control mb-2" id="rg_newname" placeholder="เช่น หกล้อ ขาว / กระบะ"></div>
           <div id="rg_catbox" style="display:none"><label class="small fw-bold">หมวด</label><div class="ch-chips mb-2" id="rg_cats"></div></div>
-          <label class="small fw-bold">ทะเบียนรถ</label>
-          <input type="text" class="form-control mb-2" id="rg_plate" placeholder="เช่น 70-1234 ชม.">
-          <label class="small fw-bold">ครบกำหนดต่อทะเบียน/ภาษี</label>
-          <input type="date" class="form-control mb-2" id="rg_exp">
-          <div id="rg_tr_box">
-            <label class="small fw-bold">ทะเบียนพ่วง (ถ้ามี)</label>
-            <input type="text" class="form-control mb-2" id="rg_tplate">
-            <label class="small fw-bold">พ่วงครบกำหนด</label>
-            <input type="date" class="form-control mb-2" id="rg_texp">
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="small fw-bold">ทะเบียนรถ</label><input type="text" class="form-control" id="rg_plate" placeholder="เช่น 70-1234 ชม."></div>
+            <div class="col-6"><label class="small fw-bold">ครบกำหนดภาษี</label><input type="date" class="form-control" id="rg_exp"></div>
+          </div>
+          <div id="rg_tr_box" class="row g-2 mb-2">
+            <div class="col-6"><label class="small fw-bold">ทะเบียนพ่วง (ถ้ามี)</label><input type="text" class="form-control" id="rg_tplate" placeholder="เช่น 71-1234 สพ."></div>
+            <div class="col-6"><label class="small fw-bold">พ่วงครบกำหนด</label><input type="date" class="form-control" id="rg_texp"></div>
           </div>
           <div class="row g-2 mb-2">
             <div class="col-6"><label class="small fw-bold">ใบอนุญาตฯ เลขที่</label><input type="text" class="form-control" id="rg_permit_no" placeholder="เช่น 2สพ.ข. 300/2564"></div>
             <div class="col-6"><label class="small fw-bold">ใบอนุญาตฯ สิ้นอายุ</label><input type="date" class="form-control" id="rg_permit_exp"></div>
           </div>
           <label class="small fw-bold">หมายเหตุทะเบียน / สถานะงดต่อภาษี</label>
-          <input type="text" class="form-control mb-2" id="rg_note" placeholder="เช่น ไม่ได้ใช้ · งดต่อภาษี">
+          <input type="text" class="form-control mb-2" id="rg_note" placeholder="ยังไม่ระบุ (เช่น งดต่อภาษี / ตรวจ ตรอ.)">
           <details id="rg_spec_box" class="mb-2" style="border:1px solid #DCE3DC;border-radius:10px;padding:8px 10px;background:#F8FAF8">
-            <summary class="small fw-bold" style="cursor:pointer">▸ ข้อมูลจากเล่มทะเบียน (วันจดทะเบียน / รุ่น / เลขตัวถัง / เลขเครื่อง)</summary>
-            <div class="mt-2">
-              <div class="d-flex justify-content-between align-items-center"><label class="small fw-bold">วันจดทะเบียน</label><span class="small text-muted" id="rg_age"></span></div>
-              <input type="date" class="form-control mb-2" id="rg_reg_date" onchange="$('rg_age').innerText=this.value?regAgeTxt(isoToBE(this.value)):''">
-              <label class="small fw-bold">ยี่ห้อ / รุ่น</label>
-              <input type="text" class="form-control mb-2" id="rg_model" placeholder="เช่น NPR61LX / TS6020">
-              <label class="small fw-bold">เลขตัวรถ / คัสซี (VIN)</label>
-              <input type="text" class="form-control mb-2" id="rg_vin">
-              <label class="small fw-bold">เลขเครื่องยนต์</label>
-              <input type="text" class="form-control mb-2" id="rg_engine_no">
-              <label class="small fw-bold">น้ำหนักรถ / บรรทุก / รวม</label>
-              <input type="text" class="form-control" id="rg_weight_spec" placeholder="เช่น รถ 2,640 / บรรทุก 2,660 / รวม 5,300 กก.">
+            <summary class="small fw-bold" style="cursor:pointer">ข้อมูลจากเล่มทะเบียน (วันจดทะเบียน / รุ่น / เลขตัวถัง / เลขเครื่อง)</summary>
+            <div class="row g-2 mt-1">
+              <div class="col-6">
+                <div class="d-flex justify-content-between align-items-center"><label class="small fw-bold">วันจดทะเบียน</label><span class="small text-muted" id="rg_age"></span></div>
+                <input type="date" class="form-control" id="rg_reg_date" onchange="$('rg_age').innerText=this.value?regAgeTxt(isoToBE(this.value)):''">
+              </div>
+              <div class="col-6">
+                <label class="small fw-bold">ยี่ห้อ / รุ่น</label>
+                <input type="text" class="form-control" id="rg_model" placeholder="ยังไม่ระบุ (ยี่ห้อ / รุ่น)">
+              </div>
+              <div class="col-6">
+                <label class="small fw-bold">เลขตัวรถ (VIN)</label>
+                <input type="text" class="form-control" id="rg_vin" placeholder="ยังไม่ระบุ">
+              </div>
+              <div class="col-6">
+                <label class="small fw-bold">เลขเครื่องยนต์</label>
+                <input type="text" class="form-control" id="rg_engine_no" placeholder="ยังไม่ระบุ">
+              </div>
+              <div class="col-12">
+                <label class="small fw-bold">น้ำหนักรถ / บรรทุก / รวม</label>
+                <input type="text" class="form-control" id="rg_weight_spec" placeholder="เช่น รถ 2,640 / บรรทุก 2,660 / รวม 5,300 กก.">
+              </div>
             </div>
           </details>
           <div class="text-muted small mb-2">ถ่ายรูปป้ายภาษี/เล่มทะเบียนส่งในแชทก็ได้ ระบบอ่านวันให้</div>
@@ -7872,7 +7886,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       }).map(p => ({ a: p.a, label: 'ใบอนุญาตฯ ' + p.permit_no, plate: p.permit_no, exp: p.permit_expire, permit: true, permit_no: p.permit_no }));
       return taxDue.concat(permitDue).sort((x, y) => (regDays(x.exp) ?? 9999) - (regDays(y.exp) ?? 9999));
     }
-    let regPermitEd = '';
+    let regPermitOpen = '', regPermitEd = '';
     function savePermitExpire(pno, btn) {
       const el = $('rgPermitExpIn'), val = el ? el.value : '';
       if (!val) return alert('เลือกวันสิ้นอายุก่อนครับ');
@@ -7895,14 +7909,23 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           : d < 0 ? `<span class="rg-tag rg-late"><b>เลยกำหนด</b><small>${md}</small></span>`
           : d <= 60 ? `<span class="rg-tag rg-soon"><b>ใกล้หมดอายุ</b><small>${d === 0 ? 'หมดวันนี้' : 'อีก ' + md}</small></span>`
           : `<span class="rg-far">อีก ${md}</span>`;
-        const editing = regPermitEd === p.permit_no;
+        const opened = regPermitOpen === p.permit_no, editing = opened && regPermitEd === p.permit_no;
+        const leftTxt = d === null ? 'ยังไม่ระบุ' : d < 0 ? `เลยกำหนด ${md}` : d === 0 ? 'หมดวันนี้' : `เหลืออีก ${md}`;
+        const usedCars = (gData.assets || []).filter(a => String(a.permit_no || '').trim() === p.permit_no).map(a => esc(eqS(a.name)) + (dash(a.plate) ? ` (${esc(dash(a.plate))})` : ''));
         return `<div class="rg-sum${d !== null && d < 0 ? ' is-late' : d !== null && d <= 60 ? ' is-soon' : ''}">
-          <div class="d-flex justify-content-between align-items-start gap-2" style="cursor:pointer" onclick="regPermitEd=regPermitEd==='${qa(p.permit_no)}'?'':'${qa(p.permit_no)}';renderFleet()">
+          <div class="d-flex justify-content-between align-items-start gap-2" style="cursor:pointer" onclick="if(regPermitOpen==='${qa(p.permit_no)}'){regPermitOpen='';regPermitEd='';}else{regPermitOpen='${qa(p.permit_no)}';regPermitEd='';}renderFleet()">
             <div><div class="rg-k">🛡️ ใบอนุญาตประกอบการขนส่งส่วนบุคคล</div><div class="rg-t" style="font-size:16px">${esc(p.permit_no)}</div>
-              <div class="rg-f">สิ้นอายุ <b>${p.permit_expire ? esc(dt(p.permit_expire)) : 'ยังไม่ระบุ'}</b> · แตะเพื่อแก้ไขวันหมดอายุ</div></div>
+              <div class="rg-f">สิ้นอายุ <b>${p.permit_expire ? esc(dt(p.permit_expire)) : 'ยังไม่ระบุ'}</b> · ${opened ? 'แตะเพื่อย่อ' : 'แตะเพื่อดูรายละเอียด'}</div></div>
             ${badge}
           </div>
-          ${editing ? `<div class="mt-2 pt-2" style="border-top:1px solid #E1E6E2"><div class="d-flex gap-2 align-items-center"><input type="date" id="rgPermitExpIn" class="form-control form-control-sm" value="${esc(beToISO(p.permit_expire) || '')}"><button type="button" class="btn btn-sm btn-success fw-bold" onclick="savePermitExpire('${qa(p.permit_no)}',this)">บันทึก</button><button type="button" class="btn btn-sm btn-outline-secondary" onclick="regPermitEd='';renderFleet()">ยกเลิก</button></div><div class="rg-k mt-1">อัปเดตวันหมดอายุให้รถทุกคันที่ใช้ใบอนุญาตนี้พร้อมกัน</div></div>` : ''}
+          ${opened ? `<div class="mt-2 pt-2" style="border-top:1px solid #E1E6E2;font-size:13.5px;line-height:1.55">
+            <div><b>เลขที่ใบอนุญาต:</b> ${esc(p.permit_no)} · <b>สิ้นอายุ:</b> ${p.permit_expire ? esc(dt(p.permit_expire)) : 'ยังไม่ระบุ'} (${leftTxt})</div>
+            <div><b>การต่ออายุ:</b> ยื่นคำขอต่ออายุล่วงหน้าได้ 30–60 วันก่อนวันสิ้นอายุ</div>
+            <div><b>ติดต่อที่:</b> สำนักงานขนส่งจังหวัดสุพรรณบุรี (กลุ่มวิชาการขนส่ง)</div>
+            <div><b>รถที่ใช้ใบอนุญาตนี้ (${usedCars.length} คัน):</b> ${usedCars.length ? usedCars.join(', ') : 'ยังไม่มี'}</div>
+            ${editing ? `<div class="mt-2 pt-2" style="border-top:1px dashed #D1D8D2"><div class="d-flex gap-2 align-items-center"><input type="date" id="rgPermitExpIn" class="form-control" style="min-height:44px" value="${esc(beToISO(p.permit_expire) || '')}"><button type="button" class="btn btn-success fw-bold" style="min-height:44px" onclick="savePermitExpire('${qa(p.permit_no)}',this)">บันทึก</button><button type="button" class="btn btn-outline-secondary" style="min-height:44px" onclick="regPermitEd='';renderFleet()">ยกเลิก</button></div><div class="rg-k mt-1">อัปเดตวันหมดอายุให้รถทุกคันที่ใช้ใบอนุญาตนี้พร้อมกัน</div></div>`
+              : `<button type="button" class="btn btn-outline-secondary w-100 mt-2 fw-bold" style="min-height:44px;font-size:13.5px" onclick="regPermitEd='${qa(p.permit_no)}';renderFleet()">อัปเดตวันหมดอายุ (หลังต่อรอบใหม่แล้ว)</button>`}
+          </div>` : ''}
         </div>`;
       }).join('');
       const sum = `${permitCards}<div class="rg-sum${late.length ? ' is-late' : soon.length ? ' is-soon' : ''}"><div class="rg-k">ภาษีรถ · ${activeAll.filter(i => !i.tr).length} คัน</div><div class="rg-t" style="color:${tone}">${title}</div>
@@ -7917,7 +7940,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         return d < 0 ? `<span class="rg-tag rg-late"><b>เลยกำหนด</b><small>${md}</small></span>` : d <= 90 ? `<span class="rg-tag ${d <= 30 ? 'rg-soon' : 'rg-ok'}"><b>${d === 0 ? 'หมดวันนี้' : 'ต่อได้แล้ว'}</b><small>${d === 0 ? 'ต่อวันนี้' : 'อีก ' + md}</small></span>`
           : `<span class="rg-far">อีก ${md}</span>`;
       };
-      const row = i => `<button type="button" class="srow-main rg-row${i.tr ? ' rg-tr' : ''}" onclick="openReg('${qa(i.a.name)}')"><span class="srow-l">
+      const row = i => `<button type="button" class="srow-main rg-row${i.tr ? ' rg-tr' : ''}${isRegSkip(i.a) ? ' srow-off' : ''}" onclick="openReg('${qa(i.a.name)}')"><span class="srow-l">
           <span class="srow-n">${i.tr ? '<span class="rg-tri">↳ พ่วง</span>' : esc(eqS(i.label))}</span>
           <span class="srow-s">${i.plate && i.plate !== '-' ? `<span class="rg-plate">${esc(i.plate)}</span>` : '<span class="text-muted">ยังไม่ใส่ทะเบียน</span>'}${i.exp ? ' หมด ' + esc(dt(i.exp)) : ''}</span></span>${st(i)}</button>`;
       const grp = ([c, ic, t]) => { const its = all.filter(i => i.a.category === c).sort((a, b) => (a.a.name === b.a.name ? (a.tr ? 1 : -1) : (ds(a) ?? 9999) - (ds(b) ?? 9999)));
@@ -7947,7 +7970,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       $('rg_engine_no').value = a ? dash(a.engine_no) : '';
       $('rg_weight_spec').value = a ? dash(a.weight_spec) : '';
       if ($('rg_spec_box')) $('rg_spec_box').open = false;
-      $('rg_tr_box').style.display = (!a && regNewCat === 'Car') || (a && (a.category === 'Truck' || a.category === 'Car')) ? 'block' : 'none';
+      $('rg_tr_box').style.display = (a && (a.category === 'Truck' || dash(a.trailer_plate) || dash(a.trailer_reg_expire))) ? '' : 'none';
       $('rg_share').style.display = a ? '' : 'none';
       const mv = a && ['Truck', 'Car', 'Home', 'Moto'].includes(a.category); $('rg_catbox').style.display = mv ? '' : 'none';
       if (mv) $('rg_cats').innerHTML = [['Truck', '🚛 สิบล้อ'], ['Car', '🚚 รถใช้ในไร่'], ['Home', '🚗 รถส่วนตัว'], ['Moto', '🛵 มอไซค์']].map(([c, t]) => `<button type="button" class="ch-chip${a.category === c ? ' on' : ''}" onclick="regMove('${qa(a.name)}','${c}')">${t}</button>`).join('');
@@ -8080,7 +8103,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           : `<span class="pill pill-urgent">${esc(a.status)}${since !== null ? ' ' + since + ' วัน' : ''}</span>`;
         const subs = [];
         if (!isOk && a.issue_detail && a.issue_detail !== '-') subs.push(`<span style="color:#A3271B">${esc(a.issue_detail)}</span>`);
-        const hasBat = a.category === 'Tractor' || a.category === 'Truck';
+        const hasBat = !isOff && (a.category === 'Tractor' || a.category === 'Truck');
         if (hasBat) {
           const bd = calcDays(a.battery_date);
           let bi = a.battery_info && a.battery_info !== '-' ? String(a.battery_info).replace('(' + a.name + ')', '').trim() : 'ยังไม่ระบุ';
@@ -8096,7 +8119,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         if (spend[a.name]) subs.push(`ค่าซ่อมรวม ${baht(spend[a.name])} บ.`);
         const last = (gData.assetLogs || []).find(l => l.asset_name === a.name);
         if (!subs.length && last) subs.push(`ล่าสุด ${esc(last.timestamp)} · ${esc(last.event_type)}`);
-        return `<div class="srow ${!isOff && !isOk ? 'srow-bad' : ''} ${open ? 'open' : ''}">
+        return `<div class="srow ${isRegSkip(a) ? 'srow-off' : !isOk ? 'srow-bad' : ''} ${open ? 'open' : ''}">
           <button type="button" class="srow-main" onclick="${a.category === 'Worker' ? 'tglFleet' : 'openAssetHist'}('${qa(a.name)}')">
             <span class="srow-l"><span class="srow-n">${esc(eqS(a.name))}${dash(a.trailer_plate) ? ' <span style="font-size:13px;font-weight:600;color:#1F5E3B;white-space:nowrap">· พ่วง</span>' : ''}</span>${eqS(a.name) !== a.name ? `<span class="srow-s">${esc(a.name)}</span>` : ''}${dash(a.trailer_plate) ? `<span class="srow-s" style="color:#1F2A23"><span style="white-space:nowrap">แม่ <b>${esc(dash(a.plate) || '?')}</b></span> + <span style="white-space:nowrap">ลูก <b>${esc(dash(a.trailer_plate))}</b></span></span>` : dash(a.plate) ? `<span class="srow-s">ทะเบียน ${esc(a.plate)}</span>` : ''}${subs.length ? `<span class="srow-s">${subs.join(' · ')}</span>` : ''}</span>
             ${pill}

@@ -578,6 +578,7 @@
     .bill-row { border: 1px solid #DDE3DF; border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #FAFBFA; }
     .bill-row .form-control, .bill-row .form-select { font-size: 16px; }
     #photoModal, #yieldModal { z-index: 1075; }
+    #billView { z-index: 1065; } .modal-backdrop + .modal-backdrop { z-index: 1060; } /* บิลซ้อนบนหน้ารถ */
     .bv-row { padding: 8px 0; border-bottom: 1px solid var(--line, #e6e9e6); }
     .bv-sub { font-size: 13.5px; color: #6B736E; margin-top: 2px; }
     .bv-cat { display: inline-block; font-size: 12px; background: #eef3ee; color: #3d5a45; border-radius: 6px; padding: 0 6px; margin-right: 2px; }
@@ -4775,6 +4776,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     document.addEventListener('hide.bs.modal', e => { ghostUntil = Date.now() + 600; dbg('ปิด ' + (e.target.id || 'หน้าต่าง')); });
     document.addEventListener('show.bs.modal', e => dbg('เปิด ' + (e.target.id || 'หน้าต่าง')));
     document.addEventListener('hidden.bs.modal', e => { if (e.target.id === 'actModal') pkSavedReset = false; });
+    document.addEventListener('hidden.bs.modal', e => { if (e.target.id === 'billView' && document.querySelector('.modal.show')) document.body.classList.add('modal-open'); }); // ปิดบิลแล้วหน้ารถยังเลื่อนได้
     // กลับหน้าก่อนหน้า: เปิดหน้าต่างลูกจากหน้าดูแปลง/ผัง แล้วกดปิด → กลับมาหน้าเดิมที่ตำแหน่งเดิม (เดิมเด้งออกไปหน้าหลัก)
     let backFn = null, backT = 0, bfOwn = {}; // backFn ผูกกับหน้าต่างที่เปิดต่อจริง (22 พ.ย. 69: เคยค้างไว้แล้วไปทำงานตอนหน้าต่างอื่นปิด → ย้อนจากดาวเทียมแล้วเด้งไปหน้าแปลงแทนแผนที่)
     // ย้อนกลับทั่วไป (16 พ.ย. 69 ผู้ใช้: "เวลาปิดชอบเด้งหายไปเลย"): หน้าต่าง B เปิดจากหน้าต่าง A → B มีปุ่ม ‹ บนหัว · ปิด B (‹ หรือ ✕) = กลับ A
@@ -5341,8 +5343,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         <div class="srow-box">${bills.slice(0, 15).map(b => `<div class="exp-bill" onclick="openBillView('${qa(b.id)}')"><div style="min-width:0"><div class="s6-bd u-sub">${esc(b.date)}</div><div class="s6-bs">${esc(b.shop)}${b.pay === 'ค้างจ่าย' ? ' <span class="u-pill-warn">⚠️ ค้างจ่าย</span>' : ''}</div><div class="s6-bi u-sub">${esc(b.items.map(i => i.item).join(', ')).slice(0, 70)}</div></div><b class="u-num">${baht(b.total)} บ.</b></div>`).join('')}</div>`;
     }
 
-    function openBillView(id) {
-      hideModal('assetHistModal');
+    function openBillView(id) { // เปิดซ้อนบนหน้ารถ (ไม่ปิดหน้ารถ = ไม่กระพริบ)
       const b = billsGrouped().find(x => x.id === id); if (!b) return;
       const ph = String(b.photo || '').split(',').map(x => x.trim()).filter(Boolean);
       const mono = (i) => { const inf = billInfoHtml(i); const sn = i.stock_item && i.stock_item !== i.item ? ' → สต็อก ' + esc(i.stock_item) : ''; return [inf, (i.asset ? '🔧 ' + esc(i.asset) : '')].filter(Boolean).join(' · ') + (sn ? `<span class="text-muted">${sn}</span>` : ''); };
@@ -8660,7 +8661,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const mIssue = issues.filter(a => a.category !== 'Worker').length, wIssue = issues.length - mIssue;
       const fBadge = $('f-cnt'); fBadge.style.display = issues.length ? 'inline-block' : 'none'; fBadge.innerText = issues.length;
       const spend = {};
-      (gData.expenses || []).forEach(e => { if (e.asset) spend[e.asset] = (spend[e.asset] || 0) + num(e.amount); });
+      (gData.expenses || []).forEach(e => { if (e.asset && !isTaxRegItem([e.item, e.category, e.note].join(' '))) spend[e.asset] = (spend[e.asset] || 0) + num(e.amount); });
 
       const row = (a, icon) => {
         const busyAt = activeMap[a.name], isOff = isAssetOff(a), isOk = okSt(a), open = fleetOpen === a.name;
@@ -9428,6 +9429,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
         <ol class="vs-l">${ps.map(l => `<li>${esc(l.detail)}</li>`).join('')}</ol>
         ${pics ? `<button type="button" class="vs-ph" onclick="$('photoModal').style.zIndex=3100;viewPhotos('อะไหล่ ${qa(eqS(a.name))}','${qa(pics)}')">📷 ดูรูปที่ช่างให้ (${pics.split(',').length})</button>` : ''}`;
     }
+    function isTaxRegItem(t) { return /ภาษี|ทะเบียน|พ\.ร\.บ|พรบ|เงินเพิ่ม|ตรวจสภาพ|ตรอ\./.test(String(t || '')); } // ค่าภาษี/พ.ร.บ./ตรอ. แยกจากค่าซ่อม
     function vehRender() {
       const name = vehCur, a = (gData.assets || []).find(x => x.name === name); if (!a) return;
       const isOk = okSt(a), dm = downMap(), since = !isOk && dm[name] ? calcDays(dm[name]) : null;
@@ -9435,8 +9437,9 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       const CAT = { Truck: 'สิบล้อ', Tractor: 'รถไถ', Car: 'รถใช้ในไร่', Home: 'รถที่บ้าน', Moto: 'มอเตอร์ไซค์', Pump: 'เครื่องสูบน้ำ' };
       const ICON = { Truck: '🚛', Tractor: '🚜', Car: '🚚', Home: '🚗', Moto: '🛵', Pump: '🐍' };
       $('ahTitle').innerText = `${eqS(a.name)} · ${CAT[a.category] || ''}`;
-      const cost = (gData.expenses || []).filter(e => e.asset === name && beToISO(e.timestamp).slice(0, 4) === yr).reduce((t, e) => t + num(e.amount), 0)
-        + (gData.assetLogs || []).filter(l => l.asset_name === name && beToISO(l.timestamp).slice(0, 4) === yr).reduce((t, l) => t + vehAmt(l.detail), 0);
+      const yE = (gData.expenses || []).filter(e => e.asset === name && beToISO(e.timestamp).slice(0, 4) === yr).map(e => ({ tax: isTaxRegItem([e.item, e.category, e.note].join(' ')), v: num(e.amount) }))
+        .concat((gData.assetLogs || []).filter(l => l.asset_name === name && beToISO(l.timestamp).slice(0, 4) === yr).map(l => ({ tax: isTaxRegItem((l.event || '') + ' ' + (l.detail || '')), v: vehAmt(l.detail) })));
+      const cost = yE.filter(x => !x.tax).reduce((t, x) => t + x.v, 0), taxCost = yE.filter(x => x.tax).reduce((t, x) => t + x.v, 0); // ภาษี/พ.ร.บ./ตรอ. ไม่นับเป็นค่าซ่อม
       const mile = vehKm(a), kmSt = vehKmStale(a);
       const ri = a.reg_expire && a.reg_expire !== '-' ? regInfo(a.reg_expire) : null;
       const tile = (k, v, col, sub) => `<div class="vh-t"><i>${k}</i><b class="tabular"${col ? ` style="color:${col}"` : ''}>${v}</b>${sub || ''}</div>`;
@@ -9450,7 +9453,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
         ? `<small class="vh-t-sub">อัปเดต ${dShort(kmSt.date)}${kmSt.age > 0 ? ` (${kmSt.age} วัน)` : ' (วันนี้)'}</small>`
         : `<small class="vh-t-sub">${mile ? 'แตะเพื่ออัปเดต' : 'แตะเพื่อจดไมล์'}</small>`;
       const kmTile = `<button type="button" class="vh-t vh-t-btn${kmSt.stale ? ' is-warn' : ''}" id="vhKmTile" onclick="vehKmEd=!vehKmEd;vehRender()" aria-label="อัปเดตเลขไมล์"><i>${a.category === 'Tractor' ? 'ชม./ไมล์ล่าสุด' : 'ไมล์ล่าสุด'}</i><b class="tabular" style="color:${mile ? '#111827' : '#4B5563'}">${mile ? mile.toLocaleString('en-US') : 'ยังไม่จด'}</b>${kmSub}${kmSt.stale ? '<span class="u-pill-warn vh-t-pill">⚠️ อัปเดตไมล์</span>' : ''}</button>`;
-      h += `<div class="vh-tiles">${tile('ภาษีหมด', ri ? dShort(beToISO(a.reg_expire)) + ' ' + vehYY(beToISO(a.reg_expire)) : '—', ri ? urgCol(urgDay(ri.d)) : '#4B5563', ri && ri.d <= 30 ? `<small class="vh-t-sub" style="color:${urgCol(urgDay(ri.d))};font-weight:600">${ri.d <= 7 ? '🔴 ' : '⚠️ '}${ri.txt}</small>` : '')}${kmTile}${tile('ค่าซ่อมปีนี้', cost ? baht(cost) + ' บ.' : '0 บ.', cost ? '#111827' : '#4B5563')}</div>`;
+      h += `<div class="vh-tiles">${tile('ภาษีหมด', ri ? dShort(beToISO(a.reg_expire)) + ' ' + vehYY(beToISO(a.reg_expire)) : '—', ri ? urgCol(urgDay(ri.d)) : '#4B5563', ri && ri.d <= 30 ? `<small class="vh-t-sub" style="color:${urgCol(urgDay(ri.d))};font-weight:600">${ri.d <= 7 ? '🔴 ' : '⚠️ '}${ri.txt}</small>` : '') + (taxCost > 0 ? `<small class="vh-t-sub">ภาษี/พ.ร.บ. ปีนี้ ${baht(taxCost)} บ.</small>` : '')}${kmTile}${tile('ค่าซ่อมปีนี้', cost ? baht(cost) + ' บ.' : '0 บ.', cost ? '#111827' : '#4B5563')}</div>`;
       if (REG_CATS.includes(a.category)) {
         const ageS = dash(a.reg_date) ? regAgeTxt(a.reg_date) : '';
         h += `<details class="vh-cd" style="margin-bottom:10px"><summary class="vh-k" style="cursor:pointer;list-style:none">▸ ข้อมูลจากเล่มทะเบียน (วันจดทะเบียน / รุ่น / เลขตัวถัง / เลขเครื่อง)</summary>
@@ -9546,7 +9549,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       const jobsV = vis.filter(v => v.kind === 'job');
       h += `<div class="vh-gh"><span>ประวัติคันนี้ (เข้าร้าน / ซ่อม / จดไว้)</span><span>${jobsV.length} รายการ</span></div>`;
       if (!jobsV.length) h += `<div class="vh-cd" style="color:#6B736E">ยังไม่มีประวัติ · จดในช่อง "จดเรื่องคันนี้" ด้านบนได้เลย</div>`;
-      const tagOf = (x, k, v) => x.bill ? ['บิล', 'b'] : /🛒/.test(x.ev) ? ['ซื้ออะไหล่', 'g'] : /รับรถกลับ|ซ่อมเสร็จ|พร้อมใช้/.test(x.ev) ? ['รับรถกลับ', 'g'] : k === 0 && (v.open || v.end) ? ['ส่งเข้าร้าน', 'o'] : isDown(x.ev) ? ['อัปเดต', 'o'] : /บันทึก/.test(x.ev) ? ['จดไว้', 'n'] : /บำรุง/.test(x.ev) ? ['บำรุง', 'g'] : /ดัดแปลง/.test(x.ev) ? ['ดัดแปลง', 'n'] : /แบต/.test(x.ev) ? ['แบต', 'n'] : /ตรวจ|ถ่ายรูป/.test(x.ev) ? ['ตรวจ', 'n'] : ['ซ่อม', 'n'];
+      const tagOf = (x, k, v) => isTaxRegItem(x.txt) ? ['ภาษี/พ.ร.บ.', 'n'] : x.bill ? ['บิล', 'b'] : /🛒/.test(x.ev) ? ['ซื้ออะไหล่', 'g'] : /รับรถกลับ|ซ่อมเสร็จ|พร้อมใช้/.test(x.ev) ? ['รับรถกลับ', 'g'] : k === 0 && (v.open || v.end) ? ['ส่งเข้าร้าน', 'o'] : isDown(x.ev) ? ['อัปเดต', 'o'] : /บันทึก/.test(x.ev) ? ['จดไว้', 'n'] : /บำรุง/.test(x.ev) ? ['บำรุง', 'g'] : /ดัดแปลง/.test(x.ev) ? ['ดัดแปลง', 'n'] : /แบต/.test(x.ev) ? ['แบต', 'n'] : /ตรวจ|ถ่ายรูป/.test(x.ev) ? ['ตรวจ', 'n'] : ['ซ่อม', 'n'];
       const openTodos = vehTodos(a.name).map(l => ({ ic: '🔧', txt: 'ค้างซ่อม: ' + l.detail }))
         .concat(vehParts(a.name).map(l => ({ ic: '🛒', txt: 'รออะไหล่: ' + l.detail })))
         .concat(vehRems(a).filter(r => /^(?:อยู่ร้าน|รับรถ):/.test(r.on_event || '')).map(r => ({ ic: '🔔', txt: (/^รับรถ:/.test(r.on_event || '') ? 'ตอนรับรถ: ' : 'อยู่ร้าน: ') + r.text })));
@@ -9556,7 +9559,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
         const amt = v.lines.reduce((t, x) => t + x.amt + (x.bill ? x.total : 0), 0);
         const days = v.end ? Math.max(0, dayDiff(beToISO(v.start), beToISO(v.end))) : (isActive ? calcDays(v.start) : 0);
         const ev0 = v.lines[0].ev;
-        const stTxt = (v.open || (isActive && !isOk)) ? `กำลังซ่อม · อยู่ร้าน ${days} วัน` : v.end ? `เสร็จ รับรถกลับแล้ว${days ? ` · อยู่ร้าน ${days} วัน` : ''}` : /บันทึก/.test(ev0) ? 'จดไว้' : /บำรุง/.test(ev0) ? 'บำรุงตามระยะ' : /ดัดแปลง/.test(ev0) ? 'ดัดแปลง' : /ตรวจ|ถ่ายรูป/.test(ev0) ? 'ตรวจ / ถ่ายรูป' : 'ซ่อม';
+        const stTxt = (v.open || (isActive && !isOk)) ? `กำลังซ่อม · อยู่ร้าน ${days} วัน` : v.end ? `เสร็จ รับรถกลับแล้ว${days ? ` · อยู่ร้าน ${days} วัน` : ''}` : /บันทึก/.test(ev0) ? 'จดไว้' : /บำรุง/.test(ev0) ? 'บำรุงตามระยะ' : /ดัดแปลง/.test(ev0) ? 'ดัดแปลง' : /ตรวจ|ถ่ายรูป/.test(ev0) ? 'ตรวจ / ถ่ายรูป' : v.lines.every(x => isTaxRegItem(x.txt)) ? 'ภาษี/พ.ร.บ.' : 'ซ่อม';
         const lines = v.lines.slice().sort((x, y) => beToISO(x.date).localeCompare(beToISO(y.date)) || ((/^อาการ/.test(y.txt) ? 1 : 0) - (/^อาการ/.test(x.txt) ? 1 : 0)));
         let prevD = '';
         const rows = lines.map((x, k) => {

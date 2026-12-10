@@ -14597,7 +14597,7 @@ Export.table.toDrive({
         return;
       }
       if (curMode === 'f') {
-        const ck = 'sat_' + x.id + '_2y_f';
+        const ck = 'sat_' + x.id + '_' + ((x.last && x.last.d) || todayISO()) + '_2y_f'; // ผูกวันที่ภาพล่าสุด ภาพรอบใหม่มา = คีย์ใหม่
         const applyF = img => {
           if (!alive()) return;
           if (img) {

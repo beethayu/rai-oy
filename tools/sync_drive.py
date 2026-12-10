@@ -88,12 +88,46 @@ def build_snapshot() -> str:
     return "\n".join(parts)
 
 
+def build_diff_snapshot() -> str:
+    """Build UTF-8 diff text for the latest commit (HEAD~1..HEAD)."""
+    now_str = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %z")
+    commit_hash = _run_git(["rev-parse", "--short", "HEAD"])
+    commit_subject = _run_git(["log", "-1", "--pretty=%s"])
+    show_stat = _run_git(["show", "--stat", "HEAD"])
+    diff_text = _run_git(["diff", "HEAD~1", "HEAD"])
+
+    sep = "=" * 72
+    return "\n".join(
+        [
+            sep,
+            "rai-oy latest commit diff",
+            f"Updated : {now_str}",
+            f"Commit  : {commit_hash} - {commit_subject}",
+            sep,
+            "",
+            f"{sep}\nGIT SHOW --STAT HEAD\n{sep}\n{show_stat}",
+            "",
+            f"{sep}\nGIT DIFF HEAD~1 HEAD\n{sep}\n{diff_text}",
+            "",
+        ]
+    )
+
+
 def main() -> int:
-    snapshot = build_snapshot()
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
     out_path = _find_output_path()
-    out_path.write_text(snapshot, encoding="utf-8")
+    snapshot = build_snapshot()
+    out_path.write_text(snapshot, encoding="utf-8", errors="replace")
     size_kb = out_path.stat().st_size / 1024.0
     print(f"Saved: {out_path} ({size_kb:.1f} KB)")
+
+    diff_path = out_path.parent / "rai-oy-diff.txt"
+    diff_snapshot = build_diff_snapshot()
+    diff_path.write_text(diff_snapshot, encoding="utf-8", errors="replace")
+    diff_kb = diff_path.stat().st_size / 1024.0
+    print(f"Saved: {diff_path} ({diff_kb:.1f} KB)")
     return 0
 
 

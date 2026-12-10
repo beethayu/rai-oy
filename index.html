@@ -902,6 +902,19 @@
     .rg-tag { text-align: center; flex-shrink: 0; border-radius: 12px; padding: 5px 10px; line-height: 1.25; } .rg-tag b { display: block; font-size: 14.5px; } .rg-tag small { font-size: 12.5px; white-space: nowrap; }
     .rg-ok { background: #E4ECFB; color: #183F94; } .rg-soon { background: #FDEBD3; color: #9A4A06; } .rg-late { background: #FDE4E1; color: #9B1C1C; }
     .rg-far { font-size: 14px; color: #6B736E; flex-shrink: 0; } .rg-none { font-size: 13.5px; color: #4B5563; flex-shrink: 0; }
+    .rg-tog { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 44px; border: 0; background: transparent; padding: 2px 0; text-align: left; color: #1F2A23; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .rg-tog-s { font-size: 13px; font-weight: 600; color: #1F5E3B; flex-shrink: 0; white-space: nowrap; }
+    .rg-fold-b { margin-top: 8px; padding-top: 10px; border-top: 1px solid #E1E6E2; font-size: 13.5px; line-height: 1.55; color: #1F2A23; }
+    .rg-gsec { padding: 8px 10px; border-radius: 10px; background: #F7F9F7; border: 1px solid #E6ECE7; }
+    .rg-gsec + .rg-gsec { margin-top: 8px; }
+    .rg-gsec-t { font-weight: 700; font-size: 14px; color: #1F5E3B; margin-bottom: 3px; }
+    .rg-day { padding: 10px 11px; border-radius: 11px; background: #F7F9F7; border: 1px solid #E1E6E2; }
+    .rg-day + .rg-day { margin-top: 8px; }
+    .rg-day-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14.5px; font-weight: 700; color: #1F2A23; }
+    .rg-day-tot { color: #1F5E3B; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .rg-place { margin-top: 7px; padding-top: 7px; border-top: 1px dashed #D1D8D2; font-size: 13.5px; line-height: 1.5; }
+    .rg-place-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 700; color: #1F2A23; }
+    .rg-place-sub { font-size: 13px; color: #4B5563; margin-top: 2px; }
     .sat-cmpsw { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; background: #fff; border-radius: 12px; padding: 8px 12px; margin-top: 8px; font-size: 15px; font-weight: 700; color: #1F2A23; text-align: left; }
     .sat-cmpsw small { font-weight: 400; color: #6B736E; font-size: 12.5px; } .cmpf-k { font-size: 12.5px; color: #6B736E; }
     .sat-img .stk { display: grid; width: 100%; } .sat-img .stk img { grid-area: 1 / 1; width: 100%; } /* ภาพหลัง + จุดแห้งซ้อนกัน */
@@ -8457,11 +8470,125 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       }).map(p => ({ a: p.a, label: 'ใบอนุญาตฯ ' + p.permit_no, plate: p.permit_no, exp: p.permit_expire, permit: true, permit_no: p.permit_no }));
       return taxDue.concat(permitDue).sort((x, y) => (regDays(x.exp) ?? 9999) - (regDays(y.exp) ?? 9999));
     }
-    let regPermitOpen = '', regPermitEd = '';
+    let regPermitOpen = '', regPermitEd = '', regGuideOpen = false, regHistOpen = false;
     function savePermitExpire(pno, btn) {
       const el = $('rgPermitExpIn'), val = el ? el.value : '';
       if (!val) return alert('เลือกวันสิ้นอายุก่อนครับ');
       call('setPermitExpire', [pno, isoToBE(val)], d => { regPermitEd = ''; init(d); }, btn, 'อัปเดตใบอนุญาตฯ แล้ว');
+    }
+    function regGuideHtml() {
+      return `<div class="rg-sum">
+        <button type="button" class="rg-tog" onclick="regGuideOpen=!regGuideOpen;renderFleet()" aria-expanded="${regGuideOpen}">
+          <span>📋 ขั้นตอนต่อภาษี / ประกัน (ทำอะไรที่ไหน)</span>
+          <span class="rg-tog-s">${regGuideOpen ? '▾ ย่อ' : '▸ แตะดู'}</span>
+        </button>
+        ${regGuideOpen ? `<div class="rg-fold-b">
+          <div class="rg-gsec">
+            <div class="rg-gsec-t">1) ต่อภาษี-พ.ร.บ. ที่เดียวจบ — ตรอ.วัชรพล (คุณง้วน) · ปั๊มคุณง้วน ตรงข้ามขนส่ง</div>
+            <div>• <b>รถ:</b> Jazz, Fortuner, Ford, กระบะ Isuzu Dragon, NMAX, ดรีมเขียว</div>
+            <div>• <b>ขั้นตอน:</b> ตรวจสภาพ + พ.ร.บ. + ฝากต่อภาษี จบที่เดียว</div>
+          </div>
+          <div class="rg-gsec">
+            <div class="rg-gsec-t">2) รถบรรทุก (เดินเรื่องเอง)</div>
+            <div>• <b>รถ:</b> หกล้อใหญ่, อีแอ๋ว, สิบล้อหน้ายาว, สิบล้อพ่วง <i>(หยิบ 2 เล่ม: แม่ 81-9629 + ลูก 85-6929)</i></div>
+            <div>• <b>ขั้นตอน:</b> (1) พ.ร.บ. กรุงเทพประกันภัย (<b>สุกเค้</b>) → (2) ตรวจสภาพ: ไม่ต้องเอารถไป เอาเล่มให้ห้องช่างขนส่ง (<b>ติดต่อพี่ไมค์</b>) → (3) ต่อภาษี: รอคิวที่ <b>ขนส่ง</b></div>
+          </div>
+          <div class="rg-gsec">
+            <div class="rg-gsec-t">3) รถไถ (เดินเรื่องเอง · ไม่ต้องตรวจสภาพ)</div>
+            <div>• <b>รถ:</b> New Holland TS6020, Kubota B2420</div>
+            <div>• <b>ขั้นตอน:</b> พ.ร.บ. กรุงเทพประกันภัย (<b>สุกเค้</b>) → ต่อภาษีที่ <b>ขนส่ง</b></div>
+          </div>
+          <div class="rg-gsec">
+            <div class="rg-gsec-t">4) ประกันภัยรถยนต์</div>
+            <div>• <b>Jazz:</b> ทำกับ <b>อี๊ขวัญ</b></div>
+            <div>• <b>Fortuner, Ford:</b> <b>สำนักงานวิริยะประกันภัย สาขาสองพี่น้อง (ทุ่งคอก)</b> · ติดต่อ <b>ยุ้น</b></div>
+          </div>
+          <div class="rg-gsec">
+            <div class="rg-gsec-t">5) หมายเหตุ / อื่น ๆ</div>
+            <div>• <b>ใบอนุญาตขนส่งฯ (2สพ.ข. 300/2564):</b> ต่อที่ขนส่งจังหวัดสุพรรณบุรี (กลุ่มวิชาการขนส่ง) — <i>รออัปเดตวันหมดอายุใหม่</i></div>
+            <div>• <b>สิบล้อหน้ายาวคันที่ 2 (80-3711):</b> งดต่อภาษี (ไม่ได้ใช้งาน)</div>
+          </div>
+        </div>` : ''}
+      </div>`;
+    }
+    function regTaxHistHtml() {
+      const isTaxOrIns = t => isTaxRegItem(t) || /ประกัน/.test(String(t || ''));
+      const taxKind = t => {
+        const s = String(t || '');
+        if (/พ\.ร\.บ|พรบ/.test(s)) return 'พ.ร.บ.';
+        if (/ตรวจสภาพ|ตรอ\./.test(s)) return 'ตรวจสภาพ';
+        if (/ประกัน/.test(s)) return 'ประกัน';
+        if (/ค่าบริการ|ฝากต่อ/.test(s)) return 'ค่าบริการ';
+        return 'ภาษี';
+      };
+      const normPlace = (shop, txt) => {
+        const s = String(shop || '').trim();
+        if (s && s !== '-' && !/^ต่อทะเบียน\b/.test(s)) return s;
+        const t = String(txt || '');
+        if (/วัชพล|วัชรพล/.test(t)) return 'ตรอ.วัชพล บริการ';
+        if (/วิริยะ/.test(t)) return 'วิริยะประกันภัย';
+        if (/ขนส่ง|สุกเค้|ภาษี|ทะเบียน|พ\.ร\.บ|พรบ|ตรวจสภาพ|ตรอ\./.test(t)) return 'ขนส่ง / สุกเค้';
+        return 'อื่น ๆ';
+      };
+      const amtDec = d => { const m = String(d || '').match(/ค่า\s*([\d,]+(?:\.\d+)?)\s*บ/); return m ? num(m[1].replace(/,/g, '')) : 0; };
+      const rows = [], billIds = new Set(), expKeys = [];
+      (gData.expenses || []).forEach(e => {
+        const txt = [e.item, e.category, e.note].join(' ');
+        const v = num(e.amount), iso = beToISO(e.timestamp);
+        if (!iso || v <= 0 || !isTaxOrIns(txt)) return;
+        if (e.bill_id) billIds.add(String(e.bill_id).trim());
+        const car = String(e.asset || '').trim();
+        expKeys.push({ iso, car, v });
+        rows.push({ iso, car, place: normPlace(e.shop, txt), kind: taxKind(txt), v });
+      });
+      (gData.assetLogs || []).forEach(l => {
+        const txt = [l.event_type, l.event, l.detail].filter(Boolean).join(' ');
+        const iso = beToISO(l.timestamp);
+        if (!iso || !isTaxOrIns(txt)) return;
+        const mBid = String(l.log_id || '').match(/^(B\d+)_A/);
+        if (mBid && billIds.has(mBid[1])) return;
+        const refBid = String((l.parts_or_battery || '') + ' ' + (l.detail || '')).match(/\b(B\d+)\b/);
+        if (refBid && billIds.has(refBid[1])) return;
+        const v = amtDec(l.detail);
+        if (v <= 0) return;
+        const car = String(l.asset_name || '').trim();
+        if (expKeys.some(x => x.iso === iso && x.car === car && Math.abs(x.v - v) < 0.01)) return;
+        rows.push({ iso, car, place: normPlace(vehShop(l.detail), txt), kind: taxKind(txt), v });
+      });
+      const byDay = {};
+      rows.forEach(r => {
+        const d = byDay[r.iso] || (byDay[r.iso] = { iso: r.iso, total: 0, cars: new Set(), places: {} });
+        d.total += r.v;
+        if (r.car) d.cars.add(eqS(r.car));
+        const p = d.places[r.place] || (d.places[r.place] = { name: r.place, total: 0, kinds: {}, cars: new Set() });
+        p.total += r.v;
+        p.kinds[r.kind] = (p.kinds[r.kind] || 0) + r.v;
+        if (r.car) p.cars.add(eqS(r.car));
+      });
+      const days = Object.values(byDay).sort((a, b) => b.iso.localeCompare(a.iso));
+      const KIND_ORD = ['ภาษี', 'พ.ร.บ.', 'ตรวจสภาพ', 'ประกัน', 'ค่าบริการ'];
+      const body = !days.length ? '<div class="text-muted">ยังไม่มีบันทึกยอดต่อภาษี/ประกัน</div>' : days.map(d => {
+        const pls = Object.values(d.places).sort((a, b) => b.total - a.total).map(p => {
+          const ks = KIND_ORD.filter(k => p.kinds[k] > 0).map(k => `${k} ${baht(p.kinds[k])} บ.`).join(' · ');
+          const cs = [...p.cars].map(esc).join(', ');
+          return `<div class="rg-place">
+            <div class="rg-place-hd"><span>${esc(p.name)}</span><span class="tabular">${baht(p.total)} บ.</span></div>
+            ${ks ? `<div class="rg-place-sub">${ks}</div>` : ''}
+            ${cs ? `<div class="rg-place-sub">รถ: ${cs}</div>` : ''}
+          </div>`;
+        }).join('');
+        return `<div class="rg-day">
+          <div class="rg-day-hd"><span>${esc(satD(d.iso))} · ${d.cars.size} คัน</span><span class="rg-day-tot">${baht(d.total)} บ.</span></div>
+          ${pls}
+        </div>`;
+      }).join('');
+      return `<div class="rg-sum">
+        <button type="button" class="rg-tog" onclick="regHistOpen=!regHistOpen;renderFleet()" aria-expanded="${regHistOpen}">
+          <span>💰 สรุปยอดต่อภาษี/ประกัน ย้อนหลัง (แยกตามวัน)</span>
+          <span class="rg-tog-s">${regHistOpen ? '▾ ย่อ' : '▸ แตะดู'}</span>
+        </button>
+        ${regHistOpen ? `<div class="rg-fold-b">${body}</div>` : ''}
+      </div>`;
     }
     // หน้าทะเบียน (19 พ.ย. 69 ปรับให้อ่านง่าย): การ์ดสรุปบนสุด · แบ่งกลุ่มตามชนิด ไอคอนอยู่หัวกลุ่มครั้งเดียว · ทะเบียนเป็นป้าย
     // · ≤90 วัน = "ต่อได้แล้ว" (ต่อล่วงหน้าได้ 90 วัน — กรมการขนส่งทางบก) · ≤30 ส้ม · เลย = แดง · ไกลกว่านั้นตัวเทาไม่ใช้ป้ายสี · พ่วงอยู่ใต้หัว
@@ -8499,7 +8626,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           </div>` : ''}
         </div>`;
       }).join('');
-      const sum = `${permitCards}<div class="rg-sum${late.length ? ' is-late' : soon.length ? ' is-soon' : ''}"><div class="rg-k">ภาษีรถ · ${activeAll.filter(i => !i.tr).length} คัน</div><div class="rg-t" style="color:${tone}">${title}</div>
+      const sum = `${permitCards}${regGuideHtml()}${regTaxHistHtml()}<div class="rg-sum${late.length ? ' is-late' : soon.length ? ' is-soon' : ''}"><div class="rg-k">ภาษีรถ · ${activeAll.filter(i => !i.tr).length} คัน</div><div class="rg-t" style="color:${tone}">${title}</div>
         ${facts || (nextOk ? `<div class="rg-f">คันถัดไป <b>${esc(eqS(nextOk.label))}</b> หมด ${esc(dt(nextOk.exp))} (อีก ${regMD(nextOk.exp)})</div>` : '')}
         <div class="rg-k mt-1">ต่อล่วงหน้าได้ 90 วันก่อนหมด · ซื้อ พ.ร.บ. ก่อน · รถยนต์ใช้งานครบ 7 ปี / มอไซค์ครบ 5 ปี ต้องตรวจ ตรอ. ก่อน</div>
         <button type="button" class="cmp-go" onclick="regShareAll()">📤 แชร์ข้อมูลรถทุกคันเข้า LINE <span>›</span></button></div>

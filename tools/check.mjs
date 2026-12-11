@@ -1,7 +1,7 @@
 // ด่านตรวจก่อน deploy (รันใน GitHub Actions ก่อนขึ้นจริง · รันเองได้: node tools/check.mjs)
 // เปลี่ยนกฎที่เคยเขียนไว้แค่ใน CLAUDE.md / PROJECT.md ให้เป็นการตรวจอัตโนมัติ ไม่ผ่าน = ไม่ deploy
 // เพิ่มกฎใหม่: เขียนฟังก์ชันตรวจแล้วเรียก fail('ข้อความ') เมื่อผิด
-import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
@@ -41,6 +41,9 @@ function inlineScripts(file) {
 try {
   inlineScripts('index.html');
   inlineScripts('gas/Index.html');
+  if (existsSync('js')) {
+    for (const f of readdirSync('js').filter((f) => f.endsWith('.js')).sort()) syntax(`js/${f}`, read(`js/${f}`));
+  }
   const gsFiles = readdirSync('gas').filter((f) => f.endsWith('.gs')).sort();
   const before = errors.length;
   for (const f of gsFiles) syntax(`gas/${f}`, read(`gas/${f}`));
@@ -87,16 +90,18 @@ const must = [
   [/#sbar\s*\{[^}]*background:\s*#1F5E3B/i, '#sbar ต้องเป็นแถบเขียว #1F5E3B'],
   [/^\s*button\s*\{[^}]*color:\s*inherit/m, 'ต้องมี button { color: inherit } (กัน iOS ระบายปุ่มสีน้ำเงิน)'],
 ];
-for (const [re, msg] of must) if (!re.test(idx)) fail(`กฎ iOS: ${msg}`);
+const idxCss = idx + '\n' + (existsSync('css/style.css') ? read('css/style.css') : '');
+for (const [re, msg] of must) if (!re.test(idxCss)) fail(`กฎ iOS: ${msg}`);
 
 // 5) ที่อยู่หลังบ้านต้องตรงกัน: API_URL ในหน้าเว็บ = DEPLOYMENT_ID ใน workflow (ห้ามเปลี่ยน)
 const depId = (/DEPLOYMENT_ID:\s*(\S+)/.exec(read('.github/workflows/gas-deploy.yml')) || [])[1];
-const apiId = (/const API_URL = 'https:\/\/script\.google\.com\/macros\/s\/([^/]+)\/exec'/.exec(idx) || [])[1];
+const apiSrc = idx + '\n' + (existsSync('js/core.js') ? read('js/core.js') : '');
+const apiId = (/const API_URL = 'https:\/\/script\.google\.com\/macros\/s\/([^/]+)\/exec'/.exec(apiSrc) || [])[1];
 if (!depId || !apiId) fail('หา DEPLOYMENT_ID หรือ API_URL ไม่เจอ');
 else if (depId !== apiId) fail(`API_URL ในหน้าเว็บ (${apiId}) ไม่ตรง DEPLOYMENT_ID (${depId})`);
 
 // 6) ตัวประทับเวอร์ชันต้องยังอยู่ (static.yml แทนค่าตอน deploy · ถ้าหาย แอปเช็กเวอร์ชันใหม่ไม่ได้)
-if (!idx.includes("const APP_BUILD = '__BUILD__'")) fail("index.html ต้องมี const APP_BUILD = '__BUILD__' (ให้ workflow ประทับเวอร์ชัน)");
+if (!apiSrc.includes("const APP_BUILD = '__BUILD__'")) fail("index.html หรือ js/core.js ต้องมี const APP_BUILD = '__BUILD__' (ให้ workflow ประทับเวอร์ชัน)");
 
 if (errors.length) {
   console.log(`❌ ไม่ผ่าน ${errors.length} ข้อ:`);

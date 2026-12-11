@@ -15,6 +15,8 @@ TARGET_FILES = [
     "gas/Code.gs",
     "gas/Api.gs",
     "index.html",
+    "css/style.css",
+    "js/core.js",
 ]
 
 DRIVE_CANDIDATES = [

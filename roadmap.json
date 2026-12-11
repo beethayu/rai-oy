@@ -1,9 +1,14 @@
 {
- "updated": "9 ธ.ค. 69",
+ "updated": "11 ธ.ค. 69",
  "sections": [
   {
    "title": "กำลังทำ / ทำต่อไป",
    "items": [
+    {
+     "status": "done",
+     "t": "🧱 Refactor 1: แยก css/style.css + js/core.js (งานที่ 9)",
+     "n": "11 ธ.ค. 69 · Pure Refactor · e2e 51/51"
+    },
     {
      "status": "next",
      "t": "🔧 รถ: สถานะ/งานค้างเดินเองจากเรื่องที่จด (ผู้ใช้ไม่ต้องตามเช็ก)",

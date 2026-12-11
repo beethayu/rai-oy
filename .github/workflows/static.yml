@@ -38,7 +38,7 @@ jobs:
       - name: Stamp app version
         run: |
           B="$(TZ=Asia/Bangkok date +%y%m%d%H%M)-${GITHUB_SHA::7}"
-          sed -i "s/const APP_BUILD = '__BUILD__'/const APP_BUILD = '$B'/" index.html
+          sed -i "s/__BUILD__/$B/g" index.html js/*.js
           grep -c "const APP_BUILD = '$B'" index.html
       - name: Setup Pages
         uses: actions/configure-pages@v5

@@ -17,6 +17,11 @@ TARGET_FILES = [
     "index.html",
     "css/style.css",
     "js/core.js",
+    "js/plots-today.js",
+    "js/vehicles.js",
+    "js/bills-stock.js",
+    "js/map-sat.js",
+    "js/chat.js",
 ]
 
 DRIVE_CANDIDATES = [

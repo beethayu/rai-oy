@@ -41,7 +41,7 @@
     • บล็อกฟังก์ชันที่ลงท้าย _ และ doGet, doPost, doGetOld, setupV7
   - Index.html: หน้าจอ V7 เดิม (ใช้โดย index.html บน GitHub เท่านั้น)
 - GitHub Pages (beethayu/rai-oy) = หน้าบ้าน, Claude แก้และ push ได้เอง (ติดตั้ง GitHub App แล้ว)
-  - index.html = แอป V8 (ไฟล์เดียวจบ เรียก API ตรง)  https://beethayu.github.io/rai-oy/  ← ลิงก์หลัก (ย้ายมา 2 พ.ย. 22:55)
+  - ผังไฟล์ V8: `index.html` (HTML · https://beethayu.github.io/rai-oy/) · `css/style.css` · `js/core.js` · `js/plots-today.js` · `js/vehicles.js` · `js/bills-stock.js` · `js/map-sat.js` · `js/chat.js`
   - v8.html = หน้าพาไปลิงก์หลัก (เก็บ ?k= ไว้) สำหรับไอคอน/ลิงก์เก่า · v7.html = แอป V7 เดิม (เปลือก ดึงหน้าจาก ?page=html)
   - ไอคอน icon.png 180px (ต้นฉบับ icon.svg): พื้นเขียว #1F5E3B + ลำอ้อย 3 ลำ แบบเรียบ เข้าชุดกับ kep-tang/lod-poong (ผู้ใช้ไม่เอารูปถ่าย)
     เปลี่ยนไอคอนแล้วต้องเพิ่ม ?v= ใน apple-touch-icon และผู้ใช้ต้องลบไอคอนเดิมแล้วเพิ่มใหม่

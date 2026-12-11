@@ -3141,6 +3141,7 @@
       $('list_worker').innerHTML = workers.map(v => chip('Worker', v)).join('');
       $('list_tractor').innerHTML = tractors.map(v => chip('Tractor', v)).join('');
       $('list_truck').innerHTML = trucks.map(v => chip('Truck', v)).join('');
+      if (typeof chatRuleOpenSet !== 'undefined') chatRuleOpenSet = false;
       renderChatRulesList();
 
       // ฟอร์มตั้งค่า

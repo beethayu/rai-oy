@@ -162,7 +162,7 @@
       }, $('btnQkOffSave'));
     }
 
-    let chatRuleCat = 'all';
+    let chatRuleCat = 'all', chatRuleOpenSet = false, chatRuleOpenModal = false;
     const CHAT_RULE_CATS = ['ทั่วไป', 'แปลง', 'รถ-คนงาน', 'งานไร่', 'นอกไร่'];
     function buildChatRulesHtml(list) {
       const catOf = r => r.category || 'ทั่วไป';
@@ -183,12 +183,12 @@
     function renderChatRulesList() {
       const list = gData.chatRules || [];
       const html = list.length ? buildChatRulesHtml(list) : '';
+      const togHtml = (open, varName) => `<button type="button" class="rg-tog" aria-expanded="${open}" onclick="${varName}=!${varName};renderChatRulesList()"><span>🧠 กติกาที่สอนไว้ (${list.length} ข้อ)</span><span class="rg-tog-s">${open ? '▾ ย่อ' : '▸ แตะดู'}</span></button>${open ? `<div class="mt-2">${html}</div>` : ''}`;
       const box = $('list_chat_rules');
-      if (box) box.innerHTML = list.length ? html : '<div class="small text-muted" style="font-size:13.5px">ยังไม่มีคำที่สอนไว้ (กด "+ สอนคำใหม่" หรือปุ่ม "🧠 สอนคำ" ในแชต)</div>';
+      if (box) box.innerHTML = list.length ? togHtml(chatRuleOpenSet, 'chatRuleOpenSet') : '<div class="small text-muted" style="font-size:13.5px">ยังไม่มีคำที่สอนไว้ (กด "+ สอนคำใหม่" หรือปุ่ม "🧠 สอนคำ" ในแชต)</div>';
       const mbox = $('cr_rules_list');
       if (mbox) {
-        const hd = `<div class="fw-bold mb-2" style="font-size:14px;color:#16241B">คำที่สอนไว้แล้ว${list.length ? ` (${list.length})` : ''}</div>`;
-        mbox.innerHTML = hd + (list.length ? html : '<div class="small text-muted" style="font-size:13.5px">ยังไม่มีคำที่สอนไว้</div>');
+        mbox.innerHTML = list.length ? togHtml(chatRuleOpenModal, 'chatRuleOpenModal') : '<div class="fw-bold mb-2" style="font-size:14px;color:#16241B">คำที่สอนไว้แล้ว</div><div class="small text-muted" style="font-size:13.5px">ยังไม่มีคำที่สอนไว้</div>';
       }
     }
     function openChatRuleFromMsg(mi) {
@@ -202,6 +202,7 @@
       $('cr_phrase').value = r ? (r.phrase || '') : String(prePhrase || '').trim();
       $('cr_meaning').value = r ? (r.meaning || '') : '';
       $('cr_cat').value = r ? (r.category || 'ทั่วไป') : 'ทั่วไป';
+      chatRuleOpenModal = false;
       renderChatRulesList();
       showM('chatRuleModal');
       const mb = $('chatRuleModal')?.querySelector('.modal-body');
@@ -295,7 +296,7 @@
       for (let i = chat.msgs.length - 1; i >= 0; i--) { const m = chat.msgs[i]; if (!m.th) continue; if (keep-- <= 0) delete m.th; }
       lsSet(CHAT_STORE, JSON.stringify(chat));
     }
-    function setLogMode(m) { logMode = m; lsSet('raioy_logmode', m); logModeApply(); }
+    function setLogMode(m) { logMode = m; lsSet('raioy_logmode', m); logModeApply(); if (m === 'pick' && $('app')) $('app').scrollTop = 0; }
     function logModeApply() {
       document.querySelectorAll('#logSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === logMode));
       $('pickWrap').style.display = logMode === 'pick' ? 'block' : 'none';

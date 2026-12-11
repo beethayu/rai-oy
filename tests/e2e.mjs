@@ -923,8 +923,11 @@ test('แชต: ระบบสอนคำ/กติกาของไร่ (
     openSet();
   });
   await page.locator('#setModal.show').waitFor();
+  const togTxt = await page.locator('#set_chat_rules_sec .rg-tog').innerText();
+  expect(togTxt.includes('กติกาที่สอนไว้ (1 ข้อ)') && togTxt.includes('▸ แตะดู'), `ปุ่มพับ ChatRules ไม่ตรง: ${togTxt}`);
+  await page.locator('#set_chat_rules_sec .rg-tog').click();
   const secTxt = await page.locator('#set_chat_rules_sec').innerText();
-  expect(secTxt.includes('พจนานุกรม / กติกาของไร่') && secTxt.includes('เอารถใหญ่') && secTxt.includes('Isuzu NPR'), 'หน้าตั้งค่าไม่แสดงรายการ ChatRules');
+  expect(secTxt.includes('พจนานุกรม / กติกาของไร่') && secTxt.includes('เอารถใหญ่') && secTxt.includes('Isuzu NPR'), 'หน้าตั้งค่าไม่แสดงรายการ ChatRules หลังแตะกาง');
   const rules = await page.evaluate(() => chatCtx().rules);
   expect(rules.length === 1 && rules[0].phrase === 'เอารถใหญ่' && rules[0].category === 'รถ-คนงาน', `chatCtx().rules ไม่ตรง: ${JSON.stringify(rules)}`);
   await page.evaluate(() => openChatRuleModal('', 'แปลงป๊า'));

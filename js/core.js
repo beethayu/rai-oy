@@ -302,7 +302,7 @@
     const M_REOPEN = { dossierModal: () => { const pid = mDsPid; if (pid) openDossier(pid); else showM('dossierModal'); }, flowModal: () => { showM('flowModal'); try { flRender(); } catch (e) {} } };
     let mDsPid = '';
     // หัวหน้าต่าง v5 (ดาวเทียม/น้ำในดิน/ฝน · 24 พ.ย. 69): ‹ <หน้าที่เปิดมา> ซ้ายบนเสมอ ไม่มี ✕
-    const V5_PAR = { assetHistModal: 'รถ', billView: 'บิล', farmMapModal: 'แผนที่', soilModal: 'น้ำในดิน', satModal: 'ดาวเทียม', dossierModal: 'แปลง', flowModal: 'ขั้นตอน', climModal: 'ฝน' };
+    const V5_PAR = { assetHistModal: 'รถ', billView: 'บิล', farmMapModal: 'แผนที่', soilModal: 'น้ำในดิน', satModal: 'ดาวเทียม', dossierModal: 'แปลง', flowModal: 'ขั้นตอน', climModal: 'ฝน', setModal: 'ตั้งค่า' };
     function v5Back(hd, par, fn, lbl) {
       let b = hd.querySelector('.mb-back');
       if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'mb-back'; b.setAttribute('aria-label', 'ย้อนกลับ'); hd.prepend(b); }

@@ -348,7 +348,6 @@
     .chem-row { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 8px; padding: 5px 0; border-top: 1px solid #F0EEE6; font-size: 14.5px; } .chem-row > span { color: #6B736E; } .chem-row b { font-weight: 600; }
     .chem-row .o { color: #B4630B; } .chem-row .g { color: #1F7A45; }
     .chem-care { font-size: 13.5px; color: #8A4A06; margin-top: 6px; } .chem-src { font-size: 12px; color: #9AA19C; margin-top: 4px; }
-    #chemModal { z-index: 1075; }
     .ds-f { display: flex; gap: 6px; margin-bottom: 8px; } .ds-f button { border: 1px solid var(--line); background: #fff; color: inherit; border-radius: 999px; padding: 5px 13px; font-size: 14px; font-weight: 600; } .ds-f button.on { background: #1F5E3B; border-color: #1F5E3B; color: #fff; }
     #dsHist { min-width: 0; max-width: 100%; } .pl5 .pl5-stack > section { min-width: 0; }
     .ds-hist-sum { display: flex; flex-wrap: wrap; gap: 3px 8px; align-items: center; background: #F4F7F4; border: 1px solid #DCE5DD; border-radius: 10px; padding: 8px 11px; margin-bottom: 8px; font-size: 13px; color: #374151; line-height: 1.4; }
@@ -577,9 +576,8 @@
     #billModal .form-control, #billModal .form-select, #billView .form-select { font-size: 16px; } /* รีวิวก้อน 3: ช่อง < 16px = iPhone ซูมตอนแตะ */
     .bill-row { border: 1px solid #DDE3DF; border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #FAFBFA; }
     .bill-row .form-control, .bill-row .form-select { font-size: 16px; }
-    #photoModal, #yieldModal { z-index: 1075; }
-    #billView { z-index: 1065; } .modal-backdrop + .modal-backdrop { z-index: 1060; } /* บิลซ้อนบนหน้ารถ */
     .bv-row { padding: 8px 0; border-bottom: 1px solid var(--line, #e6e9e6); }
+    .bv-row.bv-hl { background: var(--green-soft, #E8F5EC); margin: 0 -10px; padding: 8px 10px; border-radius: 10px; border-bottom-color: transparent; }
     .bv-sub { font-size: 13.5px; color: #6B736E; margin-top: 2px; }
     .bv-cat { display: inline-block; font-size: 12px; background: #eef3ee; color: #3d5a45; border-radius: 6px; padding: 0 6px; margin-right: 2px; }
     .bv-more summary { cursor: pointer; color: #6B736E; font-size: 15px; padding: 6px 0; }
@@ -3130,8 +3128,8 @@
 .v5d .an-l2{font-size:16px;font-weight:700;line-height:1.3;color:var(--ink)}.v5d .an-l2.is-ok{color:var(--brand-dark)}
 .v5d .an-l3{font-size:13.5px;color:var(--ink);line-height:1.42}
 .v5d .an-l4{font-size:12px;color:var(--ink-3);line-height:1.4}
-.v5d .task-card.sat5{cursor:default;gap:4px}.v5d .task-card.sat5:active{transform:none}.v5d .task-card.sat5 .an-l2{display:flex;align-items:center;justify-content:space-between;gap:8px}.v5d .an-l2.is-due{color:var(--due)}
-.v5d .task-card.st-ok{border-left-color:var(--brand);background:#F6FBF8}.v5d .task-card.sat5 .an-l3 strong{font-weight:700}
+.v5d .task-card.sat5{cursor:default;flex-direction:column;align-items:stretch;gap:4px}.v5d .task-card.sat5:active{transform:none}.v5d .task-card.sat5 .an-l2{display:flex;align-items:center;justify-content:space-between;gap:8px}.v5d .an-l2.is-due{color:var(--due)}
+.v5d .task-card.st-ok{border-left-color:var(--brand);background:#F6FBF8}.v5d .task-card.sat5 .an-l3{display:flex;flex-direction:column;gap:3px}.v5d .task-card.sat5 .an-l3 strong{font-weight:700}
 .v5d .sec-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px -4px}
 .v5d .sec-badge.is-muted{background:#EAEFE9;color:var(--ink-2);font-weight:500}.v5d .sec-badge.is-ok{background:var(--brand-soft);color:var(--brand-dark)}
 .td5 .seg-bar.dtabs{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 4px}.v5d .seg-bar{margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}.v5d .seg-bar.is-2col{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -4790,7 +4788,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
     document.addEventListener('hide.bs.modal', e => { ghostUntil = Date.now() + 600; dbg('ปิด ' + (e.target.id || 'หน้าต่าง')); });
     document.addEventListener('show.bs.modal', e => dbg('เปิด ' + (e.target.id || 'หน้าต่าง')));
     document.addEventListener('hidden.bs.modal', e => { if (e.target.id === 'actModal') pkSavedReset = false; });
-    document.addEventListener('hidden.bs.modal', e => { if (e.target.id === 'billView' && document.querySelector('.modal.show')) document.body.classList.add('modal-open'); }); // ปิดบิลแล้วหน้ารถยังเลื่อนได้
+    document.addEventListener('hidden.bs.modal', e => { if (document.querySelector('.modal.show')) document.body.classList.add('modal-open'); }); // ปิดหน้าต่างลูกแล้วหน้าแม่ยังเลื่อนได้ (iOS)
     // กลับหน้าก่อนหน้า: เปิดหน้าต่างลูกจากหน้าดูแปลง/ผัง แล้วกดปิด → กลับมาหน้าเดิมที่ตำแหน่งเดิม (เดิมเด้งออกไปหน้าหลัก)
     let backFn = null, backT = 0, bfOwn = {}; // backFn ผูกกับหน้าต่างที่เปิดต่อจริง (22 พ.ย. 69: เคยค้างไว้แล้วไปทำงานตอนหน้าต่างอื่นปิด → ย้อนจากดาวเทียมแล้วเด้งไปหน้าแปลงแทนแผนที่)
     // ย้อนกลับทั่วไป (16 พ.ย. 69 ผู้ใช้: "เวลาปิดชอบเด้งหายไปเลย"): หน้าต่าง B เปิดจากหน้าต่าง A → B มีปุ่ม ‹ บนหัว · ปิด B (‹ หรือ ✕) = กลับ A
@@ -4810,6 +4808,9 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       const id = e.target.id; if (!id || !e.target.classList.contains('modal')) return; // 29 พ.ย. 69: หน้าบิล (id billView ไม่ลงท้าย Modal) เคยไม่มีปุ่มย้อนเลย
       if (backFn) { if (Date.now() - backT < 1500) bfOwn[id] = backFn; backFn = null; }
       const open = [...document.querySelectorAll('.modal.show')].map(m => m.id).filter(x => x && x !== id);
+      const z = 1055 + (open.length * 10);
+      e.target.style.zIndex = z;
+      setTimeout(() => { const bds = document.querySelectorAll('.modal-backdrop'); if (bds.length) bds[bds.length - 1].style.zIndex = z - 5; }, 0);
       const par = open[open.length - 1] || (Date.now() - mProg.t < 1200 && mProg.id !== id ? mProg.id : '');
       if (mBackTo === id) mBackTo = ''; // กลับมาหน้าเดิมด้วยปุ่มย้อน = คงหน้าแม่เดิมไว้ (ไม่ให้หน้าที่เพิ่งปิดกลายเป็นแม่ → ย้อนวน)
       else if (par && mPar[par] !== id) mPar[id] = par; else if (!par) delete mPar[id];
@@ -5254,14 +5255,14 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         return call('updateBill', [id, body], d => { billDraft = null; hideModal('billModal'); init(d); setTimeout(() => openBillView(id), 300); }, $('btnBill'));
       }
       call('saveBill', [body],
-        d => { const back = b.forAsset; billDraft = null; billFor = ''; hideModal('billModal'); init(d); if (back) setTimeout(() => vehOpen(back), 350); else { stockPane = 'money'; if (!d || !d.saDup) planToast('✅ บันทึกบิลแล้ว'); } }, $('btnBill'));
+        d => { const back = b.forAsset; billDraft = null; billFor = ''; hideModal('billModal'); init(d); if (back) vehOpen(back); else { stockPane = 'money'; if (!d || !d.saDup) planToast('✅ บันทึกบิลแล้ว'); } }, $('btnBill'));
     }
 
     function cancelBill() {
       if (billDraft && billDraft.edit) { const id = billDraft.edit; billDraft = null; hideModal('billModal'); setTimeout(() => openBillView(id), 300); return; }
       if (billDraft && !confirm('ยกเลิกบิลนี้? (รูปจะถูกลบ)')) return;
       const pid = billDraft && billDraft.photo_id;
-      const back = billDraft && billDraft.forAsset; billDraft = null; billFor = ''; hideModal('billModal'); if (back) setTimeout(() => vehOpen(back), 350);
+      const back = billDraft && billDraft.forAsset; billDraft = null; billFor = ''; hideModal('billModal'); if (back) vehOpen(back);
       if (pid) google.script.run.withSuccessHandler(() => {}).withFailureHandler(() => {}).discardBillPhoto(pid);
     }
 
@@ -5357,12 +5358,13 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
         <div class="srow-box">${bills.slice(0, 15).map(b => `<div class="exp-bill" onclick="openBillView('${qa(b.id)}')"><div style="min-width:0"><div class="s6-bd u-sub">${esc(b.date)}</div><div class="s6-bs">${esc(b.shop)}${b.pay === 'ค้างจ่าย' ? ' <span class="u-pill-warn">⚠️ ค้างจ่าย</span>' : ''}</div><div class="s6-bi u-sub">${esc(b.items.map(i => i.item).join(', ')).slice(0, 70)}</div></div><b class="u-num">${baht(b.total)} บ.</b></div>`).join('')}</div>`;
     }
 
-    function openBillView(id) { // เปิดซ้อนบนหน้ารถ (ไม่ปิดหน้ารถ = ไม่กระพริบ)
+    function openBillView(id, hlAsset) { // เปิดซ้อนบนหน้ารถ (ไม่ปิดหน้ารถ = ไม่กระพริบ)
       const b = billsGrouped().find(x => x.id === id); if (!b) return;
+      const hl = hlAsset || ($('assetHistModal') && $('assetHistModal').classList.contains('show') ? vehCur : '');
       const ph = String(b.photo || '').split(',').map(x => x.trim()).filter(Boolean);
       const mono = (i) => { const inf = billInfoHtml(i); const sn = i.stock_item && i.stock_item !== i.item ? ' → สต็อก ' + esc(i.stock_item) : ''; return [inf, (i.asset ? '🔧 ' + esc(i.asset) : '')].filter(Boolean).join(' · ') + (sn ? `<span class="text-muted">${sn}</span>` : ''); };
       $('billview-body').innerHTML = `<div class="d-flex justify-content-between align-items-baseline"><div class="fw-bold fs-6">${esc(b.shop)}</div><div class="text-muted small">${esc(b.date)}</div></div>${b.note ? `<div class="text-muted small">${esc(b.note)}</div>` : ''}
-        <div class="mt-2">${b.items.map(i => `<div class="bv-row"><div class="d-flex justify-content-between gap-2"><span class="fw-semibold">${esc(i.item)} <span class="small text-muted fw-normal">${i.qty ? esc(i.qty) + ' ' + esc(i.unit) : ''}</span></span><b class="text-nowrap">${baht(i.amount)}</b></div>
+        <div class="mt-2">${b.items.map(i => `<div class="bv-row${hl && i.asset === hl ? ' bv-hl' : ''}"><div class="d-flex justify-content-between gap-2"><span class="fw-semibold">${esc(i.item)} <span class="small text-muted fw-normal">${i.qty ? esc(i.qty) + ' ' + esc(i.unit) : ''}</span></span><b class="text-nowrap">${baht(i.amount)}</b></div>
           <div class="bv-sub"><span class="bv-cat">${esc(i.category)}</span> ${mono(i)}</div></div>`).join('')}</div>
         <div class="d-flex justify-content-between mt-2 mb-2"><b>รวม</b><span class="bill-total">${baht(b.total)} บาท</span></div>
         ${(s => s ? `<div class="d-flex justify-content-between small"><span>หักเงินเบิกล่วงหน้า</span><b>−${baht(s)} บาท</b></div><div class="d-flex justify-content-between mb-2"><b>เหลือจ่าย</b><b>${baht(b.total - s)} บาท</b></div>` : '')((gData.advances || []).filter(a => a.settled_ref === b.id).reduce((t, a) => t + num(a.amount), 0))}
@@ -7920,7 +7922,7 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
       html += `<div class="vh-tiles">${tile(p.cane_type === 'อ้อยใหม่' ? 'อายุจากปลูก' : 'อายุตอ', ageM !== null ? (ageM ? ageM + ' เดือน' : ageD + ' วัน') : '—', ageM === null ? '#4B5563' : '')}${tile('น้ำล่าสุด', wD !== null ? (wD === 0 ? 'วันนี้' : wD + ' วันก่อน') : 'ยังไม่มี', wD === null ? '#4B5563' : '')}${tile('ฉีดยารวม', totalSprayTanks ? r1(totalSprayTanks) + ' ถัง' : '0', totalSprayTanks ? '' : '#4B5563')}</div>`;
       if (an.next) html += `<div class="vh-cd ${an.nextCls === 'urgent' ? 'warn' : ''}"><div class="vh-k">ถัดไป</div><div class="vh-ti ${an.nextCls === 'urgent' ? 'o' : 'g'}" style="font-size:16px">${esc(String(an.next).replace(/^[^\p{L}\d]+/u, ''))}</div></div>`;
       html += `<div class="vh-cd" id="dsAna"></div>`;
-      html += `<div class="vh-2b" style="margin-bottom:10px"><button type="button" class="bigbtn bigbtn-main" onclick="dsLeave('${p.plot_id}');openAct('${p.plot_id}','${qa(p.plot_name)}','new')">+ จดงานแปลงนี้</button><button type="button" class="bigbtn bigbtn-out" onclick="dsLeave('${p.plot_id}');setTimeout(()=>openFarmMap('${p.plot_id}', ${p.boundary ? 'false' : 'true'}),300)">${p.boundary ? '🗺️ ดูบนแผนที่' : '📍 วาดแนวแปลง'}</button></div>`;
+      html += `<div class="vh-2b" style="margin-bottom:10px"><button type="button" class="bigbtn bigbtn-main" onclick="openAct('${p.plot_id}','${qa(p.plot_name)}','new')">+ จดงานแปลงนี้</button><button type="button" class="bigbtn bigbtn-out" onclick="openFarmMap('${p.plot_id}', ${p.boundary ? 'false' : 'true'})">${p.boundary ? '🗺️ ดูบนแผนที่' : '📍 วาดแนวแปลง'}</button></div>`;
       if (p.boundary && num(p.map_rai)) html += `<div class="vh-s" style="margin:-4px 4px 10px">วัดจากแนวบนแผนที่ได้ ${fmtRai(num(p.map_rai) * 1600)}</div>`;
       // 1) เตรียมดิน / ปลูก / บำรุงด้วยรถ — ทีละขั้น ✓ ทำแล้ว / ○ ยังไม่มี
       const steps = (p.cane_type === 'อ้อยตอ' ? ['ริปเปอร์', 'ครูดร่อง', 'อุ้มร่อง'] : ['ผาน 7', 'ริปเปอร์', 'ผาน 4', 'ชักร่อง', 'อุ้มร่อง']).concat(Object.keys(trac).filter(k => !['ผาน 7', 'ริปเปอร์', 'ผาน 4', 'ชักร่อง', 'อุ้มร่อง', 'ครูดร่อง'].includes(k)));
@@ -8114,10 +8116,10 @@ body.tabS.tabLog.logChat .hd-bk{display:inline-flex}
           ${next ? `<div class="next-kicker">ถัดไป</div><div class="next-text">${next}</div>` : ''}
           ${!an.isOngoing && note ? `<div class="an-l4" style="margin-top:3px">ล่าสุด: ${esc(note)}</div>` : ''}
           ${W.map(w => `<div class="an-l3" style="margin-top:4px;color:#5A2E8F">👁 ฝากดู: ${esc(w.reason)}${w.note ? ' · ' + esc(w.note) : ''}</div>`).join('')}</div>
-          ${an.isOngoing ? `<button type="button" class="task-inline-btn is-solid" onclick="dsLeave('${pid}');openAct('${pid}','${pn}','finish')">งานเสร็จ</button>` : ''}</div></div>` : ''}</section>`;
-      h += `<section class="action-pair-wrap"><div class="action-pair"><button type="button" class="act-btn is-primary" onclick="dsLeave('${pid}');openAct('${pid}','${pn}','new')">+ จดงานแปลงนี้</button>
-        <button type="button" class="act-btn" onclick="dsLeave('${pid}');setTimeout(()=>openFarmMap('${pid}', ${p.boundary ? 'false' : 'true'}),300)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 7 9 4 15 7 21 4 21 17 15 20 9 17 3 20"/><path d="M9 4v13M15 7v13"/></svg><span>${p.boundary ? 'ดูบนแผนที่' : 'วาดแนวแปลง'}</span></button></div>
-        <div class="map-measure-note tabular" style="display:flex;justify-content:space-between;gap:8px"><span>${p.boundary && num(p.map_rai) ? 'วัดจากแนวบนแผนที่ได้ ' + fmtRai(num(p.map_rai) * 1600) : ''}</span><button type="button" class="sec-toggle-btn" onclick="dsLeave('${pid}');openWatch('${pid}')">+ ฝากดูแปลงนี้</button></div></section>`;
+          ${an.isOngoing ? `<button type="button" class="task-inline-btn is-solid" onclick="openAct('${pid}','${pn}','finish')">งานเสร็จ</button>` : ''}</div></div>` : ''}</section>`;
+      h += `<section class="action-pair-wrap"><div class="action-pair"><button type="button" class="act-btn is-primary" onclick="openAct('${pid}','${pn}','new')">+ จดงานแปลงนี้</button>
+        <button type="button" class="act-btn" onclick="openFarmMap('${pid}', ${p.boundary ? 'false' : 'true'})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 7 9 4 15 7 21 4 21 17 15 20 9 17 3 20"/><path d="M9 4v13M15 7v13"/></svg><span>${p.boundary ? 'ดูบนแผนที่' : 'วาดแนวแปลง'}</span></button></div>
+        <div class="map-measure-note tabular" style="display:flex;justify-content:space-between;gap:8px"><span>${p.boundary && num(p.map_rai) ? 'วัดจากแนวบนแผนที่ได้ ' + fmtRai(num(p.map_rai) * 1600) : ''}</span><button type="button" class="sec-toggle-btn" onclick="openWatch('${pid}')">+ ฝากดูแปลงนี้</button></div></section>`;
       h += `<section><div class="sec-head"><div class="sec-title-wrap"><h2 class="sec-title">วิเคราะห์แปลงนี้</h2></div><span class="sec-badge is-muted">ดาวเทียม + ฝน</span></div><div class="grouped-card" id="dsAna"></div></section>`;
       // หมวดงาน
       const cat = (key, title, badge, sum, body, right) => `<div class="cat-acc" data-k="${key}"><div class="cat-acc-head" role="button" tabindex="0" onclick="pl5Cat(this)"><div class="cat-acc-left"><div class="cat-acc-title-row"><span class="cat-acc-title">${title}</span>${badge || ''}</div><div class="cat-acc-sum tabular">${sum}</div></div><div class="cat-acc-right">${right || ''}${PL5_DOWN}</div></div><div class="cat-acc-body is-hidden tabular">${body}</div></div>`;
@@ -9368,9 +9370,9 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       const files = [...(inp.files || [])].slice(0, 4 - vehPics.length); if (!files.length) return;
       Promise.all(files.map(f => Promise.all([shrinkImage(f), rockThumb(f)]).then(([b64, th]) => ({ b64, th })))).then(a => { vehPics = vehPics.concat(a); vehRender(); }).catch(e => alert('❌ ' + e.message));
     }
-    function vehBill() { billFor = vehCur; hideModal('assetHistModal'); pickBill(false); }
+    function vehBill() { billFor = vehCur; pickBill(false); }
     // ปิดตัวเลือกรูปโดยไม่เลือก (iOS 16.4+ ส่ง cancel) = กลับหน้ารถเดิม ไม่ค้างหน้าหลัก
-    document.addEventListener('DOMContentLoaded', () => { const f = $('billFile'); if (f) f.addEventListener('cancel', () => { if (billFor && !billDraft) { const b = billFor; billFor = ''; setTimeout(() => vehOpen(b), 350); } }); });
+    document.addEventListener('DOMContentLoaded', () => { const f = $('billFile'); if (f) f.addEventListener('cancel', () => { if (billFor && !billDraft) { const b = billFor; billFor = ''; if (!$('assetHistModal').classList.contains('show')) vehOpen(b); } }); });
     const isVehShopAppt = txt => /(เข้าอู่|เข้าร้าน|ไปร้าน|ไปอู่|เอารถไปซ่อม)/.test(String(txt || '')) && !/(เสร็จก่อน|รับคนงาน)/.test(String(txt || ''));
     function vehApptDone(id, went) {
       const r = (gData.reminders || []).find(x => x.rem_id === id); if (!r) return;
@@ -9611,7 +9613,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
             <div><b>ใบอนุญาตฯ:</b> ${dash(a.permit_no) ? esc(a.permit_no) + (dash(a.permit_expire) ? ' (หมด ' + esc(a.permit_expire) + ')' : '') : '—'}</div>
             ${dash(a.reg_note) ? `<div><b>หมายเหตุทะเบียน:</b> ${esc(a.reg_note)}</div>` : ''}
           </div>
-          <div class="vh-2b" style="margin-top:8px"><button type="button" class="bigbtn bigbtn-out" onclick="hideModal('assetHistModal');openReg('${qa(a.name)}')">แก้ไขทะเบียน/สเปก</button><button type="button" class="bigbtn bigbtn-main" onclick="regShare('${qa(a.name)}')">📤 แชร์เข้า LINE</button></div>
+          <div class="vh-2b" style="margin-top:8px"><button type="button" class="bigbtn bigbtn-out" onclick="openReg('${qa(a.name)}')">แก้ไขทะเบียน/สเปก</button><button type="button" class="bigbtn bigbtn-main" onclick="regShare('${qa(a.name)}')">📤 แชร์เข้า LINE</button></div>
         </details>`;
       }
       if (vehKmEd) {
@@ -9623,7 +9625,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
         const bd = calcDays(a.battery_date), bn = a.battery_info && a.battery_info !== '-' ? String(a.battery_info).replace('(' + a.name + ')', '').replace(/^แบต\s*/, '').trim() : '';
         h += vehBatEd ? `<div class="vh-cd"><div class="vh-k">แบตเตอรี่คันนี้</div><div class="vh-form" style="margin-top:6px"><div class="vh-fr"><span>แบตลูกไหน</span><input id="vhBat" class="vh-in" value="${esc(bn)}" placeholder="เช่น แบตลูกที่ 1 (GS 120A)"></div><div class="vh-fr"><span>วันที่ใส่</span><input id="vhBatD" class="vh-in" type="date" value="${beToISO(a.battery_date) || ''}"></div></div>
             <div class="vh-2b" style="margin-top:8px"><button type="button" class="bigbtn bigbtn-main" id="vhBatSv" onclick="vehBatSave()">บันทึก</button><button type="button" class="bigbtn bigbtn-out" onclick="vehBatEd=false;vehRender()">ยกเลิก</button></div></div>`
-          : `<div class="vh6-bat"><div class="vh6-ic">🔋</div><div style="min-width:0;flex:1"><div class="vh6-k">แบตเตอรี่</div><div class="vh6-v">${esc(bn || 'ยังไม่ระบุ')}${bd !== null && bn ? ` · ใช้มา ${bd} วัน` : ''}</div><div class="vh6-bt"><button type="button" class="vh-chip" onclick="vehBatEd=true;vehRender()">แก้</button><button type="button" class="vh-chip" onclick="hideModal('assetHistModal');openBatModal()">สลับแบต</button></div></div></div>`;
+          : `<div class="vh6-bat"><div class="vh6-ic">🔋</div><div style="min-width:0;flex:1"><div class="vh6-k">แบตเตอรี่</div><div class="vh6-v">${esc(bn || 'ยังไม่ระบุ')}${bd !== null && bn ? ` · ใช้มา ${bd} วัน` : ''}</div><div class="vh6-bt"><button type="button" class="vh-chip" onclick="vehBatEd=true;vehRender()">แก้</button><button type="button" class="vh-chip" onclick="openBatModal()">สลับแบต</button></div></div></div>`;
       }
       // ✏️ จดเรื่องคันนี้ตรงนี้เลย (22 พ.ย. 69 ผู้ใช้ขอ: งานเล็กน้อย เช่น ชาร์จแบต / เตรียมเอาไปเช็คร้าน…) — บันทึกตรง ไม่ผ่าน AI
       const qd = vehQDate || todayISO(), qn = dayDiff(todayISO(), qd);
@@ -12577,8 +12579,7 @@ Export.table.toDrive({
     }
     function openClim(area) {
       if (area) climArea = area;
-      hideModal('soilModal');
-      setTimeout(() => { bootstrap.Modal.getOrCreateInstance($('climModal')).show(); climRender(); climLoad(); }, 250);
+      bootstrap.Modal.getOrCreateInstance($('climModal')).show(); climRender(); climLoad();
     }
     function climLoad() {
       if (climData || climBusy) return;
@@ -14540,12 +14541,11 @@ Export.table.toDrive({
       const due = R.filter(x => x.r.st === 'due').map(x => x.p.plot_id);
       const rows = chemFmItems(f).map(c => { const it = chemInv(c), pt = it ? num(it.per_tank) : 0; return `<div class="fl-chem-r"><span>${esc(c.name)}</span><b>${pt ? `${baht(pt)} ${esc(it.unit)}` : '<span class="chem-miss">ยังไม่ใส่อัตรา</span>'}</b></div>`; }).join('');
       return `<div class="fl-chem"><div class="fl-chem-t">🧪 สูตรของไร่ · ต่อถัง ${chemLib.tankL} ลิตร</div><div class="fl-chem-n">${esc(f.t)}</div>${rows}
-        <div class="fl-chem-b"><button type="button" onclick="flLeave();setTimeout(()=>openChemLib('${fid}'),300)">ดูคลังยา</button>${due.length ? `<button type="button" class="p" onclick="flChemAct('${fid}','${due.map(qa).join(',')}')">บันทึกฉีดยา ${due.length} แปลงถึงคิว</button>` : ''}</div></div>`;
+        <div class="fl-chem-b"><button type="button" onclick="openChemLib('${fid}')">ดูคลังยา</button>${due.length ? `<button type="button" class="p" onclick="flChemAct('${fid}','${due.map(qa).join(',')}')">บันทึกฉีดยา ${due.length} แปลงถึงคิว</button>` : ''}</div></div>`;
     }
     function flChemAct(fid, ids) {
       const a = ids.split(',').filter(Boolean), names = a.map(id => (gData.plots.find(p => p.plot_id === id) || {}).plot_name || id);
-      flLeave();
-      setTimeout(() => { openAct(a.join(','), a.length > 1 ? `${a.length} แปลง (${names.join(', ')})` : names[0], 'new'); selGrp('ฉีดยา'); chemPick(fid); }, 300);
+      openAct(a.join(','), a.length > 1 ? `${a.length} แปลง (${names.join(', ')})` : names[0], 'new'); selGrp('ฉีดยา'); chemPick(fid);
     }
     function flStartEdit(i) {
       const s = flGet(flKey)[i];
@@ -14807,15 +14807,15 @@ Export.table.toDrive({
       if (r.overF >= 10) ln.push(`⚠️ ถ้าฝนตกตามพยากรณ์ 3 วันนี้ น้ำจะเกินที่ดินรับได้ราว ${mm(r.overF)} มม.`);
       return `<div class="sw-det">${soilChart(r)}${ln.map(x => `<div>${x}</div>`).join('')}
         ${r.prone.length ? `<div class="sw-prone">💧 แปลงนี้มีจุดเสี่ยงน้ำขัง: ${r.prone.join(' · ')} <span style="opacity:.75">(แตะวันที่ = ดูภาพวันนั้นบนแผนที่)</span></div>` : ''}
-        <div class="v5d-brow"><button type="button" class="task-inline-btn is-water" onclick="soilToSpots('${r.p.plot_id}')">จุดน้ำขังบนแผนที่</button><button type="button" class="task-inline-btn is-doing" onclick="hideModal('soilModal');setTimeout(()=>openSat('plot|${r.p.plot_id}'),300)">ภาพดาวเทียม</button><button type="button" class="task-inline-btn" onclick="hideModal('soilModal');setTimeout(()=>wpOpen('plot','${r.p.plot_id}','soil'),300)">แผนน้ำแปลงนี้</button></div></div>`;
+        <div class="v5d-brow"><button type="button" class="task-inline-btn is-water" onclick="soilToSpots('${r.p.plot_id}')">จุดน้ำขังบนแผนที่</button><button type="button" class="task-inline-btn is-doing" onclick="openSat('plot|${r.p.plot_id}')">ภาพดาวเทียม</button><button type="button" class="task-inline-btn" onclick="wpOpen('plot','${r.p.plot_id}','soil')">แผนน้ำแปลงนี้</button></div></div>`;
     }
     function soilSeeDate(id, d) {
-      hideModal('soilModal'); fmSatMode = 'n';
-      satEnsure(() => { const x = satInfo.items.find(i => i.key === 'plot|' + id); if (x && x.last && d !== x.last.d) fmSatDate[x.key] = d; setTimeout(() => satToMap('plot|' + id), 50); });
+      fmSatMode = 'n';
+      satEnsure(() => { const x = satInfo.items.find(i => i.key === 'plot|' + id); if (x && x.last && d !== x.last.d) fmSatDate[x.key] = d; satToMap('plot|' + id); });
     }
     function soilToSpots(id) {
-      hideModal('soilModal'); fmSatMode = 'f';
-      satEnsure(() => setTimeout(() => satToMap('plot|' + id), 50));
+      fmSatMode = 'f';
+      satEnsure(() => satToMap('plot|' + id));
     }
     function soilSimRun() {
       const cap = SOIL_CAP[soilSim.soil], et = 4.5 * soilSim.kc, rains = (r => r.slice(0, r.reduce((k, v, i) => v > 0 ? i + 1 : k, 0)))(soilSim.rain.map(v => Math.max(0, +v || 0))); // ตัดวันท้ายที่ไม่ใส่ฝนออก
@@ -15118,9 +15118,11 @@ Export.table.toDrive({
     }
     // จากหน้าดาวเทียม → แผนที่ไร่ เปิดชั้นดาวเทียม (key = ไปที่แปลงนั้น)
     function satToMap(key) {
-      hideModal('satModal');
+      const hadMap = $('farmMapModal') && $('farmMapModal').classList.contains('show');
+      if (hadMap) hideModal('satModal');
       const x = key && satInfo.items.find(i => i.key === key);
-      setTimeout(() => { fmSatWant = true; openFarmMap(x && !x.land ? x.id : null); if (x && x.land) setTimeout(() => fmGoLand(x.id), 600); }, 300);
+      const go = () => { fmSatWant = true; openFarmMap(x && !x.land ? x.id : null); if (x && x.land) setTimeout(() => fmGoLand(x.id), 600); };
+      if (hadMap) setTimeout(go, 300); else go();
     }
 
     // ===== ชั้นดาวเทียมบนแผนที่ไร่: ภาพสีของแต่ละแปลงวางบนแผนที่จริง ซูม/แตะดูได้ =====
@@ -15494,7 +15496,7 @@ Export.table.toDrive({
       return `<button type="button" class="cmp-go" onclick="satOpenCmp('${qa(x.key)}')">🔍 เทียบภาพก่อน–หลัง <span>หน้าดาวเทียมรายแปลง ›</span></button>`;
     }
     // เทียบก่อน–หลัง = แท็บในหน้าดาวเทียมรายแปลง (19 พ.ย. 69 ผู้ใช้เลือกแบบนี้ "ดูง่ายกว่า" · ลองแผนที่บน–ล่างแล้วดูยาก)
-    function satOpenCmp(key) { fmEdit = null; hideModal('farmMapModal'); setTimeout(() => { openSat(key); satEnsure(() => { satBefD = null; satCmp = true; satMode = fmSatMode === 'w' || fmSatMode === 'b' ? fmSatMode : 'n'; satDetail(); setTimeout(satScrollOn, 400); }); }, 300); }
+    function satOpenCmp(key) { fmEdit = null; openSat(key); satEnsure(() => { satBefD = null; satCmp = true; satMode = fmSatMode === 'w' || fmSatMode === 'b' ? fmSatMode : 'n'; satDetail(); setTimeout(satScrollOn, 400); }); }
     const satScrollOn = () => requestAnimationFrame(() => document.querySelectorAll('#sat-body .sat-dates').forEach(r => { const b = r.querySelector('.on'); if (b) r.scrollLeft = b.offsetLeft - r.clientWidth / 2 + b.offsetWidth / 2; }));
     function satNext(dir) { // ‹ › เปลี่ยนแปลงในหน้าเทียบ โดยคงโหมดเดิม
       const L2 = satInfo.items.filter(i => !i.land && i.last), i = L2.findIndex(o => o.key === satSelK), n = L2[(i + dir + L2.length) % L2.length]; if (!n) return;
@@ -15964,9 +15966,9 @@ Export.table.toDrive({
         const diff = num(p.area_rai) ? ` · ในระบบ ${num(p.area_rai)} ไร่` : '';
         const sx = fmSatOn && fmSatItem('plot', p.plot_id);
         if (sx && sx.last) {
-          P.innerHTML = fmSatSheet(sx, `<button type="button" class="task-inline-btn is-doing" onclick="fmEdit=null;hideModal('farmMapModal');setTimeout(()=>openSat('plot|${p.plot_id}'),300)">กราฟ 12 เดือน</button>
+          P.innerHTML = fmSatSheet(sx, `<button type="button" class="task-inline-btn is-doing" onclick="fmEdit=null;openSat('plot|${p.plot_id}')">กราฟ 12 เดือน</button>
             ${nav(p.center_lat, p.center_lng)}
-            <button type="button" class="task-inline-btn" onclick="fmEdit=null;hideModal('farmMapModal');setTimeout(()=>openDossier('${p.plot_id}'),300)">ดูแปลง</button>`, still).replace(/<\/div><\/div>$/, fm5WpSpot('plot', p.plot_id, p.center_lat, p.center_lng) + '</div></div>');
+            <button type="button" class="task-inline-btn" onclick="fmEdit=null;openDossier('${p.plot_id}')">ดูแปลง</button>`, still).replace(/<\/div><\/div>$/, fm5WpSpot('plot', p.plot_id, p.center_lat, p.center_lng) + '</div></div>');
           const dd = $('fmSatDates'); if (dd) { const on = dd.querySelector('.on'); dd.scrollLeft = on ? on.offsetLeft - dd.clientWidth / 2 + on.clientWidth / 2 : dd.scrollWidth; }
           return;
         }
@@ -15988,7 +15990,7 @@ Export.table.toDrive({
             <button type="button" class="task-inline-btn is-danger" onclick="fmPinStart(fmTap?fmTap.lat:${num(p.center_lat) || 'null'},fmTap?fmTap.lng:${num(p.center_lng) || 'null'},'${esc(qa(p.plot_id))}')">📍 ปักหมุด</button>
             <button type="button" class="task-inline-btn is-due" onclick="fmStartDmg('${p.plot_id}')">+ จุดเสียหาย</button>
             ${navA}
-            <button type="button" class="task-inline-btn is-doing" onclick="fmEdit=null;hideModal('farmMapModal');setTimeout(()=>openDossier('${p.plot_id}'),300)">ดูแปลง</button>
+            <button type="button" class="task-inline-btn is-doing" onclick="fmEdit=null;openDossier('${p.plot_id}')">ดูแปลง</button>
           </div>
           <div class="grouped-card">${fm5Row(FM5I.wa, 'is-water', 'แผนน้ำแปลงนี้', wpN ? `วาดแล้ว ${wpN} รายการ` : 'หัว/ท้ายแปลง คลอง ทางลาด', `wpFromFm('plot','${qa(p.plot_id)}')`)}${spot}${fm5ToolsRow()}</div>`);
         return;
@@ -16018,7 +16020,7 @@ Export.table.toDrive({
         if (!l) { fmSel = null; return fmPanel(still); }
         const lx = fmSatOn && fmSatItem('land', l.land_id);
         if (lx && lx.last) {
-          P.innerHTML = fmSatSheet(lx, `<button type="button" class="task-inline-btn is-doing" onclick="fmEdit=null;hideModal('farmMapModal');setTimeout(()=>openSat('land|${l.land_id}'),300)">กราฟ + น้ำขังย้อนหลัง</button>${nav(l.center_lat, l.center_lng)}`, still).replace(/<\/div><\/div>$/, fm5WpSpot('land', l.land_id, l.center_lat, l.center_lng) + '</div></div>');
+          P.innerHTML = fmSatSheet(lx, `<button type="button" class="task-inline-btn is-doing" onclick="fmEdit=null;openSat('land|${l.land_id}')">กราฟ + น้ำขังย้อนหลัง</button>${nav(l.center_lat, l.center_lng)}`, still).replace(/<\/div><\/div>$/, fm5WpSpot('land', l.land_id, l.center_lat, l.center_lng) + '</div></div>');
           const dd = $('fmSatDates'); if (dd) { const on = dd.querySelector('.on'); dd.scrollLeft = on ? on.offsetLeft - dd.clientWidth / 2 + on.clientWidth / 2 : dd.scrollWidth; }
           return;
         }
@@ -16467,7 +16469,7 @@ Export.table.toDrive({
     const dmgT = t => DMG_T.find(x => x[0] === t) || DMG_T[3];
     function dmgDraw(id) { // จากหน้าดูแปลง → แผนที่ไร่ เริ่มวาดแนวของรายการที่จดจากแชต
       const x = (gData.damages || []).find(o => o.dmg_id === id); if (!x) return;
-      hideModal('dossierModal'); setTimeout(() => { openFarmMap(x.plot_id); setTimeout(() => fmStartDmg('', id), 900); }, 300);
+      openFarmMap(x.plot_id); setTimeout(() => fmStartDmg('', id), 900);
     }
     function fmStartDmg(pid, id, fresh) {
       // G: แปลงมีรายการที่จดไว้แต่ยังไม่ได้วาด → ถามในแผง (ไม่ใช่ confirm เด้ง)
@@ -16886,7 +16888,7 @@ Export.table.toDrive({
       const n = wpPlan(id).feats.length;
       return `<button type="button" class="btn btn-outline-primary w-100 mb-2 fw-bold" onclick="wpFromFm('${kind}','${qa(id)}')">💧 แผนน้ำ${kind === 'land' ? 'ที่ดินนี้' : 'แปลงนี้'}${n ? ` <span class="fw-normal">· วาดแล้ว ${n} รายการ</span>` : ' <span class="fw-normal">· หัว/ท้ายแปลง คลอง ทางลาด</span>'}</button>`;
     }
-    function wpFromFm(kind, id) { fmEdit = null; hideModal('farmMapModal'); setTimeout(() => wpOpen(kind, id, 'fm'), 300); }
+    function wpFromFm(kind, id) { fmEdit = null; wpOpen(kind, id, 'fm'); }
     function wpLayPref() { try { return JSON.parse(lsGet('raioy_wplay2') || '{}') || {}; } catch (e) { return {}; } }
 
     function wpOpen(kind, id, back) {

@@ -437,8 +437,11 @@
         }).join('');
         $('phBody').innerHTML = zoomBar + catBar + imgs;
       };
-      draw(); const pm = $('photoModal'); if (!$('vhShop')) pm.style.zIndex = ''; bootstrap.Modal.getOrCreateInstance(pm).show();
-      setTimeout(() => { const bd = document.querySelectorAll('.modal-backdrop'); if (bd.length) bd[bd.length - 1].style.zIndex = 1070; }, 60); // เปิดซ้อนบนหน้าประวัติรถ ต้องอยู่เหนือหน้านั้น
+      draw(); showM('photoModal');
+      if ($('vhShop')) {
+        $('photoModal').style.zIndex = 2010;
+        setTimeout(() => { const bd = document.querySelectorAll('.modal-backdrop'); if (bd.length) bd[bd.length - 1].style.zIndex = 2005; }, 10);
+      }
       const need = ids.filter(id => !(id in photoCache));
       if (need.length) {
         Promise.all(need.map(id => Promise.all([idbGet('ph_full_' + id), !(id in photoThumbCache) ? idbGet('ph_th_' + id) : Promise.resolve(null)]).then(([f, t]) => ({ id, f, t })))).then(res => {

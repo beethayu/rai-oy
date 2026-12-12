@@ -1207,6 +1207,7 @@ Export.table.toDrive({
           if (fmWatch !== null) navigator.geolocation.clearWatch(fmWatch);
           fmWatch = null;
           if (fmAcc) { fmAcc.remove(); fmAcc = null; }
+          fmHeadingStop();
         });
       }
       showM('farmMapModal');
@@ -1242,6 +1243,7 @@ Export.table.toDrive({
         }
         if (fmModalShown && fmOpenReq) fmApplyOpen();
         fmStartWatch();
+        fmHeadingStart(false);
       }).catch(e => { fmOpenReq = null; hideModal('farmMapModal'); alert(e.message); });
     }
     function fmClose() {
@@ -1299,12 +1301,58 @@ Export.table.toDrive({
         else if (el >= 15000) { clearInterval(tick); fin(); }
       }, 500);
     }
-    let fmPinLast = null, fmAcc = null;
+    let fmPinLast = null, fmAcc = null, fmHeading = null, fmHeadingMk = null, fmHeadingOn = false, fmAbsOrient = false;
     const fmAccTxt = a => a == null ? 'กำลังหา GPS' : `GPS ±${Math.round(a)} ม.`;
     const fmAccCls = a => a == null ? 'w' : a <= 6 ? 'g' : a <= 15 ? 'o' : 'r';
+    function fmOnOrient(e) {
+      if (e.type === 'deviceorientationabsolute') fmAbsOrient = true;
+      else if (fmAbsOrient && e.absolute === false) return;
+      let h = null;
+      if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) h = e.webkitCompassHeading;
+      else if (typeof e.alpha === 'number' && !isNaN(e.alpha)) h = (360 - e.alpha) % 360;
+      if (h === null) return;
+      h = Math.round(((h % 360) + 360) % 360);
+      if (fmHeading !== null && Math.abs(h - fmHeading) < 2) return;
+      fmHeading = h;
+      const svg = fmHeadingMk && fmHeadingMk.getElement() && fmHeadingMk.getElement().querySelector('.fm-cone-svg');
+      if (svg) svg.style.transform = `rotate(${fmHeading}deg)`;
+      else fmMeDraw();
+    }
+    function fmHeadingAttach() {
+      if (fmHeadingOn) return;
+      fmHeadingOn = true;
+      window.addEventListener('deviceorientationabsolute', fmOnOrient, true);
+      window.addEventListener('deviceorientation', fmOnOrient, true);
+    }
+    function fmHeadingStart(askPerm) {
+      if (typeof DeviceOrientationEvent === 'undefined') return;
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        if (!askPerm) return;
+        DeviceOrientationEvent.requestPermission().then(st => { if (st === 'granted') fmHeadingAttach(); }).catch(() => {});
+      } else fmHeadingAttach();
+    }
+    function fmHeadingStop() {
+      if (fmHeadingOn) {
+        window.removeEventListener('deviceorientationabsolute', fmOnOrient, true);
+        window.removeEventListener('deviceorientation', fmOnOrient, true);
+        fmHeadingOn = false;
+      }
+      fmHeading = null; fmAbsOrient = false;
+      if (fmHeadingMk) { fmHeadingMk.remove(); fmHeadingMk = null; }
+    }
     function fmMeDraw() {
       if (!fmMap || !rkLastPos) return;
       const ll = [rkLastPos.lat, rkLastPos.lng], acc = rkLastPos.acc || 0;
+      if (typeof fmHeading === 'number') {
+        if (!fmHeadingMk) {
+          const svg = `<svg class="fm-cone-svg" width="72" height="72" viewBox="0 0 72 72" style="transform:rotate(${fmHeading}deg)"><defs><radialGradient id="fmConeG" cx="50%" cy="50%" r="50%"><stop offset="18%" stop-color="#1E6FD9" stop-opacity=".48"/><stop offset="100%" stop-color="#1E6FD9" stop-opacity="0"/></radialGradient></defs><path d="M36,36 L19,6.6 A34,34 0 0,1 53,6.6 Z" fill="url(#fmConeG)"/></svg>`;
+          fmHeadingMk = L.marker(ll, { interactive: false, keyboard: false, zIndexOffset: -10, icon: L.divIcon({ className: 'fm-cone-ic', iconSize: [72, 72], iconAnchor: [36, 36], html: svg }) }).addTo(fmMap);
+        } else {
+          fmHeadingMk.setLatLng(ll);
+          const svg = fmHeadingMk.getElement() && fmHeadingMk.getElement().querySelector('.fm-cone-svg');
+          if (svg) svg.style.transform = `rotate(${fmHeading}deg)`;
+        }
+      }
       if (!fmMe) fmMe = L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#1E6FD9', fillOpacity: 1, interactive: false }).addTo(fmMap);
       else fmMe.setLatLng(ll);
       if (!fmAcc) fmAcc = L.circle(ll, { radius: acc, color: '#1E6FD9', weight: 1, fillColor: '#1E6FD9', fillOpacity: .12, interactive: false }).addTo(fmMap);
@@ -1312,6 +1360,7 @@ Export.table.toDrive({
       const G = $('fmGpsAcc'); if (G && fmEdit) { G.className = 'fm-acc ' + fmAccCls(rkLastPos.acc); G.innerText = fmAccTxt(rkLastPos.acc); }
     }
     function fmGoMe() {
+      fmHeadingStart(true);
       if (rkLastPos && fmMap) return fmMap.setView([rkLastPos.lat, rkLastPos.lng], Math.max(fmMap.getZoom(), 16));
       alert('ยังหาตำแหน่งไม่เจอ (ต้องอนุญาตตำแหน่งให้แอป) · ใช้ช่องค้นหาแทนได้'); fmStartWatch();
     }

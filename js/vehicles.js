@@ -1159,7 +1159,7 @@ function vehJobTgl(k) { if (vehFoldOpen.has(k)) vehFoldOpen.delete(k); else vehF
       o.innerHTML = `<div class="vs-hd"><span>รายการอะไหล่</span><button type="button" aria-label="ปิด" onclick="$('vhShop').remove()">✕</button></div>
         <div class="vs-car"><div class="vs-n">${esc(dash(a.model) || eqS(a.name))}</div>${dash(a.plate) ? `<div class="vs-p">ทะเบียน ${esc(a.plate)}${dash(a.trailer_plate) ? ' · พ่วง ' + esc(a.trailer_plate) : ''}</div>` : ''}${!dash(a.model) ? '<div class="vs-w">ยังไม่ได้ใส่ยี่ห้อ/รุ่น/ปี (ใส่ได้ที่หน้ารถ)</div>' : ''}</div>
         <ol class="vs-l">${ps.map(l => `<li>${esc(l.detail)}</li>`).join('')}</ol>
-        ${pics ? `<button type="button" class="vs-ph" onclick="$('photoModal').style.zIndex=3100;viewPhotos('อะไหล่ ${qa(eqS(a.name))}','${qa(pics)}')">📷 ดูรูปที่ช่างให้ (${pics.split(',').length})</button>` : ''}`;
+        ${pics ? `<button type="button" class="vs-ph" onclick="viewPhotos('อะไหล่ ${qa(eqS(a.name))}','${qa(pics)}')">📷 ดูรูปที่ช่างให้ (${pics.split(',').length})</button>` : ''}`;
     }
     function isTaxRegItem(t) { return /ภาษี|ทะเบียน|พ\.ร\.บ|พรบ|เงินเพิ่ม|ตรวจสภาพ|ตรอ\./.test(String(t || '')); } // ค่าภาษี/พ.ร.บ./ตรอ. แยกจากค่าซ่อม
     function vehRender() {

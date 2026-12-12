@@ -2064,19 +2064,42 @@ Export.table.toDrive({
     function fmPinLoadPhotos(idsStr, title, pinId) {
       const still = () => fmSel && fmSel.kind === 'pin' && fmSel.id === pinId; // แตะหมุดอื่นระหว่างโหลด → ไม่เอารูปหมุดเก่าไปทับ
       const ids = String(idsStr || '').split(',').map(s => s.trim()).filter(Boolean);
+      const hasPic = id => (id in photoCache) || (id in photoThumbCache);
+      const getPic = id => photoCache[id] || photoThumbCache[id];
       const draw = () => {
         if (!still()) return;
         const box = $('fmPinPhotos'); if (!box) return;
-        box.innerHTML = ids.map(id => !(id in photoCache)
+        box.innerHTML = ids.map(id => !hasPic(id)
           ? '<div class="an-l4" style="padding:8px">⏳ โหลดรูป…</div>'
-          : photoCache[id]
-            ? `<button type="button" aria-label="ดูรูปขนาดเต็ม" onclick="viewPhotos('${esc(qa(title))}','${esc(qa(idsStr))}')"><img src="data:image/jpeg;base64,${photoCache[id]}" alt="รูปจุดปัญหา"></button>`
+          : getPic(id)
+            ? `<button type="button" aria-label="ดูรูปขนาดเต็ม" onclick="viewPhotos('${esc(qa(title))}','${esc(qa(idsStr))}')"><img src="data:image/jpeg;base64,${getPic(id)}" alt="รูปจุดปัญหา"></button>`
             : '<div class="an-l4" style="padding:8px">ไม่พบรูป</div>').join('');
       };
       draw();
-      const need = ids.filter(id => !(id in photoCache));
-      if (need.length) callApi('chatPhotos', [need]).then(r => { need.forEach(id => { photoCache[id] = (r || {})[id] || ''; }); draw(); })
-        .catch(() => { if (!still()) return; const box = $('fmPinPhotos'); if (box) box.innerHTML = '<div class="an-l4">โหลดรูปไม่ได้ ลองแตะหมุดอีกครั้ง</div>'; });
+      const need = [...new Set(ids.filter(id => !hasPic(id)))];
+      if (!need.length) return;
+      const showErr = () => { if (!still()) return; const box = $('fmPinPhotos'); if (box) box.innerHTML = '<div class="an-l4">โหลดรูปไม่ได้ ลองแตะหมุดอีกครั้ง</div>'; };
+      const fill = (list, res, cache, keyPrefix) => {
+        list.forEach(id => {
+          const b64 = (res || {})[id] || '';
+          cache[id] = b64;
+          if (b64) idbSet(keyPrefix + id, b64);
+        });
+        draw();
+      };
+      Promise.all(need.map(id => Promise.all([idbGet('ph_full_' + id), idbGet('ph_th_' + id)]).then(([f, t]) => ({ id, f, t })))).then(res => {
+        const miss = [];
+        let hit = false;
+        res.forEach(({ id, f, t }) => {
+          if (f) { photoCache[id] = f; hit = true; }
+          else if (t) { photoThumbCache[id] = t; hit = true; }
+          else miss.push(id);
+        });
+        if (hit) draw();
+        if (!miss.length) return;
+        callApi('chatThumbs', [miss]).then(r => fill(miss, r, photoThumbCache, 'ph_th_'))
+          .catch(() => callApi('chatPhotos', [miss]).then(r => fill(miss, r, photoCache, 'ph_full_')).catch(showErr));
+      });
     }
     function fmClosePin(id, btn) {
       if (!confirm('ทำเครื่องหมายว่าแก้ไขจุดปัญหานี้แล้ว?')) return;

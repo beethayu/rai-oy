@@ -2818,6 +2818,7 @@
 .fm5 .fm-sat-note{color:#5D6B60;font-size:13px;line-height:1.38}
 /* หมุดจุดปัญหา (Scouting Pin) */
 .fm-pin-mk{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
+.fm-pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .fm-pin-mk span{transform:rotate(45deg);font-size:15px;line-height:1}
 .fm-pin-mk.is-sel{outline:3px solid #FFD23F;transform:rotate(-45deg) scale(1.12)}
 .fm-pin-mk.is-draft{outline:3px dashed #B42318;background:#B42318}

@@ -1220,7 +1220,7 @@ Export.table.toDrive({
       }
       loadLeaflet().then(() => {
         if (!fmMap) {
-          fmMap = L.map('fmMap', { zoomControl: false, zoomSnap: 0.25, rotate: true, touchRotate: true, shiftKeyRotate: true,
+          fmMap = L.map('fmMap', { zoomControl: false, zoomSnap: 0, rotate: true, touchRotate: false, shiftKeyRotate: true,
             rotateControl: { closeOnZeroBearing: false, position: 'topright' } });
           fmSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 18, attribution: 'ภาพ © Esri' });
           fmStreet = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap' });
@@ -1431,15 +1431,22 @@ Export.table.toDrive({
                     .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit || fmPinForm || fmPinMove) return fmMap.fire('click', e); fmTap = e.latlng; fmSpot = null; spotMk(); fmSel = { kind: 'land', id: l.land_id }; fmSheetMin = false; fmRender(); })
           .addTo(fmLayer);
       });
-      if (fmShowPins) (gData.pins || []).filter(x => x.status === 'open').forEach(x => {
-        if (fmPinMove && x.pin_id === fmPinMove.id) return;
-        const la = num(x.lat), ln = num(x.lng); if (!la && !ln) return;
-        const t = fmPinTagInfo(x.tag), on = sel('pin', x.pin_id);
-        L.marker([la, ln], { zIndexOffset: on ? 700 : 600, icon: L.divIcon({ className: 'pin44', iconSize: [44, 44], iconAnchor: [22, 38], html: `<div class="fm-pin-mk${on ? ' is-sel' : ''}" style="background:${t[2]}"><span>${t[1]}</span></div>` }) })
-          .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit || fmPinForm || fmPinMove) return fmMap.fire('click', e); fmSpot = null; spotMk(); fmSel = { kind: 'pin', id: x.pin_id }; fmSheetMin = false; fmRender(); })
-          .addTo(fmLayer);
-      });
-      fmLabels(); fmLandBtn(); fmLegend();
+      if (fmShowPins) {
+        const zPin = fmMap ? fmMap.getZoom() : 0;
+        (gData.pins || []).filter(x => x.status === 'open').forEach(x => {
+          if (fmPinMove && x.pin_id === fmPinMove.id) return;
+          const la = num(x.lat), ln = num(x.lng); if (!la && !ln) return;
+          const t = fmPinTagInfo(x.tag), on = sel('pin', x.pin_id), big = on || zPin >= 14;
+          const icon = big
+            ? L.divIcon({ className: 'pin44', iconSize: [44, 44], iconAnchor: [22, 38], html: `<div class="fm-pin-mk${on ? ' is-sel' : ''}" style="background:${t[2]}"><span>${t[1]}</span></div>` })
+            : L.divIcon({ className: 'pin44', iconSize: [44, 44], iconAnchor: [22, 22], html: `<div class="fm-pin-dot" style="background:${t[2]}"></div>` });
+          L.marker([la, ln], { zIndexOffset: on ? 700 : big ? 600 : 200, icon })
+            .on('click', e => { L.DomEvent.stopPropagation(e); if (fmEdit || fmPinForm || fmPinMove) return fmMap.fire('click', e); fmSpot = null; spotMk(); fmSel = { kind: 'pin', id: x.pin_id }; fmSheetMin = false; fmRender(); })
+            .addTo(fmLayer);
+        });
+      }
+      fmPinTier = fmMap && fmMap.getZoom() >= 14 ? 1 : 0;
+      fmLabels(true); fmLandBtn(); fmLegend();
       fmPanel();
     }
     // I-3 (16 พ.ย. 69): สีแปลงตามสถานะ (เดิมสีตามชนิดอ้อย) + คำอธิบายสีมุมซ้ายล่าง
@@ -1458,12 +1465,31 @@ Export.table.toDrive({
     }
 
     // ป้ายชื่อ: ซูมใกล้ (≥ 15) = ชื่อแปลงทีละแปลง · ซูมออก = ป้ายเดียวต่อพื้นที่ "หนองบวบหอม · 4 แปลง" แตะแล้วซูมเข้า
-    let fmLblLayer = null;
+    let fmLblLayer = null, fmLblZoomT = null, fmLblTier = -1, fmPinTier = -1;
     let fmShowLbl = lsGet('raioy_fmlbl') !== '0';   // ป้ายชื่อแปลง (ปิดได้ในแผ่นเลเยอร์ ให้แผนที่โล่ง)
-    function fmToggleLbl() { fmShowLbl = !fmShowLbl; lsSet('raioy_fmlbl', fmShowLbl ? '1' : '0'); fmLabels(); }
-    function fmLabels() {
+    function fmToggleLbl() { fmShowLbl = !fmShowLbl; lsSet('raioy_fmlbl', fmShowLbl ? '1' : '0'); fmLabels(true); }
+    function fmOnZoomEnd() {
       if (!fmMap) return;
-      if (!fmLblLayer) { fmLblLayer = L.layerGroup().addTo(fmMap); fmMap.on('zoomend', fmLabels); }
+      clearTimeout(fmLblZoomT);
+      fmLblZoomT = setTimeout(() => {
+        if (!fmMap) return;
+        const z = fmMap.getZoom(), nextPinBig = z >= 14, tier = z >= 15 ? 2 : z >= 14 ? 1 : 0;
+        if (fmPinTier !== -1 && (fmPinTier === 1) !== nextPinBig && fmShowPins && (gData.pins || []).some(x => x.status === 'open')) {
+          fmPinTier = nextPinBig ? 1 : 0;
+          fmLblTier = tier;
+          fmRender();
+          return;
+        }
+        fmPinTier = nextPinBig ? 1 : 0;
+        if (tier !== fmLblTier) fmLabels(true);
+      }, 180);
+    }
+    function fmLabels(force = true) {
+      if (!fmMap) return;
+      if (!fmLblLayer) { fmLblLayer = L.layerGroup().addTo(fmMap); fmMap.on('zoomend', fmOnZoomEnd); }
+      const zNow = fmMap.getZoom(), tierNow = zNow >= 15 ? 2 : zNow >= 14 ? 1 : 0;
+      if (!force && tierNow === fmLblTier) return;
+      fmLblTier = tierNow;
       fmLblLayer.clearLayers();
       // I-1 (16 พ.ย. 69): ป้ายไม่ทับกัน — วางตามลำดับสำคัญ ทับป้ายที่วางแล้ว = ข้าม (ซูมเข้าแล้วจะขึ้นเอง)
       const placed = [], fits = (ll, html) => {

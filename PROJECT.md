@@ -27,6 +27,7 @@
 - สีความเร่งด่วน: .u-crit แดง #991B1B · .u-warn ส้ม #9A3412 · .u-ok เขียว · .u-num #111827 · .u-sub #4B5563 · ใกล้ถึง = ≤30 วัน/≤1,500 กม. · วิกฤต = ≤7 วัน/≤500 กม./เลย
 - จดอะไหล่: รหัสแท้นำ (เบอร์เทียบ) · ร้าน <รหัส> · ใช้/สแปร์ · op ส่งวันที่ dd/mm/2569 เท่านั้น
 - โหลดสคริปต์แบบคลาสสิก `?v=__BUILD__` (ห้าม type="module") · `js/core.js` โหลดก่อนเสมอ · ฟังก์ชันที่ onclick เรียกต้องเป็น global
+- **รอผู้ใช้ตอบ push ทุกงาน:** ทำเสร็จ สรุป diff แล้วหยุดรอ ห้าม commit/push เอง · ขั้นตอนเต็มดู "กติกาปิดงานแต่ละห้อง" ใน CLAUDE.md
 - เพิ่มคิวงานใน QUEUE.md: ทำตาม "กติกาถาวรเมื่อเพิ่มคิวงาน" ใน CLAUDE.md
 
 ## โครงสร้าง
@@ -48,7 +49,7 @@
       (ห้ามแตะ SETUP_VER = 7.0 ที่อยู่ในหน้าเดียวกัน)
     • บล็อกฟังก์ชันที่ลงท้าย _ และ doGet, doPost, doGetOld, setupV7
   - Index.html: หน้าจอ V7 เดิม (ใช้โดย index.html บน GitHub เท่านั้น)
-- GitHub Pages (beethayu/rai-oy) = หน้าบ้าน, Claude แก้และ push ได้เอง (ติดตั้ง GitHub App แล้ว)
+- GitHub Pages (beethayu/rai-oy) = หน้าบ้าน, Claude แก้ได้ และ push หลังผู้ใช้ตอบ push (ติดตั้ง GitHub App แล้ว)
   - แอป V8: https://beethayu.github.io/rai-oy/ · `index.html` (HTML) + `css/style.css` + `js/` 6 ไฟล์ (core, plots-today, vehicles, bills-stock, chat, map-sat) · ผังเต็มดู feature-map.md
   - v8.html = หน้าพาไปลิงก์หลัก (เก็บ ?k= ไว้) สำหรับไอคอน/ลิงก์เก่า · v7.html = แอป V7 เดิม (เปลือก ดึงหน้าจาก ?page=html)
   - ไอคอน icon.png 180px (ต้นฉบับ icon.svg): พื้นเขียว #1F5E3B + ลำอ้อย 3 ลำ แบบเรียบ เข้าชุดกับ kep-tang/lod-poong (ผู้ใช้ไม่เอารูปถ่าย)
@@ -69,8 +70,8 @@
 
 - ⭐ แผนงาน: roadmap.json (ปุ่ม "แผน" บนหัวแอป v8) — Claude ต้องอัปเดตทุกครั้งที่คุยตกลงอะไรใหม่ / ทำเสร็จ / เปลี่ยนลำดับ
   status: next = ทำต่อไป, wait = รอผู้ใช้, later = ไว้ทีหลัง, done = เสร็จแล้ว (เก็บ done ล่าสุดไม่เกิน 10 อัน)
-- แก้หน้าตา v8 → Claude แก้ index.html / css/ / js/ แล้ว push เอง → รอ 1–2 นาที → ปัดปิดแอปแล้วเปิดใหม่
-- แก้หลังบ้าน → Claude แก้ไฟล์ใน gas/ แล้ว push เอง → GitHub Action "Deploy Apps Script"
+- แก้หน้าตา v8 → Claude แก้ index.html / css/ / js/ → สรุป diff รอผู้ใช้ตอบ push → push → รอ 1–2 นาที → ปัดปิดแอปแล้วเปิดใหม่
+- แก้หลังบ้าน → Claude แก้ไฟล์ใน gas/ → สรุป diff รอผู้ใช้ตอบ push → push → GitHub Action "Deploy Apps Script"
   (.github/workflows/gas-deploy.yml) ทำ clasp push + deploy เวอร์ชันใหม่ให้ URL เดิม + ทดสอบ ?page=html อัตโนมัติ
   ⚠️ ห้ามแก้โค้ดในหน้า Apps Script ตรง ๆ แล้ว (จะถูกทับตอน push ครั้งถัดไป) ถ้าเผลอแก้ ให้ Claude clasp pull มาเข้า repo ก่อน
   ต้องมี GitHub Secret ชื่อ CLASPRC_JSON (token ของ bee.prettyboy) — Claude ใส่ secret เองไม่ได้ ผู้ใช้ต้องวางเอง
@@ -80,7 +81,7 @@
 - Claude อ่านข้อมูล/หน้าจอผ่าน API ได้ ต้องอนุญาตโดเมน script.google.com และ
   script.googleusercontent.com ในการตั้งค่า > ความสามารถ (อนุญาตแล้ว)
   และต้องบอกรหัส API ให้ Claude ในแชตนั้น
-- เอเจนต์ทุกตัวต้องรัน `python tools/sync_drive.py` ทุกครั้งที่ทำงานเสร็จและ push โค้ด (และรัน `tools/install_hooks.ps1` เพื่อติดตั้ง Git `pre-push` hook ให้อัตโนมัติ)
+- เอเจนต์ทุกตัวต้องรัน `python tools/sync_drive.py` ก่อน commit + push ทุกครั้ง หลังผู้ใช้ตอบ push แล้ว (และรัน `tools/install_hooks.ps1` เพื่อติดตั้ง Git `pre-push` hook ให้อัตโนมัติ)
 
 ## กติกาเตือนใน v8 (analyze / isNearHarvest)
 
@@ -91,7 +92,7 @@
 ## เริ่มแชตใหม่
 
 - อ่านไฟล์นี้ + roadmap.json (หน้า "แผน" ในแอป = รายการงานที่ผู้ใช้เห็น ต้องอัปเดตทุกครั้ง)
-- แก้หลังบ้าน/หน้าบ้าน: แก้ไฟล์ใน repo แล้ว push เอง (Action deploy GAS + Pages อัตโนมัติ) ห้ามให้ผู้ใช้วางโค้ดเอง
+- แก้หลังบ้าน/หน้าบ้าน: แก้ไฟล์ใน repo → รอผู้ใช้ตอบ push แล้วจึง push (Action deploy GAS + Pages อัตโนมัติ) ห้ามให้ผู้ใช้วางโค้ดเอง
 - รอ deploy GAS: until gh run list ... 'Deploy Apps Script' ของ HEAD completed (gh ใช้ได้ใน workspace) แทนการ sleep
 - ฟังก์ชันหินคลุก/แผนที่คืนเฉพาะข้อมูลส่วนนั้น (เร็วกว่า readAll_)
 - ทดสอบกับข้อมูลจริงแล้วลบทิ้งทุกครั้ง (ใช้ชื่อ "ทดสอบ Claude (ลบได้)")

@@ -27,9 +27,9 @@
 
 ## กติกาปิดงานแต่ละห้อง (บังคับ · คิวงานอยู่ใน QUEUE.md)
 1. ห้ามเปิด Playwright / แคปจอ และห้ามอ่าน `index.html` ทั้งไฟล์ (ใช้ `rg` / อ่านเฉพาะช่วงบรรทัด)
-2. ทำเสร็จ 1 ข้อให้ติ๊ก `[x]` ใน `QUEUE.md` + อัปเดตสถานะใน `PROJECT.md` และ `roadmap.json`
-3. รัน `python tools/sync_drive.py` แล้ว `git commit` + `git push`
-4. เมื่อ push สำเร็จ ให้ส่งข้อความเริ่มงานข้อถัดไปเข้าห้องที่สร้างรอไว้ตามแผนผังใน rai-oy-queue-state.json (เช่น ข้อ 4 -> ไร่อ้อย 16, ข้อ 5 -> ไร่อ้อย 17, ข้อ 6 -> ไร่อ้อย 18, ข้อ 7 -> ไร่อ้อย 19) หรือปล่อยให้ Routine rai-oy-queue-auto ส่งต่ออัตโนมัติ
+2. ทำเสร็จ 1 ข้อ ให้เปลี่ยนข้อนั้นใน `QUEUE.md` เป็น `[~]` สรุป diff แล้ว**หยุดรอผู้ใช้ตอบ push** (ทุกงาน ห้าม commit/push เอง)
+3. ผู้ใช้ตอบ push แล้ว จึงติ๊ก `[x]` ใน `QUEUE.md` + อัปเดต `PROJECT.md` / `roadmap.json` → รัน `python tools/sync_drive.py` → `git commit` + `git push`
+4. push สำเร็จ ถ้า `QUEUE.md` ยังมี `[ ]` เหลือ ให้เปิด Routine rai-oy-queue-auto (active: true)
 
 ## กติกาถาวรเมื่อเพิ่มคิวงานใน QUEUE.md
 เมื่อผู้ใช้สั่งเพิ่มหรือสร้างคิวงานใน QUEUE.md:

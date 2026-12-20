@@ -103,6 +103,191 @@ else if (depId !== apiId) fail(`API_URL ในหน้าเว็บ (${apiId}
 // 6) ตัวประทับเวอร์ชันต้องยังอยู่ (static.yml แทนค่าตอน deploy · ถ้าหาย แอปเช็กเวอร์ชันใหม่ไม่ได้)
 if (!apiSrc.includes("const APP_BUILD = '__BUILD__'")) fail("index.html หรือ js/core.js ต้องมี const APP_BUILD = '__BUILD__' (ให้ workflow ประทับเวอร์ชัน)");
 
+// ===== ข้อ 7–11 (เพิ่มต่อจากข้อ 6) =====
+// ใช้แค่ node + git · ไม่แตะ index/ไฟล์ใน repo (อ่านอย่างเดียว) · ข้อ 9–11 ข้ามเมื่อไม่มีฐานเทียบ (clone ตื้น) โดยไม่ล้ม
+const gitRun = (a) => execFileSync('git', ['--no-optional-locks', '-c', 'core.quotepath=false', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 });
+const gitTry = (a) => { try { return gitRun(a); } catch { return null; } };
+const gitOk = (a) => gitTry(a) !== null;
+const warnMsg = (m) => { console.log(`⚠️ ${m}`); };
+const gitTop = (gitTry(['rev-parse', '--show-toplevel']) || '').trim();
+const curBranch = ((gitTop && gitTry(['branch', '--show-current'])) || '').trim();
+const refName = process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME || '';
+const onWip = /^wip\//i.test(curBranch) || /^wip\//i.test(refName);
+
+// 7) DEV_DEBUG_ONLY ต้องไม่หลุดไปกับไฟล์ที่ขึ้นจริง (ตรวจทุกบรรทัด · ใช้ check-ok ยกเว้นไม่ได้ · บน branch wip/ เป็นแค่คำเตือน)
+{
+  const shipped = [];
+  const walk = (d) => {
+    if (!existsSync(d)) return;
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = `${d}/${e.name}`;
+      if (e.isDirectory()) walk(p);
+      else if (/\.(js|mjs|cjs|gs|html?|css|json|webmanifest)$/i.test(e.name)) shipped.push(p);
+    }
+  };
+  for (const f of ['index.html', 'v7.html', 'v8.html']) if (existsSync(f)) shipped.push(f);
+  for (const d of ['css', 'js', 'gas']) walk(d);
+  for (const e of readdirSync('.', { withFileTypes: true })) if (e.isFile() && /\.json$/i.test(e.name) && !/^package(-lock)?\.json$/i.test(e.name)) shipped.push(e.name);
+  const hits = [];
+  for (const f of shipped) read(f).split(/\r?\n/).forEach((l, i) => { if (/\bDEV_DEBUG_ONLY\b/i.test(l)) hits.push(`${f}:${i + 1}`); });
+  if (hits.length) {
+    const msg = `DEV_DEBUG_ONLY หลุดในไฟล์ที่ขึ้นจริง ${hits.length} จุด (ต้องถอดก่อนขึ้นเว็บ · ยกเว้นด้วย check-ok ไม่ได้): ${hits.slice(0, 10).join(', ')}${hits.length > 10 ? ' …' : ''}`;
+    if (onWip) warnMsg(`${msg} · บน branch wip/ เป็นคำเตือน ห้าม merge เข้า main`);
+    else fail(msg);
+  }
+}
+
+// 8) กัน branch wip/ เข้า main
+const isShallow = (gitTry(['rev-parse', '--is-shallow-repository']) || '').trim() === 'true';
+{
+  const baseRef = process.env.GITHUB_BASE_REF || '';
+  if (/^wip\//i.test(process.env.GITHUB_HEAD_REF || '') && baseRef === 'main') fail(`PR จาก ${process.env.GITHUB_HEAD_REF} เข้า main ไม่ได้ (branch wip/ เป็นงานค้าง)`);
+  const onMain = curBranch === 'main' || process.env.GITHUB_REF_NAME === 'main' || baseRef === 'main';
+  if (!gitTop) warnMsg('ข้อ 8: ไม่ใช่ git repo ข้ามส่วนตรวจ commit');
+  else if (onMain && !onWip) {
+    const head = (gitTry(['rev-parse', 'HEAD']) || '').trim();
+    const om = (gitTry(['rev-parse', '--verify', '-q', 'refs/remotes/origin/main']) || '').trim();
+    let b8 = null;
+    if (om) b8 = om === head ? (gitTry(['rev-parse', '--verify', '-q', 'HEAD^']) || '').trim() : (gitTry(['merge-base', 'HEAD', 'origin/main']) || '').trim();
+    if (!b8) warnMsg(`ข้อ 8: ไม่มีฐานเทียบ${isShallow ? ' (clone ตื้น)' : ''} ข้ามส่วนตรวจ commit จาก wip/ (ยังตรวจชื่อ PR อยู่)`);
+    else {
+      const tips = (gitTry(['for-each-ref', '--format=%(refname)', 'refs/heads/wip', 'refs/remotes/origin/wip']) || '').split('\n').filter((r) => /^refs\/(heads|remotes\/origin)\/wip\//.test(r));
+      const bad = tips.filter((t) => gitOk(['merge-base', '--is-ancestor', t, 'HEAD']) && !gitOk(['merge-base', '--is-ancestor', t, b8]));
+      if (bad.length) fail(`มี commit จาก branch wip/ ปนเข้า main: ${bad.map((t) => t.replace(/^refs\/(heads|remotes)\//, '')).join(', ')}`);
+      const merges = (gitTry(['log', '--merges', '--format=%h %s', `${b8}..HEAD`]) || '').split('\n').filter((l) => /wip\//i.test(l));
+      if (merges.length) fail(`มี merge commit ที่ระบุ wip/ ใน main: ${merges.slice(0, 3).join(' | ')}`);
+    }
+  } else if (onWip) warnMsg(`ข้อ 8: อยู่บน ${/^wip\//i.test(curBranch) ? curBranch : refName} (wip/) เป็นงานค้าง ห้าม merge/push เข้า main โดยตรง`);
+}
+
+// 9–11) ตรวจเฉพาะสิ่งที่แก้: หาฐานเทียบ → รายชื่อไฟล์ → บรรทัดที่เพิ่ม/แก้
+// ฐาน = merge-base กับ origin/main (รวมไฟล์ค้างและ untracked) · ถ้า HEAD = origin/main และไม่มีไฟล์ค้าง ใช้ HEAD^
+{
+  let base = null, skip = '';
+  if (!gitTop) skip = 'ไม่ใช่ git repo';
+  else if (isShallow) skip = 'clone ตื้น (shallow) ไม่มีประวัติให้เทียบ';
+  else {
+    const head = (gitTry(['rev-parse', 'HEAD']) || '').trim();
+    const om = (gitTry(['rev-parse', '--verify', '-q', 'refs/remotes/origin/main']) || '').trim();
+    const dirty = (gitTry(['status', '--porcelain', '-z', '--untracked-files=all']) || '').length > 0;
+    if (!om) skip = 'ไม่พบ origin/main';
+    else if (om === head) base = dirty ? head : (gitTry(['rev-parse', '--verify', '-q', 'HEAD^']) || '').trim() || null;
+    else base = (gitTry(['merge-base', 'HEAD', 'origin/main']) || '').trim() || null;
+    if (!base && !skip) skip = 'หาฐานเทียบไม่ได้';
+  }
+  if (skip) console.log(`ℹ️ ข้ามข้อ 9–11 (คอมเมนต์อ้างแชท · ไฟล์เสี่ยง · รายชื่อไฟล์ที่แก้): ${skip}`);
+  else {
+    const changed = []; // { st, file, lines:Set }
+    const nz = (s) => (s || '').split('\0').filter(Boolean);
+    const raw = nz(gitTry(['diff', '--no-renames', '--name-status', '-z', base]));
+    for (let i = 0; i + 1 < raw.length; i += 2) changed.push({ st: raw[i][0], file: raw[i + 1], lines: new Set() });
+    for (const f of nz(gitTry(['ls-files', '--others', '--exclude-standard', '-z']))) changed.push({ st: 'A', file: f, lines: null });
+    for (const c of changed) {
+      if (c.st === 'D') continue;
+      let txt;
+      try { txt = readFileSync(join(gitTop, c.file)); } catch { continue; }
+      if (txt.includes(0)) { c.binary = true; continue; }
+      c.text = txt.toString('utf8').replace(/\r\n/g, '\n');
+      const n = c.text.split('\n').length;
+      if (!c.lines) { c.lines = new Set(); for (let k = 1; k <= n; k++) c.lines.add(k); continue; }
+      const d = gitTry(['diff', '--no-renames', '--no-ext-diff', '--no-color', '-U0', base, '--', `:(literal)${c.file}`]) || '';
+      for (const m of d.matchAll(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/gm)) for (let k = 0; k < Number(m[2] ?? 1); k++) c.lines.add(Number(m[1]) + k);
+    }
+
+    // เก็บเฉพาะข้อความในคอมเมนต์ (ตัวอื่นแทนด้วยช่องว่าง คงเลขบรรทัด)
+    const commentLines = (file, s) => {
+      const res = s.split('').map((ch) => (ch === '\n' ? '\n' : ' '));
+      const code = res.slice(); // เฉพาะโค้ดจริง (ไม่รวมคอมเมนต์/string/regex/แท็ก HTML) ใช้ตรวจสูตรคำนวณ
+      const mark = (a, b) => { for (let k = a; k < b; k++) if (s[k] !== '\n') res[k] = s[k]; };
+      const cssScan = (a, b) => {
+        for (let i = a; i < b; i++) {
+          const c = s[i];
+          if (c === '/' && s[i + 1] === '*') { let e = s.indexOf('*/', i + 2); e = e < 0 || e > b - 2 ? b : e + 2; mark(i, e); i = e - 1; }
+          else if (c === '"' || c === "'") { for (i++; i < b && s[i] !== c && s[i] !== '\n'; i++) if (s[i] === '\\') i++; }
+        }
+      };
+      const jsScan = (a, b) => {
+        let prev = '';
+        for (let i = a; i < b; i++) {
+          const c = s[i], n = s[i + 1];
+          if (c === '/' && n === '/') { let e = s.indexOf('\n', i); if (e < 0 || e > b) e = b; mark(i, e); i = e - 1; continue; }
+          if (c === '/' && n === '*') { let e = s.indexOf('*/', i + 2); e = e < 0 || e > b - 2 ? b : e + 2; mark(i, e); i = e - 1; continue; }
+          if (c === '"' || c === "'") { for (i++; i < b && s[i] !== c && s[i] !== '\n'; i++) if (s[i] === '\\') i++; prev = 'x'; continue; }
+          if (c === '`') { for (i++; i < b && s[i] !== '`'; i++) if (s[i] === '\\') i++; prev = 'x'; continue; }
+          if (c === '/' && (prev === '' || /[(,=:[!&|?{};+\-*%<>~^]/.test(prev))) { // regex literal
+            let inCls = false;
+            for (i++; i < b && s[i] !== '\n'; i++) {
+              if (s[i] === '\\') i++;
+              else if (s[i] === '[') inCls = true;
+              else if (s[i] === ']') inCls = false;
+              else if (s[i] === '/' && !inCls) break;
+            }
+            prev = 'x';
+            continue;
+          }
+          if (!/\s/.test(c)) prev = c;
+          code[i] = c;
+        }
+      };
+      if (/\.(js|gs|mjs|cjs)$/i.test(file)) jsScan(0, s.length);
+      else if (/\.css$/i.test(file)) cssScan(0, s.length);
+      else if (/\.html?$/i.test(file)) {
+        for (const m of s.matchAll(/<!--[\s\S]*?-->|<script\b([^>]*)>([\s\S]*?)<\/script>|<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+          if (m[0].startsWith('<!--')) mark(m.index, m.index + m[0].length);
+          else {
+            const bodyAt = m.index + m[0].indexOf('>') + 1;
+            if (/^<script/i.test(m[0])) { if (!/type=["']?(application\/(ld\+)?json|text\/template)/i.test(m[1] || '')) jsScan(bodyAt, bodyAt + (m[2] || '').length); }
+            else cssScan(bodyAt, bodyAt + (m[3] || '').length);
+          }
+        }
+      } else return null;
+      return { c: res.join('').split('\n'), k: code.join('').split('\n') };
+    };
+
+    // 9) คอมเมนต์ที่อ้างบทสนทนา/คำสั่ง (จับเฉพาะการอ้างอิง ไม่จับคำว่า "แชตจดงาน"/Gemini ที่เป็นชื่อฟีเจอร์)
+    const CHAT_REF = /ตามแช[ทต]|จากแช[ทต](?:ก่อนหน้า|ที่คุย|ที่ผู้ใช้|ที่สั่ง|ที่ตกลง)|แช[ทต]ก่อนหน้า|ตามที่(?:คุย|ตกลง|สั่ง|ผู้ใช้)|ผู้ใช้(?:สั่ง\s*(?:ว่า|ให้)|บอกว่า|ขอให้)|ตามคำสั่งผู้ใช้|ตามใบงาน|ใบงานที่\s*\d+|ใบงานข้อ|รีวิวข้อ|ตามรีวิว|จากรีวิว|ห้องไร่อ้อย\s*\d+|ไร่อ้อย\s*\d+\s*(?:สั่ง|บอก)|ตามที่?\s*(?:Lead|Reviewer|Coder|Scout)\b|\b(?:as (?:the )?user (?:asked|said|requested)|per (?:the )?chat|from (?:the )?chat|per (?:the )?review|review item)\b/i;
+    const chatHits = [], chatOk = [];
+    for (const c of changed) {
+      if (c.st === 'D' || c.binary || !c.text || !/\.(js|gs|mjs|cjs|css|html?)$/i.test(c.file)) continue;
+      const cm = commentLines(c.file, c.text);
+      if (!cm) continue;
+      const cl = cm.c;
+      for (const n of [...c.lines].sort((a, b) => a - b)) {
+        const t = cl[n - 1] || '', m = CHAT_REF.exec(t);
+        if (!m) continue;
+        const item = `${c.file}:${n} อ้างถึงแชท/คำสั่ง "${m[0].trim()}"`;
+        if (/\bcheck-ok\b/.test(t)) chatOk.push(item); else chatHits.push(item);
+      }
+    }
+    if (chatHits.length) fail(`คอมเมนต์อ้างบทสนทนา/คำสั่งเก่า ${chatHits.length} จุด (ลบออก หรือใส่ check-ok ในคอมเมนต์บรรทัดนั้นถ้าจำเป็นจริง): ${chatHits.slice(0, 10).join(' | ')}${chatHits.length > 10 ? ' …' : ''}`);
+    for (const x of chatOk) warnMsg(`${x} (ยกเว้นด้วย check-ok)`);
+
+    // 10) ไฟล์เสี่ยง (เตือนอย่างเดียว) · 11) รายชื่อไฟล์ที่แก้
+    const FILE_RISK = [[/^gas\/.+\.gs$/i, 'หลังบ้าน Apps Script (.gs)'], [/^\.github\/workflows\//, 'workflow ของ GitHub Actions']];
+    const MONEY = /บิล|ค่าแรง|เงินเบิก|เบิกเงิน|ราคา|ผลผลิต|ยอดเงิน|ยอดรวม|บาท|\b(?:bill|wage|price|payroll|yield|baht)\w*/i;
+    const FORMULA = /\bMath\.\w+|\.reduce\(|[\w)\]]\s*(?:\*\*?|\/|%)\s*[\w(.]/;
+    console.log(`📄 ไฟล์ที่แก้ ${changed.length} ไฟล์ (A เพิ่ม · M แก้ · D ลบ) เทียบกับ ${base.slice(0, 7)}`);
+    const moneyWarn = [];
+    for (const c of changed) {
+      const tags = [];
+      for (const [re, t] of FILE_RISK) if (re.test(c.file)) tags.push(t);
+      if (c.text && c.file !== 'tools/check.mjs' && /\.(js|gs|mjs|html?|json)$/i.test(c.file)) {
+        const src = c.text.split('\n'), cm = commentLines(c.file, c.text), codeL = cm ? cm.k : [], money = [], calc = [];
+        for (const n of [...c.lines].sort((x, y) => x - y)) {
+          if (MONEY.test(src[n - 1] || '')) money.push(n);
+          if (FORMULA.test(codeL[n - 1] || '')) calc.push(n);
+        }
+        const fmt = (a) => `${a.slice(0, 8).join(',')}${a.length > 8 ? '…' : ''}`;
+        if (calc.length) tags.push(`สูตรคำนวณ บรรทัด ${fmt(calc)}`);
+        if (money.length) tags.push(`เกี่ยวกับเงิน บรรทัด ${fmt(money)}`);
+        if (calc.length || money.length) moneyWarn.push(c.file);
+      }
+      console.log(`     ${c.st} ${c.file}${tags.length ? `  ⚠️ เสี่ยง: ${tags.join(' · ')}` : ''}`);
+    }
+    if (changed.some((c) => FILE_RISK.some(([re]) => re.test(c.file))) || moneyWarn.length) warnMsg('มีไฟล์/บรรทัดเสี่ยง (เตือนเฉยๆ ไม่บล็อก): ให้คนตรวจตัวเลข/ตรรกะ แล้วรันเทสต์ที่เกี่ยวข้อง');
+  }
+}
+
 if (errors.length) {
   console.log(`❌ ไม่ผ่าน ${errors.length} ข้อ:`);
   for (const e of errors) console.log(`::error::${e}`);
